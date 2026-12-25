@@ -1,3 +1,6 @@
+v1.1.58
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.57
 - [개선/Core] RecipeProductCategoryUtility에 생산 / 수술 / 기타 레시피 1차 분류 API 추가
 - [개선/Core] RecipeDef.IsSurgery와 products / specialProducts를 사용해 생산물 종류별 하위 카테고리 구성
