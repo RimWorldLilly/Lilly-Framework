@@ -1,3 +1,6 @@
+v1.1.42
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.41
 - [수정/Bills] BillDefaultsService에서 SafeExecutionUtility Core 네임스페이스 참조 누락 수정
 - [버전] main 누적 커밋 수 41에 맞춰 PATCH 갱신
