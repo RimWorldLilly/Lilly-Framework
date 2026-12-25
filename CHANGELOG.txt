@@ -1,3 +1,8 @@
+v1.1.50
+- [수정/Storytellers] 비직렬화 필드 검사에서 사용 중단된 FieldInfo.IsNotSerialized를 Attribute 검사로 변경
+- [문서] Storyteller API Release 빌드 경고 수정 반영
+- [버전] main 누적 커밋 수 50에 맞춰 PATCH 갱신
+
 v1.1.49
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

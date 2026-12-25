@@ -104,7 +104,7 @@ namespace Lilly.Framework.Storytellers
                 foreach (FieldInfo field in fields)
                 {
                     if (field.IsStatic
-                        || field.IsNotSerialized
+                        || Attribute.IsDefined(field, typeof(NonSerializedAttribute), true)
                         || field.FieldType.IsPointer
                         || Attribute.IsDefined(field, typeof(UnsavedAttribute), true))
                     {

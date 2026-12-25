@@ -87,7 +87,7 @@ namespace Lilly.Framework.Storytellers
             if (field == null
                 || field.IsStatic
                 || field.IsInitOnly
-                || field.IsNotSerialized
+                || Attribute.IsDefined(field, typeof(NonSerializedAttribute), true)
                 || field.FieldType.IsPointer
                 || Attribute.IsDefined(field, typeof(UnsavedAttribute), true)
                 || field.Name == "compClass")
