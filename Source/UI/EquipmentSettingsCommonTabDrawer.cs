@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using Lilly.Framework.Application;
 using Lilly.Framework.Defs;
+using Lilly.Framework.Integration;
 using Lilly.Framework.Settings;
 using RimWorld;
 using UnityEngine;
@@ -19,6 +20,10 @@ namespace Lilly.Framework.UI
             new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> ListTemplateNameBuffers =
             new Dictionary<string, string>(StringComparer.Ordinal);
+        private static Vector2 statScroll;
+        private static Vector2 selectionScroll;
+        private static Vector2 materialScroll;
+        private static Vector2 worktableScroll;
         private static string commonStatTemplateNameBuffer = string.Empty;
         private static string selectedMaterialCategoryDefName;
         private static List<StatDef> cachedStats;

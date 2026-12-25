@@ -1,3 +1,8 @@
+v1.1.19
+- [수정] 프리셋 UI의 RimWorld 메시지 네임스페이스 누락 수정
+- [수정] 공통 탭 UI의 PresetHost 참조와 Stats / 목록 스크롤 상태 필드 추가
+- [버전] main 누적 커밋 수 19에 맞춰 PATCH 갱신
+
 v1.1.18
 - [빌드] CI가 RimWorldModBase의 세 참조 DLL 존재를 검사하고 Assembly-CSharp / UnityStubs / Harmony HintPath를 개별 명시하도록 수정
 - [개선] 로컬 GameRoot 기본값과 CI 전용 참조 디렉터리를 분리해 MSBuild 참조 경로를 명확화

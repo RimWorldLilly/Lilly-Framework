@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Lilly.Framework.Application;
+using RimWorld;
 using Lilly.Framework.Integration;
 using Lilly.Framework.Settings;
 using UnityEngine;
