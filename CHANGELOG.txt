@@ -1,3 +1,6 @@
+v1.1.49
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.48
 - [추가/Storytellers] StorytellerDef clone, component discovery/layout, scalar field override 및 DefDatabase registration 공통 API 추가
 - [문서] Multi Storyteller / Custom Storyteller의 공통 영역과 호스트 전용 런타임 기능 구분
