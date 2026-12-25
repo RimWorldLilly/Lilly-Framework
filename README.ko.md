@@ -35,6 +35,8 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 
 - `GetKey(def)`: 소문자 PackageId와 DefName을 `PackageId|DefName` 형식의 키로 반환합니다. PackageId가 없으면 `core`를 사용합니다.
 - `Matches(savedKeys, def)`: 새 키와 기존 defName 단독 저장값을 모두 인식합니다.
+- `Resolve(loadedDefs, savedKey)`: 정확히 하나로 식별되는 Def만 반환합니다. 레거시 defName이 여러 모드에 중복되면 임의 선택하지 않고 `null`을 반환합니다.
+- `ResolveAll(loadedDefs, savedKey)`: PackageId 키는 정확한 Def 하나를 찾고, 레거시 defName은 일치하는 모든 Def를 반환합니다.
 - `MigrateLegacyKeys(selectedKeys, loadedDefs)`: 선택된 기존 defName 값을 현재 로드된 동일 이름 Def 각각의 고유 키로 확장합니다. 일치하는 Def가 없는 레거시 값은 제거하지 않습니다.
 
 예시:
@@ -44,6 +46,10 @@ using Lilly.Framework.Core;
 
 string key = DefIdentity.GetKey(recipe);
 bool selected = DefIdentity.Matches(savedKeys, recipe);
+RecipeDef resolved = DefIdentity.Resolve(
+    DefDatabase<RecipeDef>.AllDefsListForReading, savedKey);
+IReadOnlyList<RecipeDef> ambiguousMatches = DefIdentity.ResolveAll(
+    DefDatabase<RecipeDef>.AllDefsListForReading, legacyDefName);
 int migrated = DefIdentity.MigrateLegacyKeys(
     selectedKeys,
     DefDatabase<RecipeDef>.AllDefsListForReading);

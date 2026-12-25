@@ -33,6 +33,8 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 
 - `GetKey(def)` returns a key in the form `packageid|DefName`, with a lowercase PackageId and `core` as the fallback when no PackageId is available.
 - `Matches(savedKeys, def)` accepts both canonical keys and legacy DefName-only values.
+- `Resolve(loadedDefs, savedKey)` returns a Def only when the key identifies exactly one loaded Def. An ambiguous legacy DefName returns `null` rather than selecting an arbitrary mod.
+- `ResolveAll(loadedDefs, savedKey)` resolves a PackageId key to its exact Def and returns every match for a legacy DefName.
 - `MigrateLegacyKeys(selectedKeys, loadedDefs)` expands a selected legacy DefName to the canonical keys of every currently loaded Def with that name. Unmatched legacy values are retained.
 
 Example:
@@ -42,6 +44,10 @@ using Lilly.Framework.Core;
 
 string key = DefIdentity.GetKey(recipe);
 bool selected = DefIdentity.Matches(savedKeys, recipe);
+RecipeDef resolved = DefIdentity.Resolve(
+    DefDatabase<RecipeDef>.AllDefsListForReading, savedKey);
+IReadOnlyList<RecipeDef> ambiguousMatches = DefIdentity.ResolveAll(
+    DefDatabase<RecipeDef>.AllDefsListForReading, legacyDefName);
 int migrated = DefIdentity.MigrateLegacyKeys(
     selectedKeys,
     DefDatabase<RecipeDef>.AllDefsListForReading);

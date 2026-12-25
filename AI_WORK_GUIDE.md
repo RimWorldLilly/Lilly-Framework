@@ -57,7 +57,7 @@
 - 기본 EquipmentSettingsHostBase는 Modify 전용 편의 구현이다. 대상 ThingDef의 원본을 런타임에 한 번 캡처하고 적용할 때마다 원본 복원 후 공통 설정을 적용한다.
 - 단일 프로필 호스트는 Profile을 직접 보관하며 현재 계약을 유지한다.
 - 대상별 프리셋이 필요한 호스트는 EquipmentSettingsPresetHostBase와 EquipmentPresetLibrary를 사용한다. 대상 연결 키는 DefIdentity.GetKey(def)의 PackageId|DefName 형식이며 미할당 Def에는 기본 프리셋이 적용된다.
-- 여러 모드의 Def를 저장 목록으로 참조하는 호스트는 DefIdentity.GetKey / Matches / MigrateLegacyKeys를 우선 사용한다. 레거시 DefName 키를 마이그레이션할 때 동일 이름 Def가 여러 개면 모두 고유 키로 확장하며, 현재 로드되지 않은 Def의 레거시 값은 삭제하지 않는다.
+- 여러 모드의 Def를 저장 목록으로 참조하는 호스트는 DefIdentity.GetKey / Matches / Resolve / ResolveAll / MigrateLegacyKeys를 우선 사용한다. Resolve는 키가 정확히 하나의 Def를 가리킬 때만 반환하며, 중복 DefName-only 값은 null로 처리한다. ResolveAll은 중복된 구형 DefName에 해당하는 모든 로드 Def를 반환한다. 레거시 키 마이그레이션은 동일 이름 Def가 여러 개면 모두 고유 키로 확장하며, 현재 로드되지 않은 Def의 레거시 값은 삭제하지 않는다.
 - Def 선택 UI의 공통 검색 / 정렬 / 선택 필터 / 모드 그룹에는 DefSelectionUtility를 우선 사용한다. 선택 필터는 canonical key와 레거시 DefName을 모두 인식한다. 도메인 전용 검색 필드는 additionalSearchValues 콜백으로 전달하고, 게임 UI(Window/Rect/스크롤/체크박스)는 호스트가 소유한다.
 - 선택적 호환성 코드, 독립 UI 섹션, 확장 콜백처럼 실패를 격리해도 나머지 작업을 계속할 수 있는 경계에는 SafeExecutionUtility.TryRun을 사용한다. 반환 bool을 확인하고 fallback을 명시한다. 필수 작업이나 상태를 부분 변경할 수 있는 작업을 성공처럼 무조건 무시하도록 감싸지 않는다.
 - 레시피 선택 UI의 제품 카테고리 트리는 RecipeProductCategoryUtility.BuildGroups를 우선 사용한다. 레시피 포함 조건과 미분류 그룹 표시명·키는 호스트가 제공하고, 카테고리별 UI 및 실제 선택 상태는 호스트가 소유한다.

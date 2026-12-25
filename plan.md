@@ -51,6 +51,7 @@
 | REQ-19 | 레시피 제품 카테고리 계층 | 제품 ThingCategoryDef 및 상위 카테고리별 레시피 그룹, 미분류 레시피 그룹 제공 | [x] |
 | REQ-20 | 수송 적재 선택 알고리즘 | Transferable 최대 선택, 폰 수 제한 선택, 질량 용량 자동 채우기 공통 API | [x] |
 | REQ-21 | GraphicData 복제 | GraphicData 하위 mutable 구성의 독립 복제와 렌더링 리소스 캐시 공유 정책 | [x] |
+| REQ-22 | 공통 Def 식별 해석 | PackageId 키의 정확한 로드 Def 해석 및 중복 레거시 DefName의 모호성 처리 | [x] |
 
 ## 3. 초기 구현 산출물
 
@@ -83,6 +84,7 @@
 | TASK-25 | RecipeProductCategoryUtility와 계층·미분류 레시피 그룹 빌더 구현 | [x] |
 | TASK-26 | TransferableSelectionUtility 선택 및 질량 용량 알고리즘 구현 | [x] |
 | TASK-27 | GraphicDataCloneUtility 구현 및 EquipmentDefCloneService 공통 복제 API 사용 | [x] |
+| TASK-28 | DefIdentity Resolve / ResolveAll로 패키지 한정 해석과 중복 DefName 안전 처리 | [x] |
 
 ## 4. 설계
 
@@ -133,12 +135,13 @@
 | TEST-14 | ApparelAppearance | CompColorable 제거, ingredient color, body hide / restore | 옵션별 적용 및 Modify 복원 | [ ] |
 | TEST-15 | Recipe utilities | implied 및 explicit RecipeDef의 Add / Replace 등록 | recipeUsers 및 worktable caches 동기화 | [ ] |
 | TEST-16 | Bill defaults | 표준 신규 Bill, Clipboard 복제 Bill, 기존 Bill을 각각 추가·보존하고 recipe/workbench 우선순위 및 TargetCount 폴백 확인 | 새 Bill만 첫 유효 프리셋 적용, 기존·복사 Bill 불변 | [ ] |
-| TEST-17 | Def identity | 동일 DefName 다중 모드, 레거시 키 마이그레이션, 미등록 키 보존 | Def별 고유 키 생성 및 누락된 레거시 선택 보존 | [ ] |
+| TEST-17 | Def identity | 동일 DefName 다중 모드, canonical/legacy Resolve, ResolveAll 모호성, 레거시 키 마이그레이션, 미등록 키 보존 | 고유 키는 정확히 해석되고 중복 레거시는 모호성을 보존하며, 미등록 값은 유지 | [ ] |
 | TEST-18 | Def selection | 기본 검색 필드, 추가 검색, All/Selected/Unselected, 레거시 키 호환, 그룹 순서 확인 | 필터 결과·정렬·PackageId 그룹이 입력과 일치 | [ ] |
 | TEST-19 | Safe execution | 성공/실패 Action 및 Func, fallback, 중복 억제, logOnce=false 확인 | 성공 bool·fallback·로그 억제 동작이 명세와 일치 | [ ] |
 | TEST-20 | Recipe category groups | 여러 제품 카테고리, 상위 카테고리, 미분류 레시피, 모드 고립 카테고리, 순환 부모 검사 | 레시피가 각 조상 그룹에 중복 없이 연결되고 그룹 계층·미분류가 보존 | [ ] |
 | TEST-21 | Transferable selection | 최대 선택 범위, 폰 수 제한 및 목록 순서, 기존 선택 유지, 질량 reserve와 이진 탐색 확인 | 폰/비폰 필터와 수량 변경이 주어진 최대치·용량을 넘지 않음 | [ ] |
 | TEST-22 | GraphicData cloning | 공유 첨부 노드, 순환 참조, 하위 mutable 목록 분리, cached Graphic 유지/해석 정책 확인 | 복제 구성은 독립이고 Graphic·Material 렌더 자원은 명시한 정책대로 공유 | [ ] |
+| TEST-23 | Def identity resolver | canonical key, 대소문자 차이 PackageId, unique legacy DefName, ambiguous legacy DefName, missing key 확인 | canonical key와 단일 legacy는 단일 Def로 해석되고 중복 legacy는 Resolve=null 및 ResolveAll=전체 matches | [ ] |
 ## 6. 빌드 검증 결과
 
 - GitHub Actions run `51782660304`에서 .NET SDK 10으로 Release 컴파일 성공.

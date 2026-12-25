@@ -32,6 +32,59 @@ namespace Lilly.Framework.Core
         }
 
         /// <summary>
+        /// Resolves a saved key only when it identifies exactly one loaded Def.
+        /// A legacy DefName-only value that matches multiple mods is considered ambiguous
+        /// and returns null instead of selecting an arbitrary Def.
+        /// </summary>
+        public static TDef Resolve<TDef>(IEnumerable<TDef> loadedDefs, string savedKey)
+            where TDef : Def
+        {
+            IReadOnlyList<TDef> matches = ResolveAll(loadedDefs, savedKey);
+            return matches.Count == 1 ? matches[0] : null;
+        }
+
+        /// <summary>
+        /// Resolves a canonical PackageId|DefName key to its exact loaded Def.
+        /// Legacy DefName-only values return every loaded Def with that name, ordered by identity.
+        /// </summary>
+        public static IReadOnlyList<TDef> ResolveAll<TDef>(
+            IEnumerable<TDef> loadedDefs,
+            string savedKey)
+            where TDef : Def
+        {
+            if (loadedDefs == null || string.IsNullOrWhiteSpace(savedKey))
+                return new List<TDef>().AsReadOnly();
+
+            string key = savedKey.Trim();
+            bool isQualified = key.IndexOf(KeySeparator, StringComparison.Ordinal) >= 0;
+            if (isQualified)
+                key = NormalizeCanonicalKey(key);
+
+            List<TDef> matches = loadedDefs
+                .Where(def => def != null && (isQualified
+                    ? string.Equals(GetKey(def), key, StringComparison.Ordinal)
+                    : string.Equals(def.defName, key, StringComparison.Ordinal)))
+                .OrderBy(GetKey, StringComparer.Ordinal)
+                .ToList();
+
+            return matches.AsReadOnly();
+        }
+
+        private static string NormalizeCanonicalKey(string key)
+        {
+            int separatorIndex = key.IndexOf(KeySeparator, StringComparison.Ordinal);
+            if (separatorIndex < 0)
+                return key;
+
+            string packageId = key.Substring(0, separatorIndex).Trim();
+            if (string.IsNullOrWhiteSpace(packageId))
+                packageId = "core";
+
+            string defName = key.Substring(separatorIndex + KeySeparator.Length);
+            return packageId.ToLowerInvariant() + KeySeparator + defName;
+        }
+
+        /// <summary>
         /// Checks both the canonical PackageId|DefName key and a legacy DefName-only value.
         /// </summary>
         public static bool Matches(IEnumerable<string> savedKeys, Def def)
