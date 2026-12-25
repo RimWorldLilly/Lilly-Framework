@@ -1,3 +1,6 @@
+v1.1.46
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.45
 - [추가/Core] ThingCategoryHierarchyUtility 조상 확장, 계층 경로, 하위 카테고리 판별 API
 - [개선/Recipe] RecipeProductCategoryUtility가 공통 cycle-safe 카테고리 조상 탐색 재사용
