@@ -1,3 +1,6 @@
+v1.1.20
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.19
 - [수정] 프리셋 UI의 RimWorld 메시지 네임스페이스 누락 수정
 - [수정] 공통 탭 UI의 PresetHost 참조와 Stats / 목록 스크롤 상태 필드 추가
