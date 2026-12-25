@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Lilly.Framework.Application;
 using Lilly.Framework.Integration;
 using Lilly.Framework.Settings;
 using RimWorld;
@@ -29,6 +30,11 @@ namespace Lilly.Framework.UI
         {
             this.host = host ?? throw new ArgumentNullException(nameof(host));
             host.Profile?.EnsureDefaults();
+            if (host.Profile != null
+                && (host.EnabledFeatures & EquipmentSettingsFeatures.ApparelLayers) != 0)
+            {
+                EquipmentApparelLayerManager.RegisterAll(host.Profile.CustomApparelLayers, host.Content);
+            }
 
             forcePause = false;
             absorbInputAroundWindow = true;

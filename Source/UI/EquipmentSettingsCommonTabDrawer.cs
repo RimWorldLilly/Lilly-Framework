@@ -648,6 +648,15 @@ namespace Lilly.Framework.UI
                     profile.CustomApparelLayers.Add(definition);
                     if (!profile.ApparelLayerDefNames.Contains(layer.defName))
                         profile.ApparelLayerDefNames.Add(layer.defName);
+                    if (cachedApparelLayers != null && !cachedApparelLayers.Contains(layer))
+                    {
+                        cachedApparelLayers.Add(layer);
+                        cachedApparelLayers = cachedApparelLayers
+                            .OrderBy(item => item.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
+                            .ThenBy(item => item.drawOrder)
+                            .ThenBy(item => item.label, StringComparer.OrdinalIgnoreCase)
+                            .ToList();
+                    }
                     customLayerDefName = string.Empty;
                     customLayerLabel = string.Empty;
                     customLayerOrder = "0";
