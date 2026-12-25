@@ -6,6 +6,40 @@ using Verse;
 namespace Lilly.Framework.Core
 {
     /// <summary>
+    /// Aggregate state of the definitions represented by a mod or category row.
+    /// This is independent from whether that row is the currently active UI filter.
+    /// </summary>
+    public enum DefSelectionState
+    {
+        None,
+        Partial,
+        All
+    }
+
+    /// <summary>
+    /// Selection counts and tri-state status for a definition group.
+    /// </summary>
+    public readonly struct DefSelectionSummary
+    {
+        public int SelectedCount { get; }
+        public int TotalCount { get; }
+        public DefSelectionState State { get; }
+        public bool AnySelected => SelectedCount > 0;
+        public bool AllSelected => TotalCount > 0 && SelectedCount == TotalCount;
+
+        internal DefSelectionSummary(int selectedCount, int totalCount)
+        {
+            SelectedCount = selectedCount;
+            TotalCount = totalCount;
+            State = totalCount == 0 || selectedCount == 0
+                ? DefSelectionState.None
+                : selectedCount == totalCount
+                    ? DefSelectionState.All
+                    : DefSelectionState.Partial;
+        }
+    }
+
+    /// <summary>
     /// Filter modes for lists of RimWorld Defs with saved selections.
     /// </summary>
     public enum DefSelectionFilter
@@ -163,6 +197,31 @@ namespace Lilly.Framework.Core
 
             IEnumerable<string> additional = additionalSearchValues(def);
             return additional != null && additional.Any(value => Contains(value, search));
+        }
+
+        /// <summary>
+        /// Summarizes whether the definitions represented by a mod or category row are
+        /// unselected, partially selected, or fully selected. It does not mutate either input.
+        /// </summary>
+        public static DefSelectionSummary GetSelectionSummary<TDef>(
+            IEnumerable<TDef> definitions,
+            IEnumerable<string> selectedKeys)
+            where TDef : Def
+        {
+            List<TDef> distinctDefinitions = (definitions ?? Enumerable.Empty<TDef>())
+                .Where(def => def != null)
+                .Distinct()
+                .ToList();
+            HashSet<string> selected = new HashSet<string>(
+                (selectedKeys ?? Enumerable.Empty<string>())
+                    .Where(key => !string.IsNullOrWhiteSpace(key)),
+                StringComparer.Ordinal);
+
+            int selectedCount = distinctDefinitions.Count(def =>
+                selected.Contains(DefIdentity.GetKey(def))
+                || selected.Contains(def.defName));
+
+            return new DefSelectionSummary(selectedCount, distinctDefinitions.Count);
         }
 
         /// <summary>

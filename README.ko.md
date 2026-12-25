@@ -65,6 +65,7 @@ int migrated = DefIdentity.MigrateLegacyKeys(
 - `GroupByMod<TDef>`: PackageId 기준으로 Def를 묶은 읽기 전용 그룹 목록을 반환합니다.
 - `GetModGroupKey` / `GetModGroupLabel`: 그룹 식별 키와 표시 이름을 반환합니다.
 - `MatchesSearch<TDef>`: 기본 검색 필드에 호스트가 전달한 추가 검색 필드를 결합합니다.
+- `GetSelectionSummary<TDef>`: 모드·카테고리 등 Def 묶음의 선택 상태를 전체 선택 / 일부 선택 / 미선택으로 구분하고 선택 수를 반환합니다. 현재 활성화된 모드·카테고리 필터 상태와는 별개입니다.
 - `GetWorkTables` / `IsWorkTable`: 실제 `ThingDef.IsWorkTable` 플래그로 제작대를 판별합니다. 선택적으로 `AllRecipes`가 하나 이상 있는 작업대만 반환합니다.
 - `SetSelectionForVisible<TDef>`: 현재 UI 필터를 모두 적용한 표시 목록에 대해서만 선택/해제를 일괄 적용합니다. 원본 전체 Def 목록을 함께 전달해 레거시 키를 먼저 마이그레이션하므로 숨겨진 동명 Def가 영향을 받지 않습니다.
 
@@ -80,9 +81,15 @@ List<ThingDef> visible = DefSelectionUtility.FilterAndSort(
 
 int changed = DefSelectionUtility.SetSelectionForVisible(
     workTables, visible, selectedDefKeys, selected: true); // 현재 표시 목록만 선택
+
+DefSelectionSummary modState =
+    DefSelectionUtility.GetSelectionSummary(modGroup.Definitions, selectedDefKeys);
+DefSelectionSummary categoryState =
+    DefSelectionUtility.GetSelectionSummary(categoryRecipes, selectedDefKeys);
+// State: None / Partial / All — 모드·카테고리 목록에 체크 / 일부 선택 표시를 그릴 때 사용
 ```
 
-모드별 전체 선택과 표시 목록 전체 선택은 다른 작업입니다. `SetSelectionForVisible`에는 검색·모드·카테고리·선택 상태 등 모든 필터를 거친 최종 표시 목록을 전달해야 합니다. 전체 Def 목록이 아니라 표시 목록만 전달하면 안 됩니다.
+모드별 전체 선택과 표시 목록 전체 선택은 다른 작업입니다. 모드·카테고리 선택기에서는 현재 필터 활성 표시와 별도로 GetSelectionSummary의 상태를 체크 표시로 렌더링해야 실제 선택 여부를 구분할 수 있습니다. `SetSelectionForVisible`에는 검색·모드·카테고리·선택 상태 등 모든 필터를 거친 최종 표시 목록을 전달해야 합니다. 전체 Def 목록이 아니라 표시 목록만 전달하면 안 됩니다.
 
 ## 탭 구성과 제외
 

@@ -1,3 +1,7 @@
+v1.1.55
+- [개선/Core] DefSelectionUtility에 모드·카테고리별 전체/일부/미선택 상태와 선택 수 요약 API 추가
+- [문서] 현재 활성 필터 표시와 Def 실제 선택 상태를 별도 UI 표시하도록 API 사용 예시 추가
+
 v1.1.54
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

@@ -63,6 +63,7 @@ When multiple loaded mods define the same DefName, migration adds one PackageId-
 - `GroupByMod<TDef>` returns read-only groups keyed by PackageId.
 - `GetModGroupKey` / `GetModGroupLabel` provide stable group identities and display labels.
 - `MatchesSearch<TDef>` combines the standard search fields with optional host-provided values.
+- `GetSelectionSummary<TDef>` reports a Def group as fully selected, partially selected, or unselected, with counts. This is separate from whether the mod/category row is the active UI filter.
 - `GetWorkTables` / `IsWorkTable` identify actual worktables through `ThingDef.IsWorkTable`. An optional flag also requires at least one entry in `AllRecipes`.
 - `SetSelectionForVisible<TDef>` applies a bulk select/deselect operation only to the final visible list. It first migrates legacy keys against the complete source set, so same-named Defs hidden by current filters are not accidentally affected.
 
@@ -78,9 +79,15 @@ List<ThingDef> visible = DefSelectionUtility.FilterAndSort(
 
 int changed = DefSelectionUtility.SetSelectionForVisible(
     workTables, visible, selectedDefKeys, selected: true); // select visible entries only
+
+DefSelectionSummary modState =
+    DefSelectionUtility.GetSelectionSummary(modGroup.Definitions, selectedDefKeys);
+DefSelectionSummary categoryState =
+    DefSelectionUtility.GetSelectionSummary(categoryRecipes, selectedDefKeys);
+// State: None / Partial / All — use these for checked / mixed-selection indicators
 ```
 
-Mod-level select-all and visible-list select-all are separate operations. Pass the final list after applying search, mod, category, and selection-state filters to `SetSelectionForVisible`. Do not pass the full unfiltered list as visibleDefinitions.
+Mod-level select-all and visible-list select-all are separate operations. In a mod/category picker, render this selection state separately from the active-filter highlight so the two meanings are visually distinct. Pass the final list after applying search, mod, category, and selection-state filters to `SetSelectionForVisible`. Do not pass the full unfiltered list as visibleDefinitions.
 
 ## Omitting common tabs
 

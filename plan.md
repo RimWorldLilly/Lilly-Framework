@@ -92,6 +92,7 @@
 | TASK-30 | ThingCategoryHierarchyUtility 구현 및 RecipeProductCategoryUtility 계층 순회 통합 | [x] |
 | TASK-31 | Storyteller 공통 clone/component/layout/field-override/registration API 구현 | [x] |
 | TASK-32 | DefSelectionUtility에 실제 제작대 필터 및 최종 표시 목록 선택/해제 공통 API 추가 | [x] |
+| TASK-33 | DefSelectionUtility에 모드·카테고리별 전체/일부/미선택 상태 요약 API 추가 | [x] |
 
 ## 4. 설계
 
@@ -103,7 +104,7 @@
 - EquipmentPresetLibrary: 분류·프리셋·기본값·PackageId+DefName 대상 연결·전역 템플릿.
 - EquipmentSettingsBackupManager: 호스트 PackageId별 generic IExposable XML backup.
 - DefIdentity: PackageId|DefName 안정 키 생성, 레거시 defName 선택값 호환 및 중복 DefName별 키 마이그레이션.
-- DefSelectionUtility: Def 기본 검색 필드, 선택 상태 필터, 모드별 안정 정렬 및 PackageId 그룹화. 작업대 선택은 ThingDef.IsWorkTable을 필수로 확인하고 AllRecipes 요구 여부를 별도 지정한다. 표시 목록 일괄 선택/해제는 전체 Def 목록으로 레거시 키를 마이그레이션한 뒤 최종 UI 표시 목록만 변경한다. UI 렌더링은 호스트 책임.
+- DefSelectionUtility: Def 기본 검색 필드, 선택 상태 필터, 모드별 안정 정렬 및 PackageId 그룹화. 작업대 선택은 ThingDef.IsWorkTable을 필수로 확인하고 AllRecipes 요구 여부를 별도 지정한다. 표시 목록 일괄 선택/해제는 전체 Def 목록으로 레거시 키를 마이그레이션한 뒤 최종 UI 표시 목록만 변경한다. 모드·카테고리 선택 요약은 None/Partial/All 3상태 및 개수를 제공하며, 실제 상태 인디케이터 렌더링은 호스트 UI 책임이다.
 - SafeExecutionUtility: 선택적/독립 작업의 예외를 격리하고 fallback 및 중복 로그 정책을 제공한다. 호출자는 반환 bool을 확인해야 하며 필수 작업에는 무조건 적용하지 않는다.
 - RecipeProductCategoryUtility: RecipeDef의 제품 ThingCategoryDef와 조상 카테고리 관계를 읽기 전용 계층 그룹으로 만들고 미분류 레시피를 별도 그룹으로 보존한다.
 - TransferableSelectionUtility: 정렬된 Transferable 목록에서 폰/비폰 선택 수량을 조정하며, 질량 사용량 콜백을 통해 예약 질량을 제외한 용량까지 비폰 적재량을 증가시킨다.
@@ -154,6 +155,7 @@
 | TEST-26 | ThingCategory hierarchy | GetAncestors includeSelf/stopBefore, ExpandHierarchy 중복 제거·정렬, GetPath root 옵션, 하위 일치, 순환 부모 참조 확인 | 조상 경로가 정확하고 순환 구조에서도 중복·무한 순회 없이 결과 반환 | [ ] |
 | TEST-27 | Storyteller shared APIs | Def clone graph/cycles/reference retention, component type scan/create/restore, layout reordering and override index rebasing, scalar parse/Def resolution, register/unregister collision cleanup | Original storyteller remains unchanged; component layout and overrides restore predictably; duplicate DefName registration is rejected | [ ] |
 | TEST-28 | Def selection worktables / visible selection | 일반 ThingDef 중 IsWorkTable=false 및 AllRecipes가 있는 항목 제외, 레시피 보유 옵션 on/off, 전체 목록 중 검색·모드·선택 필터를 적용한 표시 목록만 선택/해제, 중복 DefName 레거시 키 마이그레이션 | 비작업대는 제외되고 표시된 Def만 변경되며 숨겨진 동명 Def 선택 상태는 유지 | [ ] |
+| TEST-29 | Def group selection summary | 선택 0개, 일부, 전체, 빈 그룹, PackageId 키 및 legacy DefName 입력으로 모드/카테고리 그룹 요약 확인 | None/Partial/All 상태 및 선택 수가 실제 그룹 구성원과 일치하고 입력 컬렉션은 변경되지 않음 | [ ] |
 ## 6. 빌드 검증 결과
 
 - GitHub Actions run `51782660304`에서 .NET SDK 10으로 Release 컴파일 성공.
