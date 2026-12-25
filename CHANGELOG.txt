@@ -1,3 +1,8 @@
+v1.1.18
+- [빌드] CI가 RimWorldModBase의 세 참조 DLL 존재를 검사하고 Assembly-CSharp / UnityStubs / Harmony HintPath를 개별 명시하도록 수정
+- [개선] 로컬 GameRoot 기본값과 CI 전용 참조 디렉터리를 분리해 MSBuild 참조 경로를 명확화
+- [버전] main 누적 커밋 수 18에 맞춰 PATCH 갱신
+
 v1.1.17
 - [복구] 원래 프로젝트 트리를 기준으로 Build.bat, .gitignore, csproj, 기존 프레임워크 소스 및 설정 파일 보존
 - [계획] Lilly-Bill-Presets의 작업대·레시피별 신규 Bill 반복 기본값 기능을 후속 프레임워크 이관 작업으로 명시

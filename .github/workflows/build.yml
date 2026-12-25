@@ -37,15 +37,28 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: Build framework
+      - name: Validate reference DLL paths and build framework
         shell: pwsh
         run: |
           $referenceRoot = Join-Path $env:GITHUB_WORKSPACE ".build/RimWorldModBase/dll"
-          dotnet build "Source/LillyFramework.csproj" --configuration Release --nologo "-p:GameRoot=$referenceRoot" "-p:HarmonyPath=$(Join-Path $referenceRoot '0Harmony.dll')"
+          $assemblyCSharp = Join-Path $referenceRoot "Assembly-CSharp.dll"
+          $unityStubs = Join-Path $referenceRoot "UnityStubs.dll"
+          $harmony = Join-Path $referenceRoot "0Harmony.dll"
+
+          Write-Host "Reference root: $referenceRoot"
+          Write-Host "Reference files present:"
+          foreach ($referencePath in @($assemblyCSharp, $unityStubs, $harmony)) {
+            if (-not (Test-Path -LiteralPath $referencePath -PathType Leaf)) {
+              throw "Required RimWorld reference DLL was not checked out: $referencePath"
+            }
+            Write-Host "  $referencePath"
+          }
+
+          dotnet build "Source/LillyFramework.csproj" --configuration Release --nologo "-p:RimWorldReferenceRoot=$referenceRoot" "-p:AssemblyCSharpPath=$assemblyCSharp" "-p:UnityStubsPath=$unityStubs" "-p:HarmonyPath=$harmony"
           if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
           }
-          if (-not (Test-Path "Assemblies/Lilly.Framework.dll")) {
+          if (-not (Test-Path -LiteralPath "Assemblies/Lilly.Framework.dll" -PathType Leaf)) {
             throw "Build succeeded but Assemblies/Lilly.Framework.dll was not created."
           }
 
