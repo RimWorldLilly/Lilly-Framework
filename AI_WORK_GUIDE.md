@@ -26,6 +26,8 @@
 | Source/Core/SafeExecutionUtility.cs | 예외 격리 실행, 결과 fallback 및 중복 오류 로그 억제 |
 | Source/Core/RecipeProductCategoryUtility.cs | RecipeDef 제품 ThingCategory 상위 계층, 미분류 그룹 및 카테고리 트리 생성 |
 | Source/Core/GraphicDataCloneUtility.cs | GraphicData mutable child graph 복제 및 Graphic cache 공유 정책 |
+| Source/Core/ThingFilterCloneUtility.cs | ThingFilter 허용 설정 복제 |
+| Source/Core/RecipeMakerPropertiesCloneUtility.cs | RecipeMakerProperties의 목록·재료 필터·SkillRequirement 독립 복제 |
 | Source/Transport/TransferableSelectionUtility.cs | TransferableOneWay 최대 선택, 폰 수 제한, 질량 용량 기준 적재 알고리즘 |
 | Source/Bills/BillDefaultRule.cs | 신규 생산 Bill의 RepeatCount / TargetCount / Forever 기본값 규칙 |
 | Source/Bills/IBillDefaultsProvider.cs | 호스트가 제공하는 레시피·작업대별 Bill 기본값 규칙 |
@@ -121,6 +123,7 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 
 - Clone 서비스는 생성 및 호스트 소유 generated Def 갱신의 기본 경로다. EDP 전용 explicit RecipeDef 전체 수명주기 정책을 자동 대체하지 않는다.
 - ThingDef 복제에서 GraphicData 하위 구조를 새로 복제해야 하면 GraphicDataCloneUtility.Clone을 사용한다. 기본은 원본 cached Graphic 공유, 필요할 때 resolveAndShareGraphicCache=true로 원본 Graphic을 해석해 공유한다. Graphic/Material 리소스는 복제하지 않으며 Def 등록·ContentFinderRequester·ThingDef 캐시 갱신은 호스트 책임이다.
+- RecipeMakerProperties 복제에는 RecipeMakerPropertiesCloneUtility.Clone을 우선 사용한다. ThingFilter만 독립 복제해야 하면 ThingFilterCloneUtility.Clone을 사용한다. 목록 컨테이너는 분리하지만 목록 속 Def 참조는 공유하고, SkillRequirement 객체는 별도 복제한다.
 - EDP 및 Lilly-Clothes로의 실제 이전, 기존 설정 마이그레이션은 진행하지 않았다.
 - 로컬 Windows RimWorld 설치 빌드, GitHub Actions 컴파일, 게임 로드, UI 테스트 결과는 작업 완료 시 별도로 기록한다.
 - 현재 Harmony patch order는 다른 모드의 StatWorker patch와 상호작용할 수 있다.

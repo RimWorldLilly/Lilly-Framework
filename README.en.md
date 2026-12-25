@@ -424,3 +424,25 @@ BillDefaultsService.RegisterProvider(provider);
 Framework Harmony patches mark only Bills returned by `BillUtility.MakeNewBill` and apply defaults once when that exact instance is added to a `BillStack`. Clipboard-cloned and existing Bills are therefore left unchanged. Manually constructed Bills are not marked automatically; a host may call `BillDefaultsService.ApplyToNewBill(workbenchDef, bill)` directly.
 
 The API changes only repeat mode and count. Bill UI, persistence, recipe/workbench selection, ordering, and all other Bill options remain host responsibilities.
+
+
+## ThingFilter / RecipeMakerProperties cloning
+
+`Lilly.Framework.Core.ThingFilterCloneUtility.Clone` creates a new ThingFilter and copies allowance configuration through RimWorld's native `CopyAllowancesFrom` method. The source settings-changed callback is not shared.
+
+`Lilly.Framework.Core.RecipeMakerPropertiesCloneUtility.Clone` copies the RecipeMakerProperties fields, then separates mutable lists and the ingredient filter.
+
+- `defaultIngredientFilter` is independently cloned through ThingFilterCloneUtility.
+- Each `skillRequirements` entry is cloned as a new SkillRequirement object.
+- `recipeUsers`, `memePrerequisitesAny`, `researchPrerequisites`, and `factionPrerequisiteTags` receive separate list instances.
+- Def references inside lists remain references to the original Defs. Scalar fields and Def references retain their MemberwiseClone values.
+
+Example:
+
+```csharp
+ThingFilter ingredientFilter =
+    ThingFilterCloneUtility.Clone(sourceFilter);
+
+RecipeMakerProperties recipeMaker =
+    RecipeMakerPropertiesCloneUtility.Clone(source.recipeMaker);
+```

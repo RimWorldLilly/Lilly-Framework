@@ -52,6 +52,7 @@
 | REQ-20 | 수송 적재 선택 알고리즘 | Transferable 최대 선택, 폰 수 제한 선택, 질량 용량 자동 채우기 공통 API | [x] |
 | REQ-21 | GraphicData 복제 | GraphicData 하위 mutable 구성의 독립 복제와 렌더링 리소스 캐시 공유 정책 | [x] |
 | REQ-22 | 공통 Def 식별 해석 | PackageId 키의 정확한 로드 Def 해석 및 중복 레거시 DefName의 모호성 처리 | [x] |
+| REQ-23 | RecipeMakerProperties 복제 | ThingFilter 및 RecipeMakerProperties 내부 변경 가능 컬렉션을 독립 복제하는 API | [x] |
 
 ## 3. 초기 구현 산출물
 
@@ -85,6 +86,7 @@
 | TASK-26 | TransferableSelectionUtility 선택 및 질량 용량 알고리즘 구현 | [x] |
 | TASK-27 | GraphicDataCloneUtility 구현 및 EquipmentDefCloneService 공통 복제 API 사용 | [x] |
 | TASK-28 | DefIdentity Resolve / ResolveAll로 패키지 한정 해석과 중복 DefName 안전 처리 | [x] |
+| TASK-29 | ThingFilterCloneUtility / RecipeMakerPropertiesCloneUtility 구현 및 Clone service 적용 | [x] |
 
 ## 4. 설계
 
@@ -143,6 +145,7 @@
 | TEST-22 | GraphicData cloning | 공유 첨부 노드, 순환 참조, 하위 mutable 목록 분리, cached Graphic 유지/해석 정책 확인 | 복제 구성은 독립이고 Graphic·Material 렌더 자원은 명시한 정책대로 공유 | [ ] |
 | TEST-23 | Def identity resolver | canonical key, 대소문자 차이 PackageId, unique legacy DefName, ambiguous legacy DefName, missing key 확인 | canonical key와 단일 legacy는 단일 Def로 해석되고 중복 legacy는 Resolve=null 및 ResolveAll=전체 matches | [ ] |
 | TEST-24 | Bill defaults | BillUtility 신규 생산 Bill, non-production Bill, clipboard Clone, 기존 Bill, recipe-first priority, workbench fallback, TargetCount unsupported fallback | 표준 신규 Bill만 한 번 적용하고 기존·복제 Bill 불변; fallback 순서 준수 | [ ] |
+| TEST-25 | RecipeMaker clone | null 필터/목록, 허용 설정 복제, SkillRequirement 개체 분리, 모든 목록 컨테이너 분리, Def 참조 공유 확인 | 원본·복제본 목록 편집이 서로 간섭하지 않고 필터 설정이 보존 | [ ] |
 ## 6. 빌드 검증 결과
 
 - GitHub Actions run `51782660304`에서 .NET SDK 10으로 Release 컴파일 성공.

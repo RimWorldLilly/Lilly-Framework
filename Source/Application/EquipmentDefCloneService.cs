@@ -150,7 +150,7 @@ namespace Lilly.Framework.Application
             clone.modExtensions = CloneExtensions(source.modExtensions);
             clone.comps = source.comps == null
                 ? null : new List<CompProperties>(source.comps);
-            clone.recipeMaker = CloneRecipeMaker(source.recipeMaker);
+            clone.recipeMaker = RecipeMakerPropertiesCloneUtility.Clone(source.recipeMaker);
             clone.tools = CloneTools(source.tools);
 
             ThingDefVerbsField?.SetValue(clone, CloneVerbs(source.Verbs));
@@ -177,22 +177,6 @@ namespace Lilly.Framework.Application
                 return null;
             return source.Select(item => item == null
                 ? null : (T)MemberwiseCloneMethod.Invoke(item, null)).ToList();
-        }
-
-        private static RecipeMakerProperties CloneRecipeMaker(RecipeMakerProperties source)
-        {
-            if (source == null)
-                return null;
-            RecipeMakerProperties clone =
-                (RecipeMakerProperties)MemberwiseCloneMethod.Invoke(source, null);
-            clone.recipeUsers = source.recipeUsers == null
-                ? null : new List<ThingDef>(source.recipeUsers);
-            if (source.defaultIngredientFilter != null)
-            {
-                clone.defaultIngredientFilter = new ThingFilter();
-                clone.defaultIngredientFilter.CopyAllowancesFrom(source.defaultIngredientFilter);
-            }
-            return clone;
         }
 
         private static CostListForDifficulty CloneDifficultyCosts(CostListForDifficulty source)

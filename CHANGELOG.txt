@@ -1,3 +1,10 @@
+v1.1.43
+- [추가/Core] ThingFilterCloneUtility 및 RecipeMakerPropertiesCloneUtility 구현
+- [개선/Clone] EquipmentDefCloneService가 공통 RecipeMaker 복제 API 사용
+- [개선] SkillRequirement 객체와 RecipeMakerProperties 내부 목록을 독립 복제해 얕은 복제 공유 상태 방지
+- [문서] 복제 대상 목록과 Def 참조 공유 규칙 명시
+- [버전] main 누적 커밋 수 43에 맞춰 PATCH 갱신
+
 v1.1.42
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

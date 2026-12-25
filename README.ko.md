@@ -434,3 +434,25 @@ BillDefaultsService.RegisterProvider(provider);
 프레임워크 Harmony 패치는 `BillUtility.MakeNewBill`가 만든 Bill만 pending으로 표시하고, 해당 인스턴스가 `BillStack.AddBill`에 추가될 때 한 번 적용합니다. 따라서 클립보드에서 복제한 Bill과 이미 존재하는 Bill은 변경하지 않습니다. 직접 생성한 Bill에는 자동 적용되지 않으며, 호스트가 필요하면 `BillDefaultsService.ApplyToNewBill(workbenchDef, bill)`을 직접 호출할 수 있습니다.
 
 이 API는 반복 방식·수량만 변경합니다. Bill UI, 저장 데이터, 레시피/작업대 선택, 정렬 및 다른 Bill 옵션은 호스트 책임입니다.
+
+
+## ThingFilter / RecipeMakerProperties 복제
+
+`Lilly.Framework.Core.ThingFilterCloneUtility.Clone`은 RimWorld의 `CopyAllowancesFrom`을 통해 허용 Def, 카테고리, 특수 필터, 품질·내구도 조건 및 기타 허용 설정을 새 ThingFilter로 복사합니다. 원본의 설정 변경 콜백은 복제하지 않습니다.
+
+`Lilly.Framework.Core.RecipeMakerPropertiesCloneUtility.Clone`은 RecipeMakerProperties 전체 필드를 복제한 뒤 변경 가능한 목록과 재료 필터를 분리합니다.
+
+- `defaultIngredientFilter`: ThingFilterCloneUtility로 독립 복제합니다.
+- `skillRequirements`: 각 SkillRequirement 객체까지 새로 만듭니다.
+- `recipeUsers`, `memePrerequisitesAny`, `researchPrerequisites`, `factionPrerequisiteTags`: 별도 목록으로 복사합니다.
+- 목록 안의 Def 참조는 원본 Def를 공유합니다. scalar 필드와 Def 참조는 MemberwiseClone 결과를 유지합니다.
+
+예시:
+
+```csharp
+ThingFilter ingredientFilter =
+    ThingFilterCloneUtility.Clone(sourceFilter);
+
+RecipeMakerProperties recipeMaker =
+    RecipeMakerPropertiesCloneUtility.Clone(source.recipeMaker);
+```
