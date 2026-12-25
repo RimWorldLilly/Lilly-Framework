@@ -1,3 +1,6 @@
+v1.1.39
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.38
 - [개선/Core] DefIdentity Resolve / ResolveAll 추가: 패키지 한정 조회와 중복 레거시 DefName 모호성 안전 처리
 - [문서] 고유 Def만 단일 반환하는 Resolve와 중복을 보존하는 ResolveAll 사용 규칙 추가
