@@ -21,10 +21,10 @@
   </loadAfter>
   <description><![CDATA[
 [한국어]
-Lilly Framework는 RimWorld 1.7 공통 모드 기능 프레임워크입니다. 장비·의류 설정, PackageId 기반 Def 식별·해석·선택, 실패 격리, 레시피 제품 카테고리 계층, GraphicData·RecipeMakerProperties·ThingFilter 복제, 신규 Bill 반복 기본값 및 수송 적재 선택 유틸리티, 프리셋·백업, Modify/Clone을 제공합니다.
+Lilly Framework는 RimWorld 1.7 공통 모드 기능 프레임워크입니다. 장비·의류 설정, PackageId 기반 Def 식별·해석·선택, 실패 격리, 레시피 제품 카테고리 계층, GraphicData·RecipeMakerProperties·ThingFilter 복제, ThingCategoryDef 계층, 신규 Bill 반복 기본값 및 수송 적재 선택 유틸리티, 프리셋·백업, Modify/Clone을 제공합니다.
 
 [English]
-Lilly Framework is a shared common-feature framework for RimWorld 1.7 mods. It provides equipment and apparel settings, PackageId-based Def identity, resolution and selection, failure-isolated execution, recipe product category hierarchy, GraphicData, RecipeMakerProperties and ThingFilter cloning, new Bill repeat defaults, transport cargo selection utilities, presets, backups, and Modify/Clone helpers.
+Lilly Framework is a shared common-feature framework for RimWorld 1.7 mods. It provides equipment and apparel settings, PackageId-based Def identity, resolution and selection, failure-isolated execution, recipe product category hierarchy, GraphicData, RecipeMakerProperties and ThingFilter cloning, ThingCategoryDef hierarchy, new Bill repeat defaults, transport cargo selection utilities, presets, backups, and Modify/Clone helpers.
 
 More details:
 한국어: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/README.ko.md
@@ -43,5 +43,5 @@ Copyright holder: Copyright (C) 2026 Lilly
 License: GNU General Public License v3.0 only (GPL-3.0-only)
 Full license text: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/LICENSE
 ]]></description>
-  <modVersion IgnoreIfNoMatchingField="True">1.1.44</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">1.1.45</modVersion>
 </ModMetaData>

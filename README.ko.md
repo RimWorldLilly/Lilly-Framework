@@ -456,3 +456,29 @@ ThingFilter ingredientFilter =
 RecipeMakerProperties recipeMaker =
     RecipeMakerPropertiesCloneUtility.Clone(source.recipeMaker);
 ```
+
+
+## ThingCategoryDef 계층 유틸리티
+
+`Lilly.Framework.Core.ThingCategoryHierarchyUtility`는 카테고리 선택기, 저장고 필터, 의류·재료 목록에서 사용하는 상위 경로 탐색과 하위 카테고리 판별을 제공합니다.
+
+- `GetAncestors(category, includeSelf, stopBefore)`: 현재 카테고리부터 부모 방향으로 조상 목록을 반환합니다.
+- `ExpandHierarchy(categories, includeSelf, stopBefore)`: 여러 직접 카테고리를 조상까지 확장하고 중복을 제거한 뒤 계층 경로 순으로 반환합니다.
+- `GetPath(category, separator, includeRoot)`: 최상위부터 현재 카테고리까지 지역화된 경로 문자열을 만듭니다. 기본적으로 Vanilla Root는 제외합니다.
+- `IsInOrUnderCategory(candidate, selectedAncestor)`: 후보가 선택 카테고리 자신이거나 그 하위 카테고리인지 검사합니다.
+- `ThingDefHasCategory(thingDef, selectedAncestor)`: ThingDef의 직접 카테고리 중 하나가 선택 카테고리 아래에 있는지 검사합니다.
+
+모든 부모 탐색은 순환 참조를 감지해 무한 루프를 방지합니다.
+
+```csharp
+IReadOnlyList<ThingCategoryDef> categories =
+    ThingCategoryHierarchyUtility.ExpandHierarchy(
+        apparelDefs.SelectMany(def => def.thingCategories ?? Enumerable.Empty<ThingCategoryDef>()),
+        stopBefore: ThingCategoryDefOf.Root);
+
+string path = ThingCategoryHierarchyUtility.GetPath(selectedCategory);
+bool matches = ThingCategoryHierarchyUtility.ThingDefHasCategory(
+    apparelDef, selectedCategory);
+```
+
+이 API는 카테고리 데이터만 계산하며 UI, 필터 상태, 선택 카운트 및 저장값은 소유하지 않습니다.

@@ -25,6 +25,7 @@
 | Source/Core/DefSelectionUtility.cs | Def 검색·정렬·선택 필터·PackageId 기준 모드 그룹화 |
 | Source/Core/SafeExecutionUtility.cs | 예외 격리 실행, 결과 fallback 및 중복 오류 로그 억제 |
 | Source/Core/RecipeProductCategoryUtility.cs | RecipeDef 제품 ThingCategory 상위 계층, 미분류 그룹 및 카테고리 트리 생성 |
+| Source/Core/ThingCategoryHierarchyUtility.cs | ThingCategoryDef 조상 확장, 경로 생성, 하위 카테고리 매칭 (cycle-safe) |
 | Source/Core/GraphicDataCloneUtility.cs | GraphicData mutable child graph 복제 및 Graphic cache 공유 정책 |
 | Source/Core/ThingFilterCloneUtility.cs | ThingFilter 허용 설정 복제 |
 | Source/Core/RecipeMakerPropertiesCloneUtility.cs | RecipeMakerProperties의 목록·재료 필터·SkillRequirement 독립 복제 |
@@ -67,6 +68,7 @@
 - Def 선택 UI의 공통 검색 / 정렬 / 선택 필터 / 모드 그룹에는 DefSelectionUtility를 우선 사용한다. 선택 필터는 canonical key와 레거시 DefName을 모두 인식한다. 도메인 전용 검색 필드는 additionalSearchValues 콜백으로 전달하고, 게임 UI(Window/Rect/스크롤/체크박스)는 호스트가 소유한다.
 - 선택적 호환성 코드, 독립 UI 섹션, 확장 콜백처럼 실패를 격리해도 나머지 작업을 계속할 수 있는 경계에는 SafeExecutionUtility.TryRun을 사용한다. 반환 bool을 확인하고 fallback을 명시한다. 필수 작업이나 상태를 부분 변경할 수 있는 작업을 성공처럼 무조건 무시하도록 감싸지 않는다.
 - 레시피 선택 UI의 제품 카테고리 트리는 RecipeProductCategoryUtility.BuildGroups를 우선 사용한다. 레시피 포함 조건과 미분류 그룹 표시명·키는 호스트가 제공하고, 카테고리별 UI 및 실제 선택 상태는 호스트가 소유한다.
+- 일반 ThingCategoryDef 계층 탐색, 경로, 하위 카테고리 일치에는 ThingCategoryHierarchyUtility를 사용한다. 검색 UI, 체크 상태, 선택 집계는 호스트가 소유한다. 순환 부모 참조가 있는 모드 Def도 cycle-safe API를 통해 탐색한다.
 - 수송 적재 목록에서 최대 선택 / 폰 수 제한 / 질량 용량 채우기는 TransferableSelectionUtility를 우선 사용한다. 우선순위 정렬과 질량 계산 콜백은 호스트가 제공하며, 이 유틸리티는 UI·Harmony 패치를 소유하지 않는다.
 - 신규 제작 Bill 반복 기본값이 필요하면 Lilly.Framework.Bills의 IBillDefaultsProvider를 등록한다. 레시피 규칙 전체를 작업대 fallback보다 우선 처리하며, TargetCount 적용 불가 시 다음 규칙으로 넘어간다. 표준 BillUtility.MakeNewBill 생성물만 BillStack.AddBill 시 한 번 적용하며 clipboard clone / 기존 Bill은 수정하지 않는다. 프리셋 저장·Def 선택·규칙 순서는 호스트가 담당한다.
 - 공통 프리셋은 이름과 설명을 저장한다. 프리셋 관리자의 검색은 두 필드를 함께 검색하므로 소비 모드의 기존 프리셋 설명은 `EquipmentPresetDefinition.Description`으로 마이그레이션한다.

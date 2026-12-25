@@ -86,12 +86,11 @@ namespace Lilly.Framework.Core
 
                         foreach (ThingCategoryDef directCategory in directCategories)
                         {
-                            HashSet<ThingCategoryDef> visitedOnPath = new HashSet<ThingCategoryDef>();
-                            for (ThingCategoryDef category = directCategory;
-                                category != null
-                                && category != ThingCategoryDefOf.Root
-                                && visitedOnPath.Add(category);
-                                category = category.parent)
+                            foreach (ThingCategoryDef category in
+                                ThingCategoryHierarchyUtility.GetAncestors(
+                                    directCategory,
+                                    includeSelf: true,
+                                    stopBefore: ThingCategoryDefOf.Root))
                             {
                                 string key = DefIdentity.GetKey(category);
                                 if (string.IsNullOrWhiteSpace(key))

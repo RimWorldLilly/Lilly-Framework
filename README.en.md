@@ -446,3 +446,29 @@ ThingFilter ingredientFilter =
 RecipeMakerProperties recipeMaker =
     RecipeMakerPropertiesCloneUtility.Clone(source.recipeMaker);
 ```
+
+
+## ThingCategoryDef hierarchy utilities
+
+`Lilly.Framework.Core.ThingCategoryHierarchyUtility` provides common ancestor traversal, category paths, and descendant matching for category pickers, storage filters, apparel, and material lists.
+
+- `GetAncestors(category, includeSelf, stopBefore)` returns the category and its parent chain.
+- `ExpandHierarchy(categories, includeSelf, stopBefore)` expands multiple direct categories to their ancestors, removes duplicates, and sorts by hierarchy path.
+- `GetPath(category, separator, includeRoot)` returns a localized path from the highest ancestor to the category. Vanilla Root is omitted by default.
+- `IsInOrUnderCategory(candidate, selectedAncestor)` tests whether a category is the selected node or one of its descendants.
+- `ThingDefHasCategory(thingDef, selectedAncestor)` tests whether a ThingDef belongs to the selected category or any descendant.
+
+All parent traversals detect cycles and terminate safely.
+
+```csharp
+IReadOnlyList<ThingCategoryDef> categories =
+    ThingCategoryHierarchyUtility.ExpandHierarchy(
+        apparelDefs.SelectMany(def => def.thingCategories ?? Enumerable.Empty<ThingCategoryDef>()),
+        stopBefore: ThingCategoryDefOf.Root);
+
+string path = ThingCategoryHierarchyUtility.GetPath(selectedCategory);
+bool matches = ThingCategoryHierarchyUtility.ThingDefHasCategory(
+    apparelDef, selectedCategory);
+```
+
+The API computes category data only; UI, filter state, selection counts, and persistence remain with the host.
