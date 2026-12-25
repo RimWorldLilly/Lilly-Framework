@@ -49,19 +49,10 @@ jobs:
             throw "Build succeeded but Assemblies/Lilly.Framework.dll was not created."
           }
 
-      - name: Commit generated framework DLL
-        shell: pwsh
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- "Assemblies/Lilly.Framework.dll"
-          git diff --cached --quiet
-          if ($LASTEXITCODE -eq 0) {
-            Write-Host "The generated DLL has no changes; no commit is needed."
-            exit 0
-          }
-          git commit -m "Build: update Assemblies/Lilly.Framework.dll [skip ci]"
-          if ($LASTEXITCODE -ne 0) {
-            exit $LASTEXITCODE
-          }
-          git push origin "HEAD:$env:GITHUB_REF_NAME"
+      - name: Upload framework DLL artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lilly.Framework
+          path: Assemblies/Lilly.Framework.dll
+          if-no-files-found: error
+          retention-days: 30
