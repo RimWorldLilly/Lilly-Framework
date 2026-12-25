@@ -279,6 +279,32 @@ Copyright holder: Copyright (C) 2026 Lilly
 License: GNU General Public License v3.0 only (GPL-3.0-only)
 Full license text: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/LICENSE
 
+## Recipe product category hierarchy
+
+`Lilly.Framework.Core.RecipeProductCategoryUtility` builds shared category data for recipe pickers.
+
+- Recipes are connected to each product's direct ThingCategoryDef and every ancestor. Selecting a parent category therefore includes recipes producing items in its descendants.
+- Recipes without a categorized product are gathered in a caller-named uncategorized group.
+- Callers can provide a recipe predicate and custom label/key for the uncategorized group.
+- The vanilla Root node is omitted; nonstandard or orphaned modded category chains remain discoverable.
+- Cyclic category parent references are protected against, and returned groups and recipe lists are read-only.
+
+Example:
+
+```csharp
+List<RecipeProductCategoryGroup> groups =
+    RecipeProductCategoryUtility.BuildGroups(
+        DefDatabase<RecipeDef>.AllDefsListForReading,
+        uncategorizedLabel: "Uncategorized");
+
+foreach (RecipeProductCategoryGroup group in groups)
+{
+    // group.Category == null identifies the uncategorized group.
+    // group.Depth can be used for UI indentation.
+    List<RecipeDef> recipes = group.Recipes.ToList();
+}
+```
+
 ## Failure-isolated execution
 
 `Lilly.Framework.Core.SafeExecutionUtility` isolates exceptions from optional compatibility code, extension callbacks, and independent work sections.
