@@ -293,8 +293,7 @@ namespace Lilly.Framework.Application
                 return;
             if (profile.RecipeUserMode == EquipmentRecipeUserMode.None)
             {
-                if (def.recipeMaker != null)
-                    def.recipeMaker.recipeUsers = new List<ThingDef>();
+                def.recipeMaker = null;
                 return;
             }
 

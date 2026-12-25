@@ -1,3 +1,6 @@
+v1.1.11
+- [수정] 레시피 제작대 모드 None이 EDP 동작과 일치하도록 recipeMaker 자체를 비활성화하고 기존 implied 레시피 작업대 연결을 해제
+
 v1.1.10
 - [수정] CI 컴파일에서 확인된 Def 확장·ApparelLayerDef 네임스페이스 누락 수정
 - [수정] 빌드 DLL 자동 커밋을 중단하고 GitHub Actions 아티팩트로 업로드
