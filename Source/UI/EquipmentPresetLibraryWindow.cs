@@ -261,6 +261,12 @@ namespace Lilly.Framework.UI
                 inner.width - 116f, 24f), preset.Name);
             y += 29f;
 
+            Widgets.Label(new Rect(inner.x, y, 112f, 24f),
+                "LillyFramework_PresetDescription".Translate());
+            preset.Description = Widgets.TextField(new Rect(inner.x + 116f, y,
+                inner.width - 116f, 24f), preset.Description ?? string.Empty);
+            y += 29f;
+
             Widgets.Label(new Rect(inner.x, y, 112f, 24f), "LillyFramework_PresetCategory".Translate());
             Rect categoryButton = new Rect(inner.x + 116f, y,
                 inner.width - 116f, 24f);
@@ -468,7 +474,9 @@ namespace Lilly.Framework.UI
 
         private static bool MatchesPreset(EquipmentPresetDefinition preset, string search)
         {
-            return MatchesText(preset?.Name, search) || MatchesText(preset?.Profile?.Name, search);
+            return MatchesText(preset?.Name, search)
+                || MatchesText(preset?.Description, search)
+                || MatchesText(preset?.Profile?.Name, search);
         }
 
         private static bool MatchesText(string value, string search)

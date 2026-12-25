@@ -34,6 +34,7 @@ namespace Lilly.Framework.Settings
     {
         public string Id;
         public string Name;
+        public string Description = string.Empty;
         public string CategoryId;
         public EquipmentSettingsProfile Profile = new EquipmentSettingsProfile();
 
@@ -57,6 +58,7 @@ namespace Lilly.Framework.Settings
                 Id = Guid.NewGuid().ToString("N");
             if (string.IsNullOrWhiteSpace(Name))
                 Name = "새 프리셋";
+            Description ??= string.Empty;
             Profile ??= new EquipmentSettingsProfile();
             Profile.EnsureDefaults();
         }
@@ -65,6 +67,7 @@ namespace Lilly.Framework.Settings
         {
             Scribe_Values.Look(ref Id, "id");
             Scribe_Values.Look(ref Name, "name", "새 프리셋");
+            Scribe_Values.Look(ref Description, "description", string.Empty);
             Scribe_Values.Look(ref CategoryId, "categoryId");
             Scribe_Deep.Look(ref Profile, "profile");
             if (Scribe.mode == LoadSaveMode.PostLoadInit)

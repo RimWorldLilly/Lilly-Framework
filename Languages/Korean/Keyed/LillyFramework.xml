@@ -103,6 +103,7 @@
   <LillyFramework_SetDefaultPreset>기본 프리셋으로 지정: {0}</LillyFramework_SetDefaultPreset>
   <LillyFramework_PresetDetails>프리셋 정보</LillyFramework_PresetDetails>
   <LillyFramework_PresetName>프리셋 이름</LillyFramework_PresetName>
+  <LillyFramework_PresetDescription>프리셋 설명</LillyFramework_PresetDescription>
   <LillyFramework_PresetCategory>소속 분류</LillyFramework_PresetCategory>
   <LillyFramework_IsDefaultPreset>기본 프리셋</LillyFramework_IsDefaultPreset>
   <LillyFramework_TargetAssignments>대상 Def 연결</LillyFramework_TargetAssignments>

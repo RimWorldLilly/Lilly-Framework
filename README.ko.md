@@ -128,6 +128,7 @@ if (Scribe.mode == LoadSaveMode.PostLoadInit)
 기존 단일 EquipmentSettingsProfile 호스트는 기존 API 그대로 사용할 수 있습니다. 대상별로 서로 다른 설정을 적용해야 하는 모드는 EquipmentSettingsPresetHostBase와 EquipmentPresetLibrary를 선택해 사용합니다.
 
 - 사용자 분류 및 여러 프리셋 생성 / 복제 / 삭제.
+- 프리셋 이름과 설명 저장 및 이름·설명 통합 검색.
 - 기본 프리셋과 현재 편집 중인 활성 프리셋 선택.
 - 대상 Def별 프리셋 할당. 키는 PackageId|DefName이므로 서로 다른 모드의 동일 DefName이 충돌하지 않습니다.
 - 활성 프리셋에 선택 대상 일괄 연결.
@@ -233,5 +234,6 @@ EquipmentSettingsFeatures.ApparelAppearance를 활성화한 호스트만 의상 
 프레임워크는 공통 프로필 및 프리셋 라이브러리, 공유 템플릿 / 백업, Modify·Clone 적용 유틸리티, 레시피 작업대 유틸리티와 선택형 ApparelAppearance를 제공합니다. 실제 RimWorld 로드, UI 상호작용, 대량 대상 적용 및 소비 모드 통합은 별도 검증이 필요합니다.
 
 [저작권 및 라이선스]
-저작권자: Lilly
-라이선스: 이 저장소에는 LICENSE 파일이 없으며 별도의 오픈소스 라이선스가 명시되어 있지 않습니다.
+저작권자: Copyright (C) 2026 Lilly
+라이선스: GNU General Public License v3.0 only (GPL-3.0-only)
+라이선스 전문: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/LICENSE

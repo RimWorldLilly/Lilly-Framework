@@ -95,7 +95,7 @@ jobs:
           if ($versionParts.Length -ne 3) {
             throw "Expected a three-part modVersion, got: $($versionMatch.Groups[1].Value)"
           }
-          $newVersion = "$($versionParts[0]).$($versionParts[1]).$commitCount"
+          $newVersion = '{0}.{1}.{2}' -f $versionParts[0], $versionParts[1], $commitCount
           $openingTag = $versionMatch.Value.Substring(0, $versionMatch.Value.IndexOf('>') + 1)
           $closingTag = '</modVersion>'
           $updatedVersionTag = $openingTag + $newVersion + $closingTag

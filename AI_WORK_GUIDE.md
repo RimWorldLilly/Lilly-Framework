@@ -51,6 +51,7 @@
 - 기본 EquipmentSettingsHostBase는 Modify 전용 편의 구현이다. 대상 ThingDef의 원본을 런타임에 한 번 캡처하고 적용할 때마다 원본 복원 후 공통 설정을 적용한다.
 - 단일 프로필 호스트는 Profile을 직접 보관하며 현재 계약을 유지한다.
 - 대상별 프리셋이 필요한 호스트는 EquipmentSettingsPresetHostBase와 EquipmentPresetLibrary를 사용한다. 대상 연결 키는 PackageId|DefName이며 미할당 Def에는 기본 프리셋이 적용된다.
+- 공통 프리셋은 이름과 설명을 저장한다. 프리셋 관리자의 검색은 두 필드를 함께 검색하므로 소비 모드의 기존 프리셋 설명은 `EquipmentPresetDefinition.Description`으로 마이그레이션한다.
 - Clone 호스트는 EquipmentDefCloneService를 사용하거나 ApplyTargets를 직접 재정의한다. Clone 서비스는 새 ThingDef를 등록하고 updateExisting=true일 때 같은 ContentPack 소유의 generated Def만 갱신한다. 다른 소유자의 Def는 절대 덮어쓰지 않는다.
 - Clone 서비스는 기존 implied RecipeDef 동기화를 시도하지만, 명시적 RecipeDef 생성/복제/삭제, 레시피 없는 원본에서 신규 레시피 생성 및 오래된 생성 Def 정리는 호스트의 explicitRecipeHandler / Clone 정책이다.
 - 대상 필터는 호스트가 엄격히 지정한다. 프레임워크가 자동으로 모든 모드 Def를 수정하지 않는다.

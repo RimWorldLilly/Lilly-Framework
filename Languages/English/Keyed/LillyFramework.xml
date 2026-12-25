@@ -103,6 +103,7 @@
   <LillyFramework_SetDefaultPreset>Set as default: {0}</LillyFramework_SetDefaultPreset>
   <LillyFramework_PresetDetails>Preset Details</LillyFramework_PresetDetails>
   <LillyFramework_PresetName>Preset name</LillyFramework_PresetName>
+  <LillyFramework_PresetDescription>Preset description</LillyFramework_PresetDescription>
   <LillyFramework_PresetCategory>Category</LillyFramework_PresetCategory>
   <LillyFramework_IsDefaultPreset>Default preset</LillyFramework_IsDefaultPreset>
   <LillyFramework_TargetAssignments>Target Def Assignments</LillyFramework_TargetAssignments>

@@ -123,6 +123,7 @@ if (Scribe.mode == LoadSaveMode.PostLoadInit)
 Existing hosts that use a single EquipmentSettingsProfile can keep the original API. Hosts that need different settings per target can opt into EquipmentSettingsPresetHostBase and EquipmentPresetLibrary.
 
 - User-defined categories and multiple presets with create, duplicate, and delete operations.
+- Store and search preset names and descriptions together.
 - Default preset and active editing preset.
 - Per-target preset assignment using PackageId|DefName keys, avoiding collisions between mods that contain the same DefName.
 - Assigning the selected targets to the active preset in one action.
@@ -226,5 +227,6 @@ Run Build.bat from the repository root. A RimWorld 1.7 installation requires .NE
 The framework now includes common profiles and preset libraries, shared templates and backups, Modify and Clone utilities, recipe worktable utilities, and optional ApparelAppearance settings. Actual RimWorld loading, UI interaction, bulk target application, and consuming-mod migration still require validation.
 
 [Copyright and License]
-Copyright holder: Lilly
-License: This repository has no LICENSE file and does not declare an open-source license.
+Copyright holder: Copyright (C) 2026 Lilly
+License: GNU General Public License v3.0 only (GPL-3.0-only)
+Full license text: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/LICENSE
