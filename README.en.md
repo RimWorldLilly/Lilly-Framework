@@ -472,3 +472,41 @@ bool matches = ThingCategoryHierarchyUtility.ThingDefHasCategory(
 ```
 
 The API computes category data only; UI, filter state, selection counts, and persistence remain with the host.
+
+
+## Shared storyteller configuration APIs
+
+`Lilly.Framework.Storytellers` provides shared APIs for StorytellerDef cloning and registration, StorytellerCompProperties discovery, component-layout profiles, and scalar field overrides. The framework does not own editor UI or host profile persistence.
+
+- `StorytellerDefCloneUtility.Clone` clones the StorytellerDef and its mutable configuration graph. Nested Defs, Unity objects, Types, delegates, and ModContentPack references remain shared. Optional warnings report fields that could not be independently assigned.
+- `StorytellerComponentUtility` discovers available StorytellerCompProperties types, validates component classes, creates properties instances, and resolves saved type names.
+- `StorytellerComponentLayoutUtility` creates and applies layouts based on original component indices and added type names. Add/remove/move operations also rebase `comp:index:field` override paths.
+- `StorytellerFieldOverrideUtility` discovers fields, formats and parses values, and applies single or multiple overrides using `def:Field` / `comp:Index:Field` paths.
+- `StorytellerDefRegistrationUtility` registers and unregisters a completed clone in DefDatabase and applies storyteller-selection metadata.
+
+Example:
+
+```csharp
+using Lilly.Framework.Storytellers;
+
+StorytellerDef clone = StorytellerDefCloneUtility.Clone(source);
+List<StorytellerComponentLayoutEntry> layout =
+    StorytellerComponentLayoutUtility.CreateDefaultLayout(clone);
+
+StorytellerComponentLayoutUtility.TryAddComponent(
+    clone, layout, selectedPropertiesType, out string addError);
+
+StorytellerFieldOverrideUtility.SaveOverride(
+    fieldOverrides, "comp:0:minDaysPassed", "12");
+
+foreach (string warning in StorytellerFieldOverrideUtility.ApplyOverrides(
+    clone, fieldOverrides))
+    Log.Warning(warning);
+
+bool registered = StorytellerDefRegistrationUtility.TryRegisterClone(
+    clone, customDefName, label, description, visible, listOrder, out string error);
+```
+
+When component editing first begins, the host must save the result of `CreateDefaultLayout` and mark its `hasCustomComponentLayout` flag true. Apply the saved layout immediately after cloning the source StorytellerDef, then apply field overrides.
+
+These APIs do not provide incident schedules, extra StorytellerTick execution, difficulty/world runtime switching, profile UI, or mod-specific naming policies. List, SimpleCurve, FloatRange, and nested-object editors are also outside the scalar override API.

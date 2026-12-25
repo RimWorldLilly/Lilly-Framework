@@ -30,6 +30,11 @@
 | Source/Core/ThingFilterCloneUtility.cs | ThingFilter 허용 설정 복제 |
 | Source/Core/RecipeMakerPropertiesCloneUtility.cs | RecipeMakerProperties의 목록·재료 필터·SkillRequirement 독립 복제 |
 | Source/Transport/TransferableSelectionUtility.cs | TransferableOneWay 최대 선택, 폰 수 제한, 질량 용량 기준 적재 알고리즘 |
+| Source/Storytellers/StorytellerDefCloneUtility.cs | StorytellerDef 및 변경 가능한 설정 객체 그래프 복제 |
+| Source/Storytellers/StorytellerComponentUtility.cs | StorytellerCompProperties 검색, 검증, 생성, 타입 복원 |
+| Source/Storytellers/StorytellerComponentLayoutUtility.cs | 컴포넌트 레이아웃 생성·적용·추가·삭제·이동 및 override 경로 재배치 |
+| Source/Storytellers/StorytellerFieldOverrideUtility.cs | StorytellerDef / CompProperties 스칼라 필드 검색·직렬화·적용 |
+| Source/Storytellers/StorytellerDefRegistrationUtility.cs | 런타임 StorytellerDef 복제본 DefDatabase 등록·해제·메타데이터 적용 |
 | Source/Bills/BillDefaultRule.cs | 신규 생산 Bill의 RepeatCount / TargetCount / Forever 기본값 규칙 |
 | Source/Bills/IBillDefaultsProvider.cs | 호스트가 제공하는 레시피·작업대별 Bill 기본값 규칙 |
 | Source/Bills/BillDefaultsService.cs | 공급자 등록, 규칙 우선순위, 신규 Bill pending 추적 및 적용 |
@@ -70,6 +75,7 @@
 - 레시피 선택 UI의 제품 카테고리 트리는 RecipeProductCategoryUtility.BuildGroups를 우선 사용한다. 레시피 포함 조건과 미분류 그룹 표시명·키는 호스트가 제공하고, 카테고리별 UI 및 실제 선택 상태는 호스트가 소유한다.
 - 일반 ThingCategoryDef 계층 탐색, 경로, 하위 카테고리 일치에는 ThingCategoryHierarchyUtility를 사용한다. 검색 UI, 체크 상태, 선택 집계는 호스트가 소유한다. 순환 부모 참조가 있는 모드 Def도 cycle-safe API를 통해 탐색한다.
 - 수송 적재 목록에서 최대 선택 / 폰 수 제한 / 질량 용량 채우기는 TransferableSelectionUtility를 우선 사용한다. 우선순위 정렬과 질량 계산 콜백은 호스트가 제공하며, 이 유틸리티는 UI·Harmony 패치를 소유하지 않는다.
+- 기존 StorytellerDef를 복제·편집하는 모드는 Lilly.Framework.Storytellers의 clone, component discovery/layout, scalar field override, Def registration API를 우선 사용한다. 편집 UI, 프로필·세이브 저장, Def 이름 정책, 추가 StorytellerTick, Incident 스케줄링은 호스트 책임이다. 레이아웃을 적용한 다음 scalar overrides를 적용해야 한다.
 - 신규 제작 Bill 반복 기본값이 필요하면 Lilly.Framework.Bills의 IBillDefaultsProvider를 등록한다. 레시피 규칙 전체를 작업대 fallback보다 우선 처리하며, TargetCount 적용 불가 시 다음 규칙으로 넘어간다. 표준 BillUtility.MakeNewBill 생성물만 BillStack.AddBill 시 한 번 적용하며 clipboard clone / 기존 Bill은 수정하지 않는다. 프리셋 저장·Def 선택·규칙 순서는 호스트가 담당한다.
 - 공통 프리셋은 이름과 설명을 저장한다. 프리셋 관리자의 검색은 두 필드를 함께 검색하므로 소비 모드의 기존 프리셋 설명은 `EquipmentPresetDefinition.Description`으로 마이그레이션한다.
 - Clone 호스트는 EquipmentDefCloneService를 사용하거나 ApplyTargets를 직접 재정의한다. Clone 서비스는 새 ThingDef를 등록하고 updateExisting=true일 때 같은 ContentPack 소유의 generated Def만 갱신한다. 다른 소유자의 Def는 절대 덮어쓰지 않는다.

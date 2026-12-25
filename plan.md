@@ -54,6 +54,7 @@
 | REQ-22 | 공통 Def 식별 해석 | PackageId 키의 정확한 로드 Def 해석 및 중복 레거시 DefName의 모호성 처리 | [x] |
 | REQ-23 | RecipeMakerProperties 복제 | ThingFilter 및 RecipeMakerProperties 내부 변경 가능 컬렉션을 독립 복제하는 API | [x] |
 | REQ-24 | ThingCategoryDef 계층 유틸리티 | 조상 확장, 지역화된 경로, 하위 카테고리 판별 및 순환 참조 방지 | [x] |
+| REQ-25 | Storyteller 공통 설정 | StorytellerDef 복제·컴포넌트 레이아웃·스칼라 override·런타임 Def 등록 공통 API | [x] |
 
 ## 3. 초기 구현 산출물
 
@@ -89,6 +90,7 @@
 | TASK-28 | DefIdentity Resolve / ResolveAll로 패키지 한정 해석과 중복 DefName 안전 처리 | [x] |
 | TASK-29 | ThingFilterCloneUtility / RecipeMakerPropertiesCloneUtility 구현 및 Clone service 적용 | [x] |
 | TASK-30 | ThingCategoryHierarchyUtility 구현 및 RecipeProductCategoryUtility 계층 순회 통합 | [x] |
+| TASK-31 | Storyteller 공통 clone/component/layout/field-override/registration API 구현 | [x] |
 
 ## 4. 설계
 
@@ -149,6 +151,7 @@
 | TEST-24 | Bill defaults | BillUtility 신규 생산 Bill, non-production Bill, clipboard Clone, 기존 Bill, recipe-first priority, workbench fallback, TargetCount unsupported fallback | 표준 신규 Bill만 한 번 적용하고 기존·복제 Bill 불변; fallback 순서 준수 | [ ] |
 | TEST-25 | RecipeMaker clone | null 필터/목록, 허용 설정 복제, SkillRequirement 개체 분리, 모든 목록 컨테이너 분리, Def 참조 공유 확인 | 원본·복제본 목록 편집이 서로 간섭하지 않고 필터 설정이 보존 | [ ] |
 | TEST-26 | ThingCategory hierarchy | GetAncestors includeSelf/stopBefore, ExpandHierarchy 중복 제거·정렬, GetPath root 옵션, 하위 일치, 순환 부모 참조 확인 | 조상 경로가 정확하고 순환 구조에서도 중복·무한 순회 없이 결과 반환 | [ ] |
+| TEST-27 | Storyteller shared APIs | Def clone graph/cycles/reference retention, component type scan/create/restore, layout reordering and override index rebasing, scalar parse/Def resolution, register/unregister collision cleanup | Original storyteller remains unchanged; component layout and overrides restore predictably; duplicate DefName registration is rejected | [ ] |
 ## 6. 빌드 검증 결과
 
 - GitHub Actions run `51782660304`에서 .NET SDK 10으로 Release 컴파일 성공.
@@ -175,3 +178,8 @@
 - [ ] README/AI_WORK_GUIDE/CHANGELOG/About 버전 일치.
 - [ ] 후속 Bill 기본값 기능을 구현할 때는 새 Bill에만 적용하고 Clipboard 복사·기존 Bill 보호를 테스트.
 - [ ] 빌드, 게임 로드, UI 테스트를 실제 결과에 맞춰 구분 보고.
+
+
+## Storyteller API scope
+- Shared: StorytellerDef clone, StorytellerCompProperties discovery/creation, component layout editing, scalar field overrides, and runtime DefDatabase registration.
+- Host-only: editor UI, profile storage, custom naming, extra storyteller ticking, incident scheduling, and world/difficulty runtime switching.

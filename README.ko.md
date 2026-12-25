@@ -482,3 +482,41 @@ bool matches = ThingCategoryHierarchyUtility.ThingDefHasCategory(
 ```
 
 이 API는 카테고리 데이터만 계산하며 UI, 필터 상태, 선택 카운트 및 저장값은 소유하지 않습니다.
+
+
+## Storyteller 공통 설정 API
+
+`Lilly.Framework.Storytellers`는 StorytellerDef 복제·등록, StorytellerCompProperties 구성, 컴포넌트 순서 프로필, 스칼라 필드 오버라이드를 위한 공통 API입니다. 프레임워크는 편집 UI와 호스트 모드의 프로필 저장소를 소유하지 않습니다.
+
+- `StorytellerDefCloneUtility.Clone`: 원본 StorytellerDef와 변경 가능한 설정 객체 그래프를 분리 복제합니다. 중첩 Def, Unity Object, Type, delegate 및 ModContentPack 참조는 공유합니다. 복제할 수 없는 필드 대입은 선택적 경고 콜백으로 알립니다.
+- `StorytellerComponentUtility`: 사용 가능한 StorytellerCompProperties 타입을 검색하고, 타입 유효성을 검사하며, 인스턴스 생성·타입 복원을 수행합니다.
+- `StorytellerComponentLayoutUtility`: 원본 컴포넌트 인덱스와 추가 타입 이름으로 저장 레이아웃을 만들고 적용합니다. 추가·삭제·이동 시 `comp:index:field` 오버라이드 경로도 함께 재배치합니다.
+- `StorytellerFieldOverrideUtility`: `def:Field` / `comp:Index:Field` 경로를 사용하는 필드 검색, 값 직렬화·역직렬화, 단일/일괄 오버라이드 적용을 제공합니다.
+- `StorytellerDefRegistrationUtility`: 완성된 복제본을 DefDatabase에 등록·해제하고 선택창 메타데이터를 적용합니다.
+
+예시:
+
+```csharp
+using Lilly.Framework.Storytellers;
+
+StorytellerDef clone = StorytellerDefCloneUtility.Clone(source);
+List<StorytellerComponentLayoutEntry> layout =
+    StorytellerComponentLayoutUtility.CreateDefaultLayout(clone);
+
+StorytellerComponentLayoutUtility.TryAddComponent(
+    clone, layout, selectedPropertiesType, out string addError);
+
+StorytellerFieldOverrideUtility.SaveOverride(
+    fieldOverrides, "comp:0:minDaysPassed", "12");
+
+foreach (string warning in StorytellerFieldOverrideUtility.ApplyOverrides(
+    clone, fieldOverrides))
+    Log.Warning(warning);
+
+bool registered = StorytellerDefRegistrationUtility.TryRegisterClone(
+    clone, customDefName, label, description, visible, listOrder, out string error);
+```
+
+레이아웃 편집을 시작할 때 호스트 프로필의 `hasCustomComponentLayout`이 false이면 `CreateDefaultLayout` 결과를 저장하고 true로 변경해야 합니다. 저장된 레이아웃 적용은 원본 StorytellerDef를 복제한 직후 실행하고, 그 다음 필드 오버라이드를 적용합니다.
+
+이 API는 Incident 일정, 추가 StorytellerTick, 난이도·월드 런타임 전환, 프로필 UI 및 모드별 이름 생성 정책을 제공하지 않습니다. 리스트·SimpleCurve·FloatRange·중첩 객체 편집기도 이 스칼라 오버라이드 API의 범위가 아닙니다.
