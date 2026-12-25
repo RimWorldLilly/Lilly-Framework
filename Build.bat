@@ -8,9 +8,14 @@ if errorlevel 1 (
     set "BUILD_EXIT_CODE=1"
     goto :finish
 )
-dotnet --list-sdks | findstr /R "^10\." >nul
-if errorlevel 1 (
-    echo ERROR: .NET SDK 10 was not found.
+for /f "tokens=1 delims=." %%V in ('dotnet --version') do set "SDK_MAJOR=%%V"
+if not defined SDK_MAJOR (
+    echo ERROR: Could not determine the installed .NET SDK version.
+    set "BUILD_EXIT_CODE=1"
+    goto :finish
+)
+if %SDK_MAJOR% LSS 10 (
+    echo ERROR: .NET SDK 10 or newer is required to target net10.0.
     set "BUILD_EXIT_CODE=1"
     goto :finish
 )

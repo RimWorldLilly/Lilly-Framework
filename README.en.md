@@ -122,7 +122,7 @@ if (Scribe.mode == LoadSaveMode.PostLoadInit)
 
 ## Build
 
-Run Build.bat from the repository root. A RimWorld 1.7 installation requires .NET SDK 10, Assembly-CSharp.dll, UnityStubs.dll, and the RimWorld 1.7 Harmony 3.0 assembly. GitHub Actions builds Release using the RimWorldModBase reference DLLs and updates Assemblies/Lilly.Framework.dll.
+Run Build.bat from the repository root. A RimWorld 1.7 installation requires .NET SDK 10 or newer, Assembly-CSharp.dll, UnityStubs.dll, and the RimWorld 1.7 Harmony 3.0 assembly. GitHub Actions builds Release using the RimWorldModBase reference DLLs and updates Assemblies/Lilly.Framework.dll.
 
 ## Development status
 

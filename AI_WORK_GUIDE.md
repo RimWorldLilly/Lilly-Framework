@@ -9,7 +9,7 @@
 - GitHub: https://github.com/RimWorldLilly/Lilly-Framework
 - 기본 브랜치: main
 - 지원 게임: RimWorld 1.7
-- 빌드: .NET SDK 10 / Harmony 3.0 (필수 참조)
+- 빌드: .NET SDK 10 이상 / Harmony 3.0 (필수 참조)
 - 목적: 장비·의류 공통 설정 모델, 편집 UI, Def 적용 및 선택적 호스트 탭 확장 제공
 - 상태: 초기 구현. RimWorld 실제 실행 및 사용자 모드 통합 미검증.
 
