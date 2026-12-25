@@ -123,7 +123,7 @@
 |---|---|---|---|---|
 
 
-| TEST-01 | 컴파일 | GitHub Actions Release 빌드 | Assemblies/Lilly.Framework.dll 생성 및 artifact 업로드 | [ ] |
+| TEST-01 | 컴파일 | GitHub Actions Release 빌드 | Assemblies/Lilly.Framework.dll 생성 및 artifact 업로드 | [x] 2026-12-25, source commit `bf570f27c93e65b488e0ad18cb044015bbcad4b0`, run `51805556238` 성공 (0 warnings / 0 errors) |
 | TEST-02 | 탭 제외 | 서로 다른 Features 조합으로 Window 생성 | 제외 기능 탭 미표시, 저장값 유지 | [ ] |
 | TEST-03 | 자체 탭 | First/Before/After/Last 등록 | 지정한 공통 탭 상대 위치에 표시 | [ ] |
 | TEST-04 | Modify 복원 | 값 A 적용 → 값 B 적용 → 원본과 비교 | 누적 없이 현재 설정만 반영 | [ ] |

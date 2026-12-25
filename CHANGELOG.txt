@@ -1,3 +1,7 @@
+v1.1.47
+- [문서/검증] ThingCategoryHierarchyUtility 포함 main source commit `bf570f2`의 RimWorld 1.7 Release CI 성공 기록 갱신
+- [버전] main 누적 커밋 수 47에 맞춰 PATCH 갱신
+
 v1.1.46
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
