@@ -4,7 +4,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 계획 상태 | [~] 초기 구현 및 CI 컴파일 검증 진행 |
+| 계획 상태 | [~] 초기 구현 완료, 실제 게임·호스트 통합 검증 대기 |
 | 최종 갱신일 | 2026-12-25 |
 | 모드 이름 | Lilly Framework |
 | GitHub 저장소 | https://github.com/RimWorldLilly/Lilly-Framework |
@@ -53,7 +53,7 @@
 | TASK-08 | StatFactor, ApparelLayer drawOrder 공통 Harmony 처리 | [~] |
 | TASK-09 | 한국어/영어 번역, About, README, AI_WORK_GUIDE | [x] |
 | TASK-10 | Build.bat 및 GitHub Actions 구성 | [x] |
-| TASK-11 | RimWorld 1.7 Release 빌드 및 CI 컴파일 | [~] |
+| TASK-11 | RimWorld 1.7 참조 DLL 기반 Release 빌드 및 artifact 생성 | [x] |
 | TASK-12 | 실제 게임 로드·UI·Def 적용 테스트 | [ ] |
 | TASK-13 | EDP 및 Lilly-Clothes 통합/마이그레이션 | [ ] |
 
@@ -78,7 +78,7 @@
 
 | 테스트 ID | 대상 | 절차 | 기대 결과 | 상태 |
 |---|---|---|---|---|
-| TEST-01 | 컴파일 | GitHub Actions Release 빌드 | Assemblies/Lilly.Framework.dll 생성 및 artifact 업로드 | [~] 네임스페이스 누락 수정 반영, 재빌드 대기 |
+| TEST-01 | 컴파일 | GitHub Actions Release 빌드 | Assemblies/Lilly.Framework.dll 생성 및 artifact 업로드 | [x] 2026-12-25, commit `fb2218930ef126d8673d9c134adcf2d0119d2e71`, run `51782660304` 성공 |
 | TEST-02 | 탭 제외 | 서로 다른 Features 조합으로 Window 생성 | 제외 기능 탭 미표시, 저장값 유지 | [ ] |
 | TEST-03 | 자체 탭 | First/Before/After/Last 등록 | 지정한 공통 탭 상대 위치에 표시 | [ ] |
 | TEST-04 | Modify 복원 | 값 A 적용 → 값 B 적용 → 원본과 비교 | 누적 없이 현재 설정만 반영 | [ ] |
@@ -89,7 +89,14 @@
 | TEST-09 | UI | 실제 게임 내 해상도, 긴 검색 결과, 템플릿 | 잘림·예외·선택 초기화 없이 사용 가능 | [ ] |
 | TEST-10 | 통합 | EDP Clone 및 Clothes Modify 호스트 | 기존 모드 기능과 설정이 보존/마이그레이션 | [ ] |
 
-## 6. 현재 미검증 사항 및 제한
+## 6. 빌드 검증 결과
+
+- GitHub Actions run `51782660304`에서 .NET SDK 10으로 Release 컴파일 성공.
+- `Assemblies/Lilly.Framework.dll` 생성 확인 후 `Lilly.Framework` artifact 업로드 성공.
+- 컴파일 참조는 `RimWorldModBase/dll`의 RimWorld 1.7 `Assembly-CSharp.dll`, `UnityStubs.dll`, Harmony 3.0이다.
+- 로컬 사용자 설치 경로의 `Build.bat` 실행은 이 작업 환경에서 수행하지 않았다.
+
+## 7. 현재 미검증 사항 및 제한
 
 - 이 초기 구현은 Clone ThingDef generator 전체를 포함하지 않는다.
 - explicit RecipeDef를 자동으로 복제/재생성하는 일반 엔진은 포함하지 않는다.
@@ -98,9 +105,9 @@
 - Harmony patch order, 대량 타깃 적용 성능, 실제 UI 상태는 게임 내 검증 필요.\n- 1차 CI 컴파일 실패는 탭 레지스트리의 IEquipmentSettingsHost namespace using 누락이며 다음 커밋에서 수정한다.
 - EDP 및 Lilly-Clothes의 기존 데이터 이관은 별도 작업이다.
 
-## 7. 완료 조건
+## 8. 완료 조건
 
-- [ ] Release 컴파일과 산출 DLL 확인.
+- [x] GitHub Actions Release 컴파일과 `Lilly.Framework` DLL artifact 생성 확인 (2026-12-25).
 - [ ] RimWorld 1.7 게임 로드.
 - [ ] 공통 탭 제외/자체 탭 전후 삽입 테스트.
 - [ ] Modify 스냅샷 반복 적용 테스트.
