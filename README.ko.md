@@ -285,3 +285,28 @@ EquipmentSettingsFeatures.ApparelAppearance를 활성화한 호스트만 의상 
 저작권자: Copyright (C) 2026 Lilly
 라이선스: GNU General Public License v3.0 only (GPL-3.0-only)
 라이선스 전문: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/LICENSE
+
+## 실패 격리 실행 유틸리티
+
+`Lilly.Framework.Core.SafeExecutionUtility`는 선택적 호환성 코드, 확장 콜백 및 독립 실행 섹션의 예외를 격리합니다.
+
+- `TryRun(operation, action, subject, logSource, logOnce)`: Action 실행 후 성공 여부를 반환합니다.
+- `TryRun<T>(operation, action, out result, fallback, subject, logSource, logOnce)`: 값을 반환하는 작업은 실패 시 지정한 fallback을 돌려줍니다.
+- 기본 동작은 작업명·대상·예외 형식별 중복 로그를 억제합니다. `logOnce: false`로 매 실패를 기록할 수 있습니다.
+- 콜백을 호출한 호출자는 반환된 bool을 확인해 후속 처리를 결정합니다. 예외를 다시 던지지 않으므로, 필수 작업에서 무조건 성공으로 취급해서는 안 됩니다.
+
+예시:
+
+```csharp
+bool completed = SafeExecutionUtility.TryRun(
+    "Optional compatibility callback",
+    () => compatibilityCallback(),
+    subject: targetDef);
+
+bool queried = SafeExecutionUtility.TryRun(
+    "Read optional integration data",
+    () => ReadIntegrationData(),
+    out var data,
+    fallback: new List<Def>(),
+    subject: integrationMod);
+```

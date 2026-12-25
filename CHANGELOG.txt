@@ -1,3 +1,9 @@
+v1.1.28
+- [추가/Core] SafeExecutionUtility Action/Func 실행, fallback 및 중복 오류 로그 억제 API 추가
+- [개선/Clone] Explicit RecipeDef callback 예외 처리를 공통 격리 유틸리티로 통합
+- [문서] 선택적 호환성·독립 작업 경계에서 반환 상태 확인 및 fallback 사용 규칙 추가
+- [버전] main 누적 커밋 수 28에 맞춰 PATCH 갱신
+
 v1.1.27
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

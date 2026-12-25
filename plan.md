@@ -47,6 +47,7 @@
 | REQ-15 | 작업대·레시피별 새 Bill 기본값 | Lilly-Bill-Presets의 우선순위·반복 모드·신규 Bill 추적·선택 UI를 공통 API로 제공 | [ ] |
 | REQ-16 | 공통 Def 식별 | PackageId|DefName 키 생성, 레거시 defName 검사·마이그레이션 및 미등록 값 보존 | [x] |
 | REQ-17 | 공통 Def 선택 로직 | 기본 검색 필드, 선택 상태 필터, 안정 정렬, PackageId 모드 그룹 및 추가 검색 필드 지원 | [x] |
+| REQ-18 | 실패 격리 실행 | 작업 경계별 예외 처리, fallback 반환 및 중복 오류 로그 억제 | [x] |
 
 ## 3. 초기 구현 산출물
 
@@ -75,6 +76,7 @@
 | TASK-21 | Lilly-Bill-Presets 분석 및 Bill 기본값 프레임워크 이관 | [ ] |
 | TASK-22 | 공통 DefIdentity API와 기존 프리셋 대상 키 생성 로직 통합 | [x] |
 | TASK-23 | DefSelectionUtility 검색·정렬·선택 필터·그룹화 API와 Framework 대상 UI 재사용 | [x] |
+| TASK-24 | SafeExecutionUtility 예외 격리 API와 Clone callback 공통 처리 | [x] |
 
 ## 4. 설계
 
@@ -87,6 +89,7 @@
 - EquipmentSettingsBackupManager: 호스트 PackageId별 generic IExposable XML backup.
 - DefIdentity: PackageId|DefName 안정 키 생성, 레거시 defName 선택값 호환 및 중복 DefName별 키 마이그레이션.
 - DefSelectionUtility: Def 기본 검색 필드, 선택 상태 필터, 모드별 안정 정렬 및 PackageId 그룹화. UI 렌더링과 게임 도메인별 선택 동작은 호스트 책임.
+- SafeExecutionUtility: 선택적/독립 작업의 예외를 격리하고 fallback 및 중복 로그 정책을 제공한다. 호출자는 반환 bool을 확인해야 하며 필수 작업에는 무조건 적용하지 않는다.
 - EquipmentSettingsApplier: 기존 ThingDef와 Implied RecipeDef 공통 적용.
 - EquipmentDefCloneService: 신규 Clone 생성 및 같은 호스트가 소유한 generated ThingDef 갱신.
 - EquipmentRecipeUtilities: 기존 implied / explicit RecipeDef의 작업대 사용자 일괄 등록.
@@ -120,7 +123,8 @@
 | TEST-14 | ApparelAppearance | CompColorable 제거, ingredient color, body hide / restore | 옵션별 적용 및 Modify 복원 | [ ] |
 | TEST-15 | Recipe utilities | implied 및 explicit RecipeDef의 Add / Replace 등록 | recipeUsers 및 worktable caches 동기화 | [ ] |
 | TEST-16 | Bill defaults | 표준 신규 Bill, Clipboard 복제 Bill, 기존 Bill을 각각 추가·보존하고 recipe/workbench 우선순위 및 TargetCount 폴백 확인 | 새 Bill만 첫 유효 프리셋 적용, 기존·복사 Bill 불변 | [ ] |
-| TEST-17 | Def identity | 동일 DefName 다중 모드, 레거시 키 마이그레이션, 미등록 키 보존 확인 | Def별 고유 키 생성 및 누락된 레거시 선택 보존 | [ ] |
+
+| TEST-18 | Safe execution | 성공 Action/Func, 예외 Action/Func, fallback, 동일 오류 중복 억제, logOnce=false 확인 | 성공 여부와 fallback이 정확하고 실패 로그 정책대로 작동 | [ ] || TEST-17 | Def identity | 동일 DefName 다중 모드, 레거시 키 마이그레이션, 미등록 키 보존 확인 | Def별 고유 키 생성 및 누락된 레거시 선택 보존 | [ ] |
 
 ## 6. 빌드 검증 결과
 

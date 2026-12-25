@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Lilly.Framework.Core;
 using Lilly.Framework.Defs;
 using Lilly.Framework.Settings;
 using RimWorld;
@@ -110,14 +111,12 @@ namespace Lilly.Framework.Application
                     applyResult.UpdatedRecipes += EquipmentSettingsApplier.SynchronizeImpliedRecipes(existing);
             }
 
-            try
+            if (explicitRecipeHandler != null)
             {
-                explicitRecipeHandler?.Invoke(source, clone);
-            }
-            catch (Exception exception)
-            {
-                Log.Error("[Lilly Framework] Explicit recipe clone callback failed for "
-                    + source.defName + " -> " + clone.defName + ": " + exception);
+                SafeExecutionUtility.TryRun(
+                    "Explicit recipe clone callback: " + source.defName + " -> " + clone.defName,
+                    () => explicitRecipeHandler(source, clone),
+                    clone);
             }
 
             EquipmentSettingsApplier.RefreshSharedCaches(new[] { clone });

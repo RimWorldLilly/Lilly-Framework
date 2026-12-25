@@ -278,3 +278,28 @@ The framework now includes common profiles and preset libraries, shared template
 Copyright holder: Copyright (C) 2026 Lilly
 License: GNU General Public License v3.0 only (GPL-3.0-only)
 Full license text: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/LICENSE
+
+## Failure-isolated execution
+
+`Lilly.Framework.Core.SafeExecutionUtility` isolates exceptions from optional compatibility code, extension callbacks, and independent work sections.
+
+- `TryRun(operation, action, subject, logSource, logOnce)` executes an Action and returns whether it completed successfully.
+- `TryRun<T>(operation, action, out result, fallback, subject, logSource, logOnce)` returns a caller-provided fallback when a value-producing operation fails.
+- By default, duplicate logs are suppressed by operation, subject, and exception type. Set `logOnce: false` to report every failure.
+- Callers should inspect the returned bool and decide whether subsequent work is valid. Because exceptions are not rethrown, required operations must not be treated as successful unconditionally.
+
+Example:
+
+```csharp
+bool completed = SafeExecutionUtility.TryRun(
+    "Optional compatibility callback",
+    () => compatibilityCallback(),
+    subject: targetDef);
+
+bool queried = SafeExecutionUtility.TryRun(
+    "Read optional integration data",
+    () => ReadIntegrationData(),
+    out var data,
+    fallback: new List<Def>(),
+    subject: integrationMod);
+```
