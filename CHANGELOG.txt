@@ -1,3 +1,7 @@
+v1.1.41
+- [수정/Bills] BillDefaultsService에서 SafeExecutionUtility Core 네임스페이스 참조 누락 수정
+- [버전] main 누적 커밋 수 41에 맞춰 PATCH 갱신
+
 v1.1.40
 - [추가/Bills] IBillDefaultsProvider, BillDefaultRule, BillDefaultsService 신규 생산 Bill 반복 기본값 API 추가
 - [추가/Patches] BillUtility 생성 인스턴스만 추적하고 BillStack 삽입 시 단 한 번 적용
