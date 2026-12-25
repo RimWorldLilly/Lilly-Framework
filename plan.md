@@ -49,6 +49,7 @@
 | REQ-17 | 공통 Def 선택 로직 | 기본 검색 필드, 선택 상태 필터, 안정 정렬, PackageId 모드 그룹 및 추가 검색 필드 지원 | [x] |
 | REQ-18 | 실패 격리 실행 | 작업 경계별 예외 처리, fallback 반환 및 중복 오류 로그 억제 | [x] |
 | REQ-19 | 레시피 제품 카테고리 계층 | 제품 ThingCategoryDef 및 상위 카테고리별 레시피 그룹, 미분류 레시피 그룹 제공 | [x] |
+| REQ-20 | 수송 적재 선택 알고리즘 | Transferable 최대 선택, 폰 수 제한 선택, 질량 용량 자동 채우기 공통 API | [x] |
 
 ## 3. 초기 구현 산출물
 
@@ -79,6 +80,7 @@
 | TASK-23 | DefSelectionUtility 검색·정렬·선택 필터·그룹화 API와 Framework 대상 UI 재사용 | [x] |
 | TASK-24 | SafeExecutionUtility 예외 격리 API와 Clone callback 공통 처리 | [x] |
 | TASK-25 | RecipeProductCategoryUtility와 계층·미분류 레시피 그룹 빌더 구현 | [x] |
+| TASK-26 | TransferableSelectionUtility 선택 및 질량 용량 알고리즘 구현 | [x] |
 
 ## 4. 설계
 
@@ -93,6 +95,7 @@
 - DefSelectionUtility: Def 기본 검색 필드, 선택 상태 필터, 모드별 안정 정렬 및 PackageId 그룹화. UI 렌더링과 게임 도메인별 선택 동작은 호스트 책임.
 - SafeExecutionUtility: 선택적/독립 작업의 예외를 격리하고 fallback 및 중복 로그 정책을 제공한다. 호출자는 반환 bool을 확인해야 하며 필수 작업에는 무조건 적용하지 않는다.
 - RecipeProductCategoryUtility: RecipeDef의 제품 ThingCategoryDef와 조상 카테고리 관계를 읽기 전용 계층 그룹으로 만들고 미분류 레시피를 별도 그룹으로 보존한다.
+- TransferableSelectionUtility: 정렬된 Transferable 목록에서 폰/비폰 선택 수량을 조정하며, 질량 사용량 콜백을 통해 예약 질량을 제외한 용량까지 비폰 적재량을 증가시킨다.
 - EquipmentSettingsApplier: 기존 ThingDef와 Implied RecipeDef 공통 적용.
 - EquipmentDefCloneService: 신규 Clone 생성 및 같은 호스트가 소유한 generated ThingDef 갱신.
 - EquipmentRecipeUtilities: 기존 implied / explicit RecipeDef의 작업대 사용자 일괄 등록.
@@ -131,6 +134,7 @@
 | TEST-18 | Def selection | 기본 검색 필드, 추가 검색, All/Selected/Unselected, 레거시 키 호환, 그룹 순서 확인 | 필터 결과·정렬·PackageId 그룹이 입력과 일치 | [ ] |
 | TEST-19 | Safe execution | 성공/실패 Action 및 Func, fallback, 중복 억제, logOnce=false 확인 | 성공 bool·fallback·로그 억제 동작이 명세와 일치 | [ ] |
 | TEST-20 | Recipe category groups | 여러 제품 카테고리, 상위 카테고리, 미분류 레시피, 모드 고립 카테고리, 순환 부모 검사 | 레시피가 각 조상 그룹에 중복 없이 연결되고 그룹 계층·미분류가 보존 | [ ] |
+| TEST-21 | Transferable selection | 최대 선택 범위, 폰 수 제한 및 목록 순서, 기존 선택 유지, 질량 reserve와 이진 탐색 확인 | 폰/비폰 필터와 수량 변경이 주어진 최대치·용량을 넘지 않음 | [ ] |
 ## 6. 빌드 검증 결과
 
 - GitHub Actions run `51782660304`에서 .NET SDK 10으로 Release 컴파일 성공.

@@ -329,3 +329,32 @@ bool queried = SafeExecutionUtility.TryRun(
     fallback: new List<Def>(),
     subject: integrationMod);
 ```
+
+
+## Transport transferable selection
+
+`Lilly.Framework.Transport.TransferableSelectionUtility` provides reusable selection algorithms for cargo lists such as `Dialog_LoadTransporters`. The host retains ownership of UI, Harmony patches, sorting policy, and the actual mass-usage calculation.
+
+- `SelectMaximum` selects all, pawn, or non-pawn transferables to their maximum counts.
+- `SelectPawnCount` selects a requested number of pawns in the supplied order and sets remaining pawn rows to zero. Sort the list first when priority matters.
+- `FillItemsToMassCapacity` increases non-pawn item counts in the supplied order using a mass callback and binary search, while preserving a reserved mass margin. It never reduces existing selections.
+
+Example:
+
+```csharp
+TransferableSelectionUtility.SelectMaximum(
+    transferables,
+    TransferableSelectionKind.Pawns);
+
+TransferableSelectionUtility.SelectPawnCount(
+    sortedTransferables,
+    requestedPawnCount);
+
+TransferableSelectionUtility.FillItemsToMassCapacity(
+    sortedTransferables,
+    maxMass,
+    reserveMass,
+    () => CalculateCurrentMassUsage());
+```
+
+The mass callback must return total cargo mass after each count adjustment and should be monotonic as counts increase. Exceptions propagate to the caller; use `SafeExecutionUtility` around a recoverable operation when an exception boundary is required.

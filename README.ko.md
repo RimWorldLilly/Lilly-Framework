@@ -27,6 +27,7 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 공통 StatFactor, ApparelLayer 정렬 및 기본 몸체 표시 Harmony 패치.
 - 공통 Def 식별 키 생성 및 defName 단독 저장값 마이그레이션.
 - 레시피 제품 카테고리 계층 및 미분류 레시피 그룹 생성.
+- TransferableOneWay 수송 적재의 최대 선택, 폰 수 제한 선택, 질량 용량 자동 채우기 알고리즘.
 
 ## 공통 Def 식별
 
@@ -338,3 +339,32 @@ foreach (RecipeProductCategoryGroup group in groups)
     List<RecipeDef> recipes = group.Recipes.ToList();
 }
 ```
+
+
+## 수송 적재 선택 유틸리티
+
+`Lilly.Framework.Transport.TransferableSelectionUtility`는 `Dialog_LoadTransporters` 등의 수송 적재 목록에서 재사용할 수 있는 선택 알고리즘을 제공합니다. UI, Harmony 패치, 정렬 기준 및 실제 질량 계산 함수는 호스트가 소유합니다.
+
+- `SelectMaximum`: 전체 / 폰 / 비폰 항목을 각 Transferable의 최대 수량으로 선택합니다.
+- `SelectPawnCount`: 전달받은 목록 순서대로 지정한 폰 수를 선택하고, 남는 폰 행은 0으로 조정합니다. 우선순위가 중요하면 호출 전에 목록을 정렬해야 합니다.
+- `FillItemsToMassCapacity`: 폰을 제외한 항목을 전달받은 순서대로 처리하며, 질량 계산 콜백과 이진 탐색으로 예약 질량을 제외한 용량까지 수량을 증가시킵니다. 기존 선택 수량을 줄이지 않습니다.
+
+예시:
+
+```csharp
+TransferableSelectionUtility.SelectMaximum(
+    transferables,
+    TransferableSelectionKind.Pawns);
+
+TransferableSelectionUtility.SelectPawnCount(
+    sortedTransferables,
+    requestedPawnCount);
+
+TransferableSelectionUtility.FillItemsToMassCapacity(
+    sortedTransferables,
+    maxMass,
+    reserveMass,
+    () => CalculateCurrentMassUsage());
+```
+
+질량 콜백은 각 수량 변경 직후 전체 적재 질량을 반환해야 하며, 수량 증가에 따라 값이 감소하지 않는 단조 조건이어야 합니다. 예외가 발생하면 호출자에게 전파되므로, 필요하면 `SafeExecutionUtility`로 작업 경계를 감싸고 실패 여부를 확인하십시오.

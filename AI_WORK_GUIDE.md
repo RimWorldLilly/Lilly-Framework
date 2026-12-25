@@ -25,6 +25,7 @@
 | Source/Core/DefSelectionUtility.cs | Def 검색·정렬·선택 필터·PackageId 기준 모드 그룹화 |
 | Source/Core/SafeExecutionUtility.cs | 예외 격리 실행, 결과 fallback 및 중복 오류 로그 억제 |
 | Source/Core/RecipeProductCategoryUtility.cs | RecipeDef 제품 ThingCategory 상위 계층, 미분류 그룹 및 카테고리 트리 생성 |
+| Source/Transport/TransferableSelectionUtility.cs | TransferableOneWay 최대 선택, 폰 수 제한, 질량 용량 기준 적재 알고리즘 |
 | Source/Integration/EquipmentSettingsHost.cs | 호스트 계약과 기본 Modify 통합 |
 | Source/Integration/EquipmentSettingsPresetHost.cs | 대상별 PresetLibrary 적용 호스트 계약 및 기본 클래스 |
 | Source/Settings/EquipmentPresetLibrary.cs | 카테고리·프리셋·대상 연결·전역 템플릿 저장 모델 |
@@ -59,6 +60,7 @@
 - Def 선택 UI의 공통 검색 / 정렬 / 선택 필터 / 모드 그룹에는 DefSelectionUtility를 우선 사용한다. 선택 필터는 canonical key와 레거시 DefName을 모두 인식한다. 도메인 전용 검색 필드는 additionalSearchValues 콜백으로 전달하고, 게임 UI(Window/Rect/스크롤/체크박스)는 호스트가 소유한다.
 - 선택적 호환성 코드, 독립 UI 섹션, 확장 콜백처럼 실패를 격리해도 나머지 작업을 계속할 수 있는 경계에는 SafeExecutionUtility.TryRun을 사용한다. 반환 bool을 확인하고 fallback을 명시한다. 필수 작업이나 상태를 부분 변경할 수 있는 작업을 성공처럼 무조건 무시하도록 감싸지 않는다.
 - 레시피 선택 UI의 제품 카테고리 트리는 RecipeProductCategoryUtility.BuildGroups를 우선 사용한다. 레시피 포함 조건과 미분류 그룹 표시명·키는 호스트가 제공하고, 카테고리별 UI 및 실제 선택 상태는 호스트가 소유한다.
+- 수송 적재 목록에서 최대 선택 / 폰 수 제한 / 질량 용량 채우기는 TransferableSelectionUtility를 우선 사용한다. 우선순위 정렬과 질량 계산 콜백은 호스트가 제공하며, 이 유틸리티는 UI·Harmony 패치를 소유하지 않는다.
 - 공통 프리셋은 이름과 설명을 저장한다. 프리셋 관리자의 검색은 두 필드를 함께 검색하므로 소비 모드의 기존 프리셋 설명은 `EquipmentPresetDefinition.Description`으로 마이그레이션한다.
 - Clone 호스트는 EquipmentDefCloneService를 사용하거나 ApplyTargets를 직접 재정의한다. Clone 서비스는 새 ThingDef를 등록하고 updateExisting=true일 때 같은 ContentPack 소유의 generated Def만 갱신한다. 다른 소유자의 Def는 절대 덮어쓰지 않는다.
 - Clone 서비스는 기존 implied RecipeDef 동기화를 시도하지만, 명시적 RecipeDef 생성/복제/삭제, 레시피 없는 원본에서 신규 레시피 생성 및 오래된 생성 Def 정리는 호스트의 explicitRecipeHandler / Clone 정책이다.

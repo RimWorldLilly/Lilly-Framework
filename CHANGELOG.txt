@@ -1,3 +1,8 @@
+v1.1.32
+- [추가/Transport] TransferableSelectionUtility 최대 선택, 폰 수 제한 선택 및 질량 용량 자동 채우기 API
+- [문서] 정렬·질량 계산 콜백의 호스트 책임과 선택 알고리즘 사용 조건 기록
+- [버전] main 누적 커밋 수 32에 맞춰 PATCH 갱신
+
 v1.1.31
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
