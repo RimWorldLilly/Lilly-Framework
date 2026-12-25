@@ -24,7 +24,7 @@
 | Source/Core/DefIdentity.cs | PackageId|DefName 식별 키, 레거시 DefName 선택값 검사 및 마이그레이션 |
 | Source/Core/DefSelectionUtility.cs | Def 검색·정렬·선택 필터·모드 그룹화, 실제 작업대 필터, 표시 목록 일괄 선택 및 모드/카테고리 tri-state 선택 요약 API |
 | Source/Core/SafeExecutionUtility.cs | 예외 격리 실행, 결과 fallback 및 중복 오류 로그 억제 |
-| Source/Core/RecipeProductCategoryUtility.cs | RecipeDef 제품 ThingCategory 상위 계층, 미분류 그룹 및 카테고리 트리 생성 |
+| Source/Core/RecipeProductCategoryUtility.cs | RecipeDef 생산/수술/기타 유형 분류, 생산물 ThingCategory 계층 트리, 특수 생산물·미분류 그룹 |
 | Source/Core/ThingCategoryHierarchyUtility.cs | ThingCategoryDef 조상 확장, 경로 생성, 하위 카테고리 매칭 (cycle-safe) |
 | Source/Core/GraphicDataCloneUtility.cs | GraphicData mutable child graph 복제 및 Graphic cache 공유 정책 |
 | Source/Core/ThingFilterCloneUtility.cs | ThingFilter 허용 설정 복제 |

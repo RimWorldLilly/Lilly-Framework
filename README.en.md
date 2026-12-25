@@ -294,31 +294,32 @@ Copyright holder: Copyright (C) 2026 Lilly
 License: GNU General Public License v3.0 only (GPL-3.0-only)
 Full license text: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/LICENSE
 
-## Recipe product category hierarchy
+## Recipe type and product category grouping
 
-`Lilly.Framework.Core.RecipeProductCategoryUtility` builds shared category data for recipe pickers.
+`Lilly.Framework.Core.RecipeProductCategoryUtility.BuildGroupsByType` first classifies recipes by function and then nests product `ThingCategoryDef` groups under Production.
 
-- Recipes are connected to each product's direct ThingCategoryDef and every ancestor. Selecting a parent category therefore includes recipes producing items in its descendants.
-- Recipes without a categorized product are gathered in a caller-named uncategorized group.
-- Callers can provide a recipe predicate and custom label/key for the uncategorized group.
-- The vanilla Root node is omitted; nonstandard or orphaned modded category chains remain discoverable.
-- Cyclic category parent references are protected against, and returned groups and recipe lists are read-only.
-
-Example:
+- Production: recipes with at least one valid `products` entry or any `specialProducts`. This includes butchery (`Butchery`), smelting (`Smelted`), stone blocks (`StoneBlocks`), and modded special-product values.
+- Surgery: uses RimWorld's `RecipeDef.IsSurgery`. The game determines this by checking whether any entry in `AllRecipeUsers` is a Pawn-category ThingDef.
+- Other: recipes that are neither surgery nor defined with normal or special outputs.
+- Product categories: direct product `ThingCategoryDef` values and all ancestors are nested beneath the Production root. Special-output recipes or products without a category remain in a dedicated no-product-category child group.
+- `IsTypeGroup` identifies the Production / Surgery / Other roots. `IsUncategorized` identifies the no-product-category child. Use `Kind`, `Depth`, and `Recipes` to render the hierarchy.
+- Hosts with custom RecipeWorkers that generate products outside `products` / `specialProducts` can override classification with `classifyRecipe`.
 
 ```csharp
-IReadOnlyList<RecipeProductCategoryGroup> groups =
-    RecipeProductCategoryUtility.BuildGroups(
+IReadOnlyList<RecipeTypeCategoryGroup> groups =
+    RecipeProductCategoryUtility.BuildGroupsByType(
         DefDatabase<RecipeDef>.AllDefsListForReading,
-        uncategorizedLabel: "Uncategorized");
+        includeRecipe: IsEligibleRecipe,
+        productionLabel: "Production",
+        surgeryLabel: "Surgery",
+        otherLabel: "Other",
+        uncategorizedProductLabel: "No product category");
 
-foreach (RecipeProductCategoryGroup group in groups)
-{
-    // group.Category == null identifies the uncategorized group.
-    // group.Depth can be used for UI indentation.
-    List<RecipeDef> recipes = group.Recipes.ToList();
-}
+// Depth 0 + IsTypeGroup=true: Production / Surgery / Other
+// Depth 1+: product ThingCategoryDef hierarchy
 ```
+
+The existing `BuildGroups` API remains unchanged for callers that only need product categories. Use `BuildGroupsByType` in recipe selectors that must distinguish surgery and non-producing operations from production recipes.
 
 ## Failure-isolated execution
 

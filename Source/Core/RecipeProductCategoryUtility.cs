@@ -7,6 +7,52 @@ using Verse;
 namespace Lilly.Framework.Core
 {
     /// <summary>
+    /// High-level recipe function used before product ThingCategory grouping.
+    /// </summary>
+    public enum RecipeCategoryKind
+    {
+        Production,
+        Surgery,
+        Other
+    }
+
+    /// <summary>
+    /// A recipe classification row or a product-category child row beneath Production.
+    /// Root rows have IsTypeGroup=true and aggregate every recipe of that kind.
+    /// </summary>
+    public sealed class RecipeTypeCategoryGroup
+    {
+        public string Key { get; }
+        public string Label { get; }
+        public RecipeCategoryKind Kind { get; }
+        public int Depth { get; }
+        public ThingCategoryDef ProductCategory { get; }
+        public bool IsTypeGroup { get; }
+        public bool IsUncategorized { get; }
+        public IReadOnlyList<RecipeDef> Recipes { get; }
+
+        internal RecipeTypeCategoryGroup(
+            string key,
+            string label,
+            RecipeCategoryKind kind,
+            int depth,
+            ThingCategoryDef productCategory,
+            bool isTypeGroup,
+            bool isUncategorized,
+            List<RecipeDef> recipes)
+        {
+            Key = key ?? string.Empty;
+            Label = label ?? string.Empty;
+            Kind = kind;
+            Depth = depth;
+            ProductCategory = productCategory;
+            IsTypeGroup = isTypeGroup;
+            IsUncategorized = isUncategorized;
+            Recipes = (recipes ?? new List<RecipeDef>()).AsReadOnly();
+        }
+    }
+
+    /// <summary>
     /// A recipe group connected to a ThingCategoryDef node in the product-category tree.
     /// Category is null for the uncategorized group.
     /// </summary>
@@ -50,6 +96,140 @@ namespace Lilly.Framework.Core
             public string Label;
             public ThingCategoryDef Category;
             public readonly HashSet<RecipeDef> Recipes = new HashSet<RecipeDef>();
+        }
+
+        /// <summary>
+        /// Classifies recipes using RimWorld's own surgery flag and the recipe output fields.
+        /// Surgery takes precedence. Normal products and special products (butchery, smelting,
+        /// stone blocks, and modded special-product values) are production. Remaining recipes
+        /// are classified as Other.
+        /// </summary>
+        public static RecipeCategoryKind Classify(RecipeDef recipe)
+        {
+            if (recipe == null)
+                throw new ArgumentNullException(nameof(recipe));
+
+            if (recipe.IsSurgery)
+                return RecipeCategoryKind.Surgery;
+
+            bool hasNormalProducts = recipe.products != null
+                && recipe.products.Any(product => product?.thingDef != null);
+            bool hasSpecialProducts = recipe.specialProducts != null
+                && recipe.specialProducts.Count > 0;
+
+            return hasNormalProducts || hasSpecialProducts
+                ? RecipeCategoryKind.Production
+                : RecipeCategoryKind.Other;
+        }
+
+        /// <summary>
+        /// Builds a two-level recipe browser: Production / Surgery / Other roots, with the
+        /// ThingCategoryDef product hierarchy nested under Production. Surgery is determined
+        /// by RecipeDef.IsSurgery; production includes both products and specialProducts.
+        /// Custom workers that generate outputs outside these fields can be classified by
+        /// supplying classifyRecipe.
+        /// </summary>
+        public static IReadOnlyList<RecipeTypeCategoryGroup> BuildGroupsByType(
+            IEnumerable<RecipeDef> recipes,
+            Func<RecipeDef, bool> includeRecipe = null,
+            Func<RecipeDef, RecipeCategoryKind> classifyRecipe = null,
+            string productionLabel = "Production",
+            string surgeryLabel = "Surgery",
+            string otherLabel = "Other",
+            string uncategorizedProductLabel = "No product category")
+        {
+            List<RecipeDef> sourceRecipes = (recipes ?? Enumerable.Empty<RecipeDef>())
+                .Where(recipe => recipe != null && (includeRecipe == null || includeRecipe(recipe)))
+                .Distinct()
+                .ToList();
+
+            List<RecipeDef> productionRecipes = new List<RecipeDef>();
+            List<RecipeDef> surgeryRecipes = new List<RecipeDef>();
+            List<RecipeDef> otherRecipes = new List<RecipeDef>();
+
+            foreach (RecipeDef recipe in sourceRecipes)
+            {
+                RecipeCategoryKind kind = classifyRecipe != null
+                    ? classifyRecipe(recipe)
+                    : Classify(recipe);
+
+                switch (kind)
+                {
+                    case RecipeCategoryKind.Production:
+                        productionRecipes.Add(recipe);
+                        break;
+                    case RecipeCategoryKind.Surgery:
+                        surgeryRecipes.Add(recipe);
+                        break;
+                    case RecipeCategoryKind.Other:
+                        otherRecipes.Add(recipe);
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(classifyRecipe), kind,
+                            "Unknown recipe category kind.");
+                }
+            }
+
+            List<RecipeTypeCategoryGroup> result = new List<RecipeTypeCategoryGroup>();
+
+            if (productionRecipes.Count > 0)
+            {
+                result.Add(new RecipeTypeCategoryGroup(
+                    "__lilly_framework_recipe_type_production__",
+                    productionLabel,
+                    RecipeCategoryKind.Production,
+                    0,
+                    null,
+                    true,
+                    false,
+                    SortRecipes(productionRecipes)));
+
+                IReadOnlyList<RecipeProductCategoryGroup> productGroups = BuildGroups(
+                    productionRecipes,
+                    uncategorizedLabel: uncategorizedProductLabel,
+                    uncategorizedKey: DefaultUncategorizedKey);
+
+                foreach (RecipeProductCategoryGroup group in productGroups)
+                {
+                    result.Add(new RecipeTypeCategoryGroup(
+                        group.Key,
+                        group.Label,
+                        RecipeCategoryKind.Production,
+                        group.Depth + 1,
+                        group.Category,
+                        false,
+                        group.IsUncategorized,
+                        group.Recipes.ToList()));
+                }
+            }
+
+            if (surgeryRecipes.Count > 0)
+            {
+                result.Add(new RecipeTypeCategoryGroup(
+                    "__lilly_framework_recipe_type_surgery__",
+                    surgeryLabel,
+                    RecipeCategoryKind.Surgery,
+                    0,
+                    null,
+                    true,
+                    false,
+                    SortRecipes(surgeryRecipes)));
+            }
+
+            if (otherRecipes.Count > 0)
+            {
+                result.Add(new RecipeTypeCategoryGroup(
+                    "__lilly_framework_recipe_type_other__",
+                    otherLabel,
+                    RecipeCategoryKind.Other,
+                    0,
+                    null,
+                    true,
+                    false,
+                    SortRecipes(otherRecipes)));
+            }
+
+            return result.AsReadOnly();
         }
 
         /// <summary>

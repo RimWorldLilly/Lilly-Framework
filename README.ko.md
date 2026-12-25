@@ -26,7 +26,7 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 선택형 Clone ThingDef 생성·갱신 서비스.
 - 공통 StatFactor, ApparelLayer 정렬 및 기본 몸체 표시 Harmony 패치.
 - 공통 Def 식별 키 생성 및 defName 단독 저장값 마이그레이션.
-- 레시피 제품 카테고리 계층 및 미분류 레시피 그룹 생성.
+- 레시피 유형(생산 / 수술 / 기타) 1차 분류, 생산물 ThingCategoryDef 계층 및 생산물 카테고리 없음 그룹 생성.
 - TransferableOneWay 수송 적재의 최대 선택, 폰 수 제한 선택, 질량 용량 자동 채우기 알고리즘.
 
 ## 공통 Def 식별
@@ -329,32 +329,32 @@ bool queried = SafeExecutionUtility.TryRun(
 ```
 
 
-## 레시피 제품 카테고리 계층 유틸리티
+## 레시피 유형 및 생산물 카테고리 분류
 
-`Lilly.Framework.Core.RecipeProductCategoryUtility`는 레시피 선택 UI에서 제품의 ThingCategory 계층을 구성하는 공통 데이터 빌더입니다.
+`Lilly.Framework.Core.RecipeProductCategoryUtility`는 레시피 유형을 먼저 구분한 뒤 생산 레시피에 한해 생산물 `ThingCategoryDef` 계층을 표시하는 `BuildGroupsByType`를 제공합니다.
 
-- 제품이 속한 직접 카테고리뿐 아니라 모든 상위 카테고리에도 레시피를 연결합니다. 따라서 부모 카테고리를 선택하면 하위 카테고리 제품을 만드는 레시피도 포함됩니다.
-- 카테고리 계층이 없는 레시피와 제품 카테고리가 없는 레시피는 지정한 미분류 그룹으로 모읍니다.
-- 사용자 지정 레시피 필터, 미분류 그룹 이름과 키를 지정할 수 있습니다.
-- Vanilla Root는 표시 그룹에서 제외하고, 모드가 추가한 비표준·고립 카테고리 경로도 누락되지 않게 배치합니다.
-- 카테고리 순환 참조는 순회 중 중복 방문을 차단합니다. 결과와 각 그룹의 레시피 목록은 읽기 전용입니다.
-
-예시:
+- 생산: `RecipeDef.products`에 유효한 생산물이 있거나 `specialProducts`가 지정된 레시피. 도축(`Butchery`), 제련(`Smelted`), 석재 블록(`StoneBlocks`)처럼 일반 products 목록을 사용하지 않는 레시피도 포함합니다.
+- 수술: RimWorld의 `RecipeDef.IsSurgery` 판정 사용. 이 값은 레시피의 `AllRecipeUsers` 중 폰 카테고리 대상이 있는지를 검사하는 게임 내 판정입니다.
+- 기타: 수술이 아니며 일반/특수 생산물도 정의되지 않은 레시피.
+- 생산물 카테고리: 생산 그룹 아래에서 생산물의 직접 `ThingCategoryDef`와 모든 상위 카테고리를 계층으로 구성합니다. 특수 생산이거나 제품 카테고리가 없는 경우 생산 그룹 아래에 별도의 카테고리 없음 그룹으로 보존합니다.
+- 그룹 루트는 `IsTypeGroup`으로, 생산물 카테고리 없음 그룹은 `IsUncategorized`로 구분합니다. `Kind`, `Depth`, `Recipes`를 이용해 UI를 구성할 수 있습니다.
+- 커스텀 RecipeWorker가 `products` / `specialProducts` 외부에서 생산물을 만드는 모드는 `classifyRecipe` 콜백으로 분류를 재정의할 수 있습니다.
 
 ```csharp
-IReadOnlyList<RecipeProductCategoryGroup> groups =
-    RecipeProductCategoryUtility.BuildGroups(
+IReadOnlyList<RecipeTypeCategoryGroup> groups =
+    RecipeProductCategoryUtility.BuildGroupsByType(
         DefDatabase<RecipeDef>.AllDefsListForReading,
-        uncategorizedLabel: "카테고리 없음");
+        includeRecipe: IsEligibleRecipe,
+        productionLabel: "생산",
+        surgeryLabel: "수술",
+        otherLabel: "기타 작업",
+        uncategorizedProductLabel: "생산물 카테고리 없음");
 
-foreach (RecipeProductCategoryGroup group in groups)
-{
-    // group.Category == null이면 미분류 그룹입니다.
-    // group.Depth는 UI의 들여쓰기 깊이입니다.
-    List<RecipeDef> recipes = group.Recipes.ToList();
-}
+// Depth 0 + IsTypeGroup=true: 생산 / 수술 / 기타 작업
+// Depth 1+: 생산물 ThingCategoryDef 계층
 ```
 
+기존 `BuildGroups` API는 생산물 카테고리만 필요한 기존 호출자를 위해 그대로 유지합니다. 유형별 선택 UI에서는 `BuildGroupsByType`를 사용해야 수술 및 기타 레시피가 생산물 없음 그룹에 섞이지 않습니다.
 
 ## 수송 적재 선택 유틸리티
 
