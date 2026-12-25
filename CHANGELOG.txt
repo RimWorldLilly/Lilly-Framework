@@ -1,3 +1,6 @@
+v1.1.31
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.30
 - [추가/Core] RecipeProductCategoryUtility: 레시피 제품 카테고리 및 조상 계층 그룹 생성
 - [개선] 카테고리 없는 레시피 별도 그룹, 사용자 필터, 고립 카테고리 및 순환 상위 참조 처리
