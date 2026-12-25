@@ -1,1 +1,7 @@
-# Lilly-Framework
+[AI 작업 가이드](AI_WORK_GUIDE.md) | [공통 개발 지침](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)
+
+[한국어](README.ko.md) | [English](README.en.md)
+
+# Lilly Framework
+
+RimWorld 1.7 장비·의류 설정을 여러 모드에서 재사용하기 위한 공통 C# 프레임워크입니다.

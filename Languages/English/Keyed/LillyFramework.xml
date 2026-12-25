@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LillyFramework_NoProfile>No settings profile is available.</LillyFramework_NoProfile>
+  <LillyFramework_NoTabs>No settings tabs are visible. Check the host mod's enabled features and tab registrations.</LillyFramework_NoTabs>
+  <LillyFramework_Targets>Targets ({0})</LillyFramework_Targets>
+  <LillyFramework_Search>Search:</LillyFramework_Search>
+  <LillyFramework_SelectAll>Select all</LillyFramework_SelectAll>
+  <LillyFramework_Clear>Clear selection</LillyFramework_Clear>
+  <LillyFramework_NoResults>No results found.</LillyFramework_NoResults>
+  <LillyFramework_Copy>Copy</LillyFramework_Copy>
+  <LillyFramework_Paste>Paste</LillyFramework_Paste>
+  <LillyFramework_SaveTemplate>Save</LillyFramework_SaveTemplate>
+  <LillyFramework_LoadTemplate>Load</LillyFramework_LoadTemplate>
+  <LillyFramework_NoTemplates>No saved templates.</LillyFramework_NoTemplates>
+  <LillyFramework_SelectedTargetCount>Selected targets: {0}</LillyFramework_SelectedTargetCount>
+  <LillyFramework_Apply>Save and apply</LillyFramework_Apply>
+  <LillyFramework_ApplyComplete>Applied common settings to {0} equipment definitions.</LillyFramework_ApplyComplete>
+  <LillyFramework_TabGeneral>General</LillyFramework_TabGeneral>
+  <LillyFramework_TabStats>Stats</LillyFramework_TabStats>
+  <LillyFramework_TabThingCategories>ThingCategory</LillyFramework_TabThingCategories>
+  <LillyFramework_TabTradeTags>Trade Tags</LillyFramework_TabTradeTags>
+  <LillyFramework_TabCraftingMaterials>Crafting Materials</LillyFramework_TabCraftingMaterials>
+  <LillyFramework_TabCraftingOptions>Crafting Options</LillyFramework_TabCraftingOptions>
+  <LillyFramework_TabRecipeWorktables>Recipe Worktables</LillyFramework_TabRecipeWorktables>
+  <LillyFramework_TabApparelTags>Apparel Tags</LillyFramework_TabApparelTags>
+  <LillyFramework_TabBodyParts>Body Parts</LillyFramework_TabBodyParts>
+  <LillyFramework_TabApparelLayers>Apparel Layers</LillyFramework_TabApparelLayers>
+  <LillyFramework_TabWeapon>Weapon</LillyFramework_TabWeapon>
+  <LillyFramework_GeneralSettings>General Settings</LillyFramework_GeneralSettings>
+  <LillyFramework_ProfileName>Profile name</LillyFramework_ProfileName>
+  <LillyFramework_OverrideDescription>Override description</LillyFramework_OverrideDescription>
+  <LillyFramework_Description>Description</LillyFramework_Description>
+  <LillyFramework_OverrideStackLimit>Override stack limit</LillyFramework_OverrideStackLimit>
+  <LillyFramework_StackLimit>Stack limit</LillyFramework_StackLimit>
+  <LillyFramework_ClearOriginalStats>Clear original Base / Factor / Offset values before applying specified values</LillyFramework_ClearOriginalStats>
+  <LillyFramework_SetValue>Set value</LillyFramework_SetValue>
+  <LillyFramework_Remove>Remove original</LillyFramework_Remove>
+  <LillyFramework_Original>Keep original</LillyFramework_Original>
+  <LillyFramework_Removed>Removed</LillyFramework_Removed>
+  <LillyFramework_OverrideCraftingCosts>Override crafting materials</LillyFramework_OverrideCraftingCosts>
+  <LillyFramework_KeepOriginalMaterials>Keep the original crafting materials.</LillyFramework_KeepOriginalMaterials>
+  <LillyFramework_OverrideProductCount>Override product count</LillyFramework_OverrideProductCount>
+  <LillyFramework_ProductCount>Product count</LillyFramework_ProductCount>
+  <LillyFramework_OverrideWorkAmount>Override work amount</LillyFramework_OverrideWorkAmount>
+  <LillyFramework_WorkAmount>Work amount</LillyFramework_WorkAmount>
+  <LillyFramework_OverrideStuffCount>Override Stuff count</LillyFramework_OverrideStuffCount>
+  <LillyFramework_StuffCount>Stuff count</LillyFramework_StuffCount>
+  <LillyFramework_OverrideStuffCategories>Override StuffCategory list</LillyFramework_OverrideStuffCategories>
+  <LillyFramework_RecipeUserMode>Recipe worktable mode</LillyFramework_RecipeUserMode>
+  <LillyFramework_Add>Add</LillyFramework_Add>
+  <LillyFramework_Replace>Replace</LillyFramework_Replace>
+  <LillyFramework_None>None</LillyFramework_None>
+  <LillyFramework_KeepOriginal>Keep original</LillyFramework_KeepOriginal>
+  <LillyFramework_ApplyMode>Apply mode</LillyFramework_ApplyMode>
+  <LillyFramework_Value>Value</LillyFramework_Value>
+  <LillyFramework_MissingDef>Missing Def: {0}</LillyFramework_MissingDef>
+  <LillyFramework_MissingMaterial>Missing material: {0} x{1}</LillyFramework_MissingMaterial>
+  <LillyFramework_RecipeSettings>Recipe Settings</LillyFramework_RecipeSettings>
+  <LillyFramework_CustomLayer>Create custom ApparelLayerDef</LillyFramework_CustomLayer>
+  <LillyFramework_CreateLayer>Create layer</LillyFramework_CreateLayer>
+  <LillyFramework_Reset>Reset to original</LillyFramework_Reset>
+  <LillyFramework_MeleeSettings>Melee Weapon Settings</LillyFramework_MeleeSettings>
+  <LillyFramework_MeleePower>Override melee power</LillyFramework_MeleePower>
+  <LillyFramework_ArmorPenetration>Override armor penetration</LillyFramework_ArmorPenetration>
+  <LillyFramework_MeleeCooldown>Override melee cooldown</LillyFramework_MeleeCooldown>
+  <LillyFramework_RangedSettings>Ranged Weapon Settings</LillyFramework_RangedSettings>
+  <LillyFramework_Range>Override range</LillyFramework_Range>
+  <LillyFramework_OverrideBurstCount>Override burst shot count</LillyFramework_OverrideBurstCount>
+  <LillyFramework_BurstCount>Burst shot count</LillyFramework_BurstCount>
+  <LillyFramework_Warmup>Override warmup time</LillyFramework_Warmup>
+  <LillyFramework_RangedCooldown>Override ranged cooldown</LillyFramework_RangedCooldown>
+</LanguageData>

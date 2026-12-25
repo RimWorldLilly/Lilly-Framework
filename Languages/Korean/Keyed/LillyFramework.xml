@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LillyFramework_NoProfile>설정 프로필을 사용할 수 없습니다.</LillyFramework_NoProfile>
+  <LillyFramework_NoTabs>표시할 설정 탭이 없습니다. 호스트 모드의 기능과 탭 등록을 확인하세요.</LillyFramework_NoTabs>
+  <LillyFramework_Targets>적용 대상 ({0})</LillyFramework_Targets>
+  <LillyFramework_Search>검색 :</LillyFramework_Search>
+  <LillyFramework_SelectAll>모두 선택</LillyFramework_SelectAll>
+  <LillyFramework_Clear>선택 해제</LillyFramework_Clear>
+  <LillyFramework_NoResults>검색 결과가 없습니다.</LillyFramework_NoResults>
+  <LillyFramework_Copy>복사</LillyFramework_Copy>
+  <LillyFramework_Paste>붙여넣기</LillyFramework_Paste>
+  <LillyFramework_SaveTemplate>저장</LillyFramework_SaveTemplate>
+  <LillyFramework_LoadTemplate>불러오기</LillyFramework_LoadTemplate>
+  <LillyFramework_NoTemplates>저장된 템플릿이 없습니다.</LillyFramework_NoTemplates>
+  <LillyFramework_SelectedTargetCount>선택된 적용 대상: {0}개</LillyFramework_SelectedTargetCount>
+  <LillyFramework_Apply>저장 및 적용</LillyFramework_Apply>
+  <LillyFramework_ApplyComplete>{0}개 장비에 공통 설정을 적용했습니다.</LillyFramework_ApplyComplete>
+  <LillyFramework_TabGeneral>기본</LillyFramework_TabGeneral>
+  <LillyFramework_TabStats>스탯</LillyFramework_TabStats>
+  <LillyFramework_TabThingCategories>ThingCategory</LillyFramework_TabThingCategories>
+  <LillyFramework_TabTradeTags>거래 태그</LillyFramework_TabTradeTags>
+  <LillyFramework_TabCraftingMaterials>제작 재료</LillyFramework_TabCraftingMaterials>
+  <LillyFramework_TabCraftingOptions>제작 옵션</LillyFramework_TabCraftingOptions>
+  <LillyFramework_TabRecipeWorktables>레시피 제작대</LillyFramework_TabRecipeWorktables>
+  <LillyFramework_TabApparelTags>어필 태그</LillyFramework_TabApparelTags>
+  <LillyFramework_TabBodyParts>바디 파츠</LillyFramework_TabBodyParts>
+  <LillyFramework_TabApparelLayers>어필 레이어</LillyFramework_TabApparelLayers>
+  <LillyFramework_TabWeapon>무기</LillyFramework_TabWeapon>
+  <LillyFramework_GeneralSettings>기본 설정</LillyFramework_GeneralSettings>
+  <LillyFramework_ProfileName>설정 이름</LillyFramework_ProfileName>
+  <LillyFramework_OverrideDescription>설명 변경</LillyFramework_OverrideDescription>
+  <LillyFramework_Description>설명</LillyFramework_Description>
+  <LillyFramework_OverrideStackLimit>최대 중첩 수 변경</LillyFramework_OverrideStackLimit>
+  <LillyFramework_StackLimit>최대 중첩 수</LillyFramework_StackLimit>
+  <LillyFramework_ClearOriginalStats>원본 Base / Factor / Offset 초기화 후 지정값 적용</LillyFramework_ClearOriginalStats>
+  <LillyFramework_SetValue>값 지정</LillyFramework_SetValue>
+  <LillyFramework_Remove>원본 제거</LillyFramework_Remove>
+  <LillyFramework_Original>원본 유지</LillyFramework_Original>
+  <LillyFramework_Removed>제거됨</LillyFramework_Removed>
+  <LillyFramework_OverrideCraftingCosts>제작 재료를 직접 지정</LillyFramework_OverrideCraftingCosts>
+  <LillyFramework_KeepOriginalMaterials>원본 제작 재료를 유지합니다.</LillyFramework_KeepOriginalMaterials>
+  <LillyFramework_OverrideProductCount>제작 결과 수량 변경</LillyFramework_OverrideProductCount>
+  <LillyFramework_ProductCount>제작 결과 수량</LillyFramework_ProductCount>
+  <LillyFramework_OverrideWorkAmount>제작 작업량 변경</LillyFramework_OverrideWorkAmount>
+  <LillyFramework_WorkAmount>작업량</LillyFramework_WorkAmount>
+  <LillyFramework_OverrideStuffCount>Stuff 수량 변경</LillyFramework_OverrideStuffCount>
+  <LillyFramework_StuffCount>Stuff 수량</LillyFramework_StuffCount>
+  <LillyFramework_OverrideStuffCategories>StuffCategory 목록 변경</LillyFramework_OverrideStuffCategories>
+  <LillyFramework_RecipeUserMode>제작대 적용 방식</LillyFramework_RecipeUserMode>
+  <LillyFramework_Add>추가</LillyFramework_Add>
+  <LillyFramework_Replace>교체</LillyFramework_Replace>
+  <LillyFramework_None>사용 안 함</LillyFramework_None>
+  <LillyFramework_KeepOriginal>원본 유지</LillyFramework_KeepOriginal>
+  <LillyFramework_ApplyMode>적용 방식</LillyFramework_ApplyMode>
+  <LillyFramework_Value>값</LillyFramework_Value>
+  <LillyFramework_MissingDef>누락된 Def: {0}</LillyFramework_MissingDef>
+  <LillyFramework_MissingMaterial>누락된 재료: {0} x{1}</LillyFramework_MissingMaterial>
+  <LillyFramework_RecipeSettings>레시피 설정</LillyFramework_RecipeSettings>
+  <LillyFramework_CustomLayer>커스텀 ApparelLayerDef 생성</LillyFramework_CustomLayer>
+  <LillyFramework_CreateLayer>레이어 생성</LillyFramework_CreateLayer>
+  <LillyFramework_Reset>원본값</LillyFramework_Reset>
+  <LillyFramework_MeleeSettings>근접 무기 설정</LillyFramework_MeleeSettings>
+  <LillyFramework_MeleePower>근접 공격력 변경</LillyFramework_MeleePower>
+  <LillyFramework_ArmorPenetration>장갑 관통력 변경</LillyFramework_ArmorPenetration>
+  <LillyFramework_MeleeCooldown>근접 쿨다운 변경</LillyFramework_MeleeCooldown>
+  <LillyFramework_RangedSettings>원거리 무기 설정</LillyFramework_RangedSettings>
+  <LillyFramework_Range>사거리 변경</LillyFramework_Range>
+  <LillyFramework_OverrideBurstCount>연사 횟수 변경</LillyFramework_OverrideBurstCount>
+  <LillyFramework_BurstCount>연사 횟수</LillyFramework_BurstCount>
+  <LillyFramework_Warmup>발사 준비 시간 변경</LillyFramework_Warmup>
+  <LillyFramework_RangedCooldown>원거리 쿨다운 변경</LillyFramework_RangedCooldown>
+</LanguageData>

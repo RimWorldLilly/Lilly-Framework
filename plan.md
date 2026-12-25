@@ -1,0 +1,109 @@
+# Lilly Framework 개발 계획
+
+## 계획서 관리
+
+| 항목 | 값 |
+|---|---|
+| 계획 상태 | [~] 초기 구현 및 통합 검증 진행 |
+| 최종 갱신일 | 2026-12-25 |
+| 모드 이름 | Lilly Framework |
+| GitHub 저장소 | https://github.com/RimWorldLilly/Lilly-Framework |
+| PackageId | Lilly.Framework |
+| 기본 브랜치 | main |
+| 대상 게임 | RimWorld 1.7 |
+| 빌드 환경 | .NET SDK 10 |
+| 현재 단계 | 공통 API/초기 UI 및 적용기 구현 |
+
+상태: [ ] 미착수 · [~] 진행 중 · [?] 조사/결정 필요 · [x] 구현 및 필수 검증 완료 · [!] 차단
+
+## 1. 목적과 범위
+
+장비·의류 관련 모드마다 반복해서 작성하는 Stats, Crafting, Apparel, Categories 등의 UI와 Def 적용 코드를 공통 라이브러리로 분리한다.
+
+참고:
+- [Lilly-Equipment-Def-Preset-Creator](https://github.com/RimWorldLilly/Lilly-Equipment-Def-Preset-Creator): 공통 UI와 Clone Def 처리 구조의 주 참고 대상.
+- [Lilly-Clothes](https://github.com/RimWorldLilly/Lilly-Clothes): 기존 Def를 직접 수정할 때 원본 스냅샷을 복원하는 Modify 처리 참고 대상.
+
+원본 EDP 저장소에서 LICENSE 파일을 찾지 못했으므로 소스 코드를 그대로 복제하지 않고 구조·동작을 참고해 독립 구현한다.
+
+## 2. 사용자 확정 요구사항
+
+| ID | 요구사항 | 수용 기준 | 상태 |
+|---|---|---|---|
+| REQ-01 | 공통 설정 데이터 제공 | Stat, 제작, ThingCategory, Trade Tags, Apparel Tags, BodyPart, ApparelLayer, Weapon 모델 제공 | [~] |
+| REQ-02 | 공통 설정 UI 제공 | 모드 그룹·검색·체크·수치 편집 및 탭 단위 복사/템플릿 제공 | [~] |
+| REQ-03 | 공통 탭 제외 | 호스트 기능 플래그에 없는 탭은 표시하지 않고 프로필 데이터는 보존 | [~] |
+| REQ-04 | 자체 탭 삽입 | First/Before/After/Last 위치 및 가시성 콜백 지원 | [~] |
+| REQ-05 | Modify 적용 | 최초 원본 스냅샷 후 매 적용마다 복원하고 설정 재적용 | [~] |
+| REQ-06 | Clone 호스트 확장 | 호스트가 Clone/RecipeDef 생성을 재정의하고 공통 적용기를 재사용 가능 | [~] |
+| REQ-07 | 세이브 설정 호환 | 프로필 IExposable, DefName 참조 보존, 미등록 Def 안전 처리 | [~] |
+| REQ-08 | 캐시/스탯 공통 처리 | Implied Recipe, ThingCategory, Worktable cache 및 StatFactor 처리 | [~] |
+
+## 3. 초기 구현 산출물
+
+| 작업 ID | 구현 내용 | 상태 |
+|---|---|---|
+| TASK-01 | Source 프로젝트와 RimWorld 1.7 참조 설정 | [x] |
+| TASK-02 | 공통 EquipmentSettingsProfile 및 IExposable 모델 | [~] |
+| TASK-03 | 공통 탭 기능 플래그와 호스트 계약 | [~] |
+| TASK-04 | 탭 레지스트리와 자체 탭 위치 API | [~] |
+| TASK-05 | 공통 Window, 선택기 및 템플릿 UI | [~] |
+| TASK-06 | ThingDef Modify 적용기 및 원본 스냅샷 | [~] |
+| TASK-07 | Recipe/Storage/Apparel 캐시 동기화 | [~] |
+| TASK-08 | StatFactor, ApparelLayer drawOrder 공통 Harmony 처리 | [~] |
+| TASK-09 | 한국어/영어 번역, About, README, AI_WORK_GUIDE | [x] |
+| TASK-10 | Build.bat 및 GitHub Actions 구성 | [x] |
+| TASK-11 | RimWorld 1.7 Release 빌드 및 CI 컴파일 | [ ] |
+| TASK-12 | 실제 게임 로드·UI·Def 적용 테스트 | [ ] |
+| TASK-13 | EDP 및 Lilly-Clothes 통합/마이그레이션 | [ ] |
+
+## 4. 설계
+
+- EquipmentSettingsProfile: 호스트가 저장하는 공통 IExposable 데이터.
+- EquipmentSettingsFeatures: 사용할 공통 탭을 선언하는 플래그. 플래그에서 제외된 값은 삭제하지 않는다.
+- IEquipmentSettingsHost: 제목, ModContentPack, Profile, Features, target provider, custom tabs, apply, settings write를 선언.
+- EquipmentSettingsHostBase: Modify용 구현. 원본 Def 캡처/복원 후 공통 적용기를 실행.
+- EquipmentSettingsTabRegistry: 공통 탭과 호스트 탭의 표시 순서를 구성.
+- EquipmentSettingsApplier: 기존 ThingDef와 Implied RecipeDef 공통 적용.
+- Clone 방식: 호스트가 원본 복제, DefDatabase 소유권, shortHash 및 explicit RecipeDef lifecycle을 관리한 뒤 공통 적용기를 호출.
+
+### 탭 배치 규칙
+- First: 모든 공통 탭 앞.
+- Before/After: 공통 탭 ID를 기준으로 삽입.
+- Last: 모든 공통 탭 뒤.
+- 커스텀 탭은 호스트 고유 ID를 사용한다.
+- 숨긴 공통 탭도 앵커 기준 순서에는 포함되므로 다른 탭의 배치는 안정적이다.
+
+## 5. 테스트 계획
+
+| 테스트 ID | 대상 | 절차 | 기대 결과 | 상태 |
+|---|---|---|---|---|
+| TEST-01 | 컴파일 | GitHub Actions Release 빌드 | Assemblies/Lilly.Framework.dll 생성 | [ ] |
+| TEST-02 | 탭 제외 | 서로 다른 Features 조합으로 Window 생성 | 제외 기능 탭 미표시, 저장값 유지 | [ ] |
+| TEST-03 | 자체 탭 | First/Before/After/Last 등록 | 지정한 공통 탭 상대 위치에 표시 | [ ] |
+| TEST-04 | Modify 복원 | 값 A 적용 → 값 B 적용 → 원본과 비교 | 누적 없이 현재 설정만 반영 | [ ] |
+| TEST-05 | 누락 Def | 선택 Def 제공 모드 임시 비활성화 | 저장값은 유지하고 유효한 참조만 적용 | [ ] |
+| TEST-06 | Recipe | maker 재료/수량/작업량/사용대 수정 | implied recipe와 작업대 목록 동기화 | [ ] |
+| TEST-07 | StatFactor | 착용 의류와 주 무기에서 스탯 계산 | Extension 값이 곱셈 계수로 적용 | [ ] |
+| TEST-08 | Apparel layer | 같은 LastLayer를 사용하는 의상 정렬 | 프레임워크별 drawOrder가 정렬에 반영 | [ ] |
+| TEST-09 | UI | 실제 게임 내 해상도, 긴 검색 결과, 템플릿 | 잘림·예외·선택 초기화 없이 사용 가능 | [ ] |
+| TEST-10 | 통합 | EDP Clone 및 Clothes Modify 호스트 | 기존 모드 기능과 설정이 보존/마이그레이션 | [ ] |
+
+## 6. 현재 미검증 사항 및 제한
+
+- 이 초기 구현은 Clone ThingDef generator 전체를 포함하지 않는다.
+- explicit RecipeDef를 자동으로 복제/재생성하는 일반 엔진은 포함하지 않는다.
+- Modify 스냅샷은 런타임 메모리 전용이며 세이브 간 영구 백업이 아니다.
+- 다른 모드 Def를 변경하는 호스트는 대상 필터와 원본 복원 정책을 엄격히 관리해야 한다.
+- Harmony patch order, 대량 타깃 적용 성능, 실제 UI 상태는 게임 내 검증 필요.
+- EDP 및 Lilly-Clothes의 기존 데이터 이관은 별도 작업이다.
+
+## 7. 완료 조건
+
+- [ ] Release 컴파일과 산출 DLL 확인.
+- [ ] RimWorld 1.7 게임 로드.
+- [ ] 공통 탭 제외/자체 탭 전후 삽입 테스트.
+- [ ] Modify 스냅샷 반복 적용 테스트.
+- [ ] Clone 호스트 통합 테스트.
+- [ ] README/AI_WORK_GUIDE/CHANGELOG/About 버전 일치.
+- [ ] 빌드, 게임 로드, UI 테스트를 실제 결과에 맞춰 구분 보고.

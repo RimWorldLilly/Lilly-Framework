@@ -1,0 +1,7 @@
+v1.1.2
+- [추가] 공통 장비 설정 프로필, Stat/제작/ThingCategory/TradeTag/Apparel/무기 설정 데이터 모델 추가
+- [추가] 공통 편집기 UI, 검색·모드 그룹·다중 선택, 탭 복사/붙여넣기와 템플릿 저장
+- [추가] 호스트 탭 First/Before/After/Last 삽입 및 공통 탭 기능별 제외 API
+- [추가] Modify 스냅샷 복원, ThingDef 공통 적용기, Implied RecipeDef 동기화와 캐시 갱신
+- [추가] 공통 StatFactor 및 ApparelLayer 정렬 Extension/Harmony 패치
+- [추가] RimWorld 1.7 / .NET 10 프로젝트, 빌드 스크립트, GitHub Actions, 한국어·영어 문서와 번역

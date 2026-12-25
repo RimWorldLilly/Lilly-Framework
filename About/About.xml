@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Lilly Framework</name>
+  <packageId>Lilly.Framework</packageId>
+  <author>Lilly</author>
+  <url>https://github.com/RimWorldLilly/Lilly-Framework</url>
+  <modIconPath>Lilly_64</modIconPath>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+  </loadAfter>
+  <description><![CDATA[
+[한국어]
+Lilly Framework는 RimWorld 1.7 장비 및 의류 모드를 위한 공통 설정 UI와 적용 기능을 제공합니다. 모드 제작자는 필요한 공통 설정을 선택하고 자체 탭을 연결해 반복적인 설정 화면 구현을 줄일 수 있습니다.
+
+[English]
+Lilly Framework provides shared settings UI and application features for RimWorld 1.7 equipment and apparel mods. Mod authors can select the common settings they need and integrate their own tabs instead of recreating the same configuration screens.
+
+[저작권 및 라이선스]
+저작권자: Lilly
+라이선스: 이 저장소에는 LICENSE 파일이 없으며 별도의 오픈소스 라이선스가 명시되어 있지 않습니다.
+
+[Copyright and License]
+Copyright holder: Lilly
+License: This repository does not include a LICENSE file or declare an open-source license.
+
+한국어 설명서: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/README.ko.md
+English documentation: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/README.en.md
+]]></description>
+  <modVersion IgnoreIfNoMatchingField="True">1.1.2</modVersion>
+</ModMetaData>
