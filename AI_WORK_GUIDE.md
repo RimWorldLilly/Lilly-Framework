@@ -44,7 +44,8 @@
 - Clone 호스트는 ApplyTargets를 재정의한다. 원본 복제, DefDatabase 등록, 소유권/충돌 정책, shortHash, GraphicData 캐시, explicit RecipeDef 생성·갱신과 오래된 복제 Def 처리는 호스트가 소유한다.
 - 공통 적용기는 현재 기존 ThingDef와 Implied RecipeDef 동기화를 담당한다. 일반적인 explicit RecipeDef 복제 엔진으로 표현하지 않는다.
 - 대상 필터는 호스트가 엄격히 지정한다. 프레임워크가 자동으로 모든 모드 Def를 수정하지 않는다.
-- EquipmentSettingsFeatures에 없는 공통 기능은 편집기에서 완전히 제외된다. 프로필 값은 지우지 않는다.
+- 기본 Modify 호스트는 이전 적용 집합에서 선택 해제된 Def를 원본 스냅샷으로 복원하고, 현재 선택된 대상에만 활성화된 기능을 적용한다.
+- EquipmentSettingsFeatures에 없는 공통 기능은 편집기에서 제외되고 해당 설정도 Def에 적용하지 않는다. 프로필 값은 지우지 않으므로 기능을 다시 활성화하면 복원된다.
 - TargetPicker를 켜면 UI에서 선택한 대상만 ApplyTargets로 전달한다. 끄면 호스트가 반환한 대상 전체를 사용한다.
 
 ## 4. 탭 확장 규약

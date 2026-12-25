@@ -21,7 +21,7 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 
 ## 탭 구성과 제외
 
-호스트 모드는 EquipmentSettingsFeatures 비트 플래그로 공통 탭을 선택합니다. 포함하지 않은 기능은 탭 목록에서 완전히 제외됩니다. 탭을 제외해도 EquipmentSettingsProfile에 저장된 기존 값은 삭제되지 않습니다.
+호스트 모드는 EquipmentSettingsFeatures 비트 플래그로 공통 탭을 선택합니다. 포함하지 않은 기능은 탭 목록에서 완전히 제외되고 해당 기능의 저장값도 Def에 적용하지 않습니다. 탭을 다시 활성화하면 저장된 기존 값을 그대로 사용할 수 있습니다.
 
 예:
 - 의류 모드: Stats, CraftingMaterials, CraftingOptions, RecipeWorktables, ApparelTags, BodyParts, ApparelLayers.
@@ -96,7 +96,7 @@ EquipmentSettingsHostBase.ApplyTargets는 처음 적용할 때 각 ThingDef의 �
 
 ## Clone 방식 통합
 
-EDP와 같이 복제 Def를 생성하는 모드는 EquipmentSettingsHostBase.ApplyTargets를 그대로 사용하지 말고 IEquipmentSettingsHost.ApplyTargets를 재정의합니다. 호스트가 먼저 원본 ThingDef를 복제하고 DefDatabase에 등록한 뒤 EquipmentSettingsApplier.Apply(clone, Profile, Content, false)를 호출해 공통 설정을 반영할 수 있습니다.
+EDP와 같이 복제 Def를 생성하는 모드는 EquipmentSettingsHostBase.ApplyTargets를 그대로 사용하지 말고 IEquipmentSettingsHost.ApplyTargets를 재정의합니다. 호스트가 먼저 원본 ThingDef를 복제하고 DefDatabase에 등록한 뒤 EquipmentSettingsApplier.Apply(clone, Profile, Content, false, EnabledFeatures)를 호출해 활성화된 공통 기능만 반영할 수 있습니다.
 
 복제 Def의 shortHash, graphic data/cache 복사, Def 소유권 검사, 고유 RecipeDef 생성·갱신, 기존 복제 Def 보존/비활성화는 호스트의 Clone 도메인 책임입니다. 프레임워크의 현재 적용기는 기존 Implied RecipeDef 동기화를 지원하지만 EDP 수준의 범용 명시적 RecipeDef 복제·삭제 정책을 제공하지 않습니다.
 

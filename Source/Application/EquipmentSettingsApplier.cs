@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Lilly.Framework;
 using Lilly.Framework.Settings;
 using RimWorld;
 using Verse;
@@ -38,20 +39,28 @@ namespace Lilly.Framework.Application
             ThingDef def,
             EquipmentSettingsProfile profile,
             ModContentPack content,
-            bool synchronizeImpliedRecipes = true)
+            bool synchronizeImpliedRecipes = true,
+            EquipmentSettingsFeatures enabledFeatures = EquipmentSettingsFeatures.AllEquipment)
         {
             var result = new EquipmentSettingsApplyResult();
             if (def == null || profile == null)
                 return result;
 
             profile.EnsureDefaults();
-            ApplyGeneralSettings(def, profile);
-            ApplyStats(def, profile, result);
-            ApplyThingCategories(def, profile, result);
-            ApplyTradeTags(def, profile);
-            ApplyCrafting(def, profile, result);
-            ApplyApparel(def, profile, result);
-            ApplyWeapon(def, profile);
+            if ((enabledFeatures & EquipmentSettingsFeatures.General) != 0)
+                ApplyGeneralSettings(def, profile);
+            if ((enabledFeatures & EquipmentSettingsFeatures.Stats) != 0)
+                ApplyStats(def, profile, result);
+            if ((enabledFeatures & EquipmentSettingsFeatures.ThingCategories) != 0)
+                ApplyThingCategories(def, profile, result);
+            if ((enabledFeatures & EquipmentSettingsFeatures.TradeTags) != 0)
+                ApplyTradeTags(def, profile);
+            ApplyCrafting(def, profile, result, enabledFeatures);
+            if ((enabledFeatures & (EquipmentSettingsFeatures.ApparelTags
+                | EquipmentSettingsFeatures.BodyParts | EquipmentSettingsFeatures.ApparelLayers)) != 0)
+                ApplyApparel(def, profile, result, enabledFeatures);
+            if ((enabledFeatures & EquipmentSettingsFeatures.Weapon) != 0)
+                ApplyWeapon(def, profile);
 
             if (synchronizeImpliedRecipes)
                 result.UpdatedRecipes = SynchronizeImpliedRecipes(def);
@@ -184,9 +193,11 @@ namespace Lilly.Framework.Application
         private static void ApplyCrafting(
             ThingDef def,
             EquipmentSettingsProfile profile,
-            EquipmentSettingsApplyResult result)
+            EquipmentSettingsApplyResult result,
+            EquipmentSettingsFeatures enabledFeatures)
         {
-            if (profile.OverrideCraftingCosts)
+            if ((enabledFeatures & EquipmentSettingsFeatures.CraftingMaterials) != 0
+                && profile.OverrideCraftingCosts)
             {
                 var costs = new List<ThingDefCountClass>();
                 foreach (EquipmentCraftingCost entry in profile.CraftingCosts)
@@ -214,7 +225,8 @@ namespace Lilly.Framework.Application
                 }
             }
 
-            if (profile.OverrideRecipeProductCount || profile.OverrideRecipeWorkAmount)
+            if ((enabledFeatures & EquipmentSettingsFeatures.CraftingOptions) != 0
+                && (profile.OverrideRecipeProductCount || profile.OverrideRecipeWorkAmount))
             {
                 if (def.recipeMaker == null)
                     result.Warnings.Add("recipeMaker가 없어 제작 수량/작업량을 적용하지 못했습니다: " + def.defName);
@@ -227,7 +239,8 @@ namespace Lilly.Framework.Application
                 }
             }
 
-            if (profile.OverrideCostStuffCount)
+            if ((enabledFeatures & EquipmentSettingsFeatures.CraftingOptions) != 0
+                && profile.OverrideCostStuffCount)
             {
                 int count = Math.Max(0, profile.CostStuffCount);
                 def.costStuffCount = count;
@@ -235,7 +248,8 @@ namespace Lilly.Framework.Application
                     def.costListForDifficulty.costStuffCount = count;
             }
 
-            if (profile.OverrideStuffCategories)
+            if ((enabledFeatures & EquipmentSettingsFeatures.CraftingOptions) != 0
+                && profile.OverrideStuffCategories)
             {
                 var categories = new List<StuffCategoryDef>();
                 foreach (string defName in profile.StuffCategoryDefNames)
@@ -258,13 +272,15 @@ namespace Lilly.Framework.Application
                 }
             }
 
-            if (profile.OverrideCostStuffCount && profile.CostStuffCount == 0)
+            if ((enabledFeatures & EquipmentSettingsFeatures.CraftingOptions) != 0
+                && profile.OverrideCostStuffCount && profile.CostStuffCount == 0)
             {
                 def.stuffCategories = new List<StuffCategoryDef>();
                 def.stuffCategorySummary = null;
             }
 
-            ApplyRecipeUsers(def, profile, result);
+            if ((enabledFeatures & EquipmentSettingsFeatures.RecipeWorktables) != 0)
+                ApplyRecipeUsers(def, profile, result);
         }
 
         private static void ApplyRecipeUsers(
@@ -324,24 +340,29 @@ namespace Lilly.Framework.Application
         private static void ApplyApparel(
             ThingDef def,
             EquipmentSettingsProfile profile,
-            EquipmentSettingsApplyResult result)
+            EquipmentSettingsApplyResult result,
+            EquipmentSettingsFeatures enabledFeatures)
         {
+            bool useApparelTags = (enabledFeatures & EquipmentSettingsFeatures.ApparelTags) != 0;
+            bool useBodyParts = (enabledFeatures & EquipmentSettingsFeatures.BodyParts) != 0;
+            bool useApparelLayers = (enabledFeatures & EquipmentSettingsFeatures.ApparelLayers) != 0;
+
             if (!def.IsApparel || def.apparel == null)
             {
-                if (profile.ApparelTagMode != EquipmentListMode.KeepOriginal
-                    || profile.BodyPartGroupMode != EquipmentListMode.KeepOriginal
-                    || profile.ApparelLayerMode != EquipmentListMode.KeepOriginal)
+                if ((useApparelTags && profile.ApparelTagMode != EquipmentListMode.KeepOriginal)
+                    || (useBodyParts && profile.BodyPartGroupMode != EquipmentListMode.KeepOriginal)
+                    || (useApparelLayers && profile.ApparelLayerMode != EquipmentListMode.KeepOriginal))
                     result.Warnings.Add("의류가 아닌 대상에는 어필 전용 설정을 적용하지 않았습니다: " + def.defName);
                 return;
             }
 
-            if (profile.ApparelTagMode != EquipmentListMode.KeepOriginal)
+            if (useApparelTags && profile.ApparelTagMode != EquipmentListMode.KeepOriginal)
             {
                 def.apparel.tags ??= new List<string>();
                 ApplyStringList(def.apparel.tags, profile.ApparelTags, profile.ApparelTagMode);
             }
 
-            if (profile.BodyPartGroupMode != EquipmentListMode.KeepOriginal)
+            if (useBodyParts && profile.BodyPartGroupMode != EquipmentListMode.KeepOriginal)
             {
                 List<BodyPartGroupDef> original = def.apparel.bodyPartGroups ?? new List<BodyPartGroupDef>();
                 ApplyDefList(
@@ -356,7 +377,7 @@ namespace Lilly.Framework.Application
                     resolved => def.apparel.bodyPartGroups = resolved);
             }
 
-            if (profile.ApparelLayerMode != EquipmentListMode.KeepOriginal)
+            if (useApparelLayers && profile.ApparelLayerMode != EquipmentListMode.KeepOriginal)
             {
                 List<ApparelLayerDef> original = def.apparel.layers ?? new List<ApparelLayerDef>();
                 ApplyDefList(
@@ -372,7 +393,8 @@ namespace Lilly.Framework.Application
                 def.apparel.PostLoadSpecial(def);
             }
 
-            ApplyLayerDrawOrders(def, profile, result);
+            if (useApparelLayers)
+                ApplyLayerDrawOrders(def, profile, result);
         }
 
         private static void ApplyLayerDrawOrders(
@@ -563,6 +585,7 @@ namespace Lilly.Framework.Application
                     recipe.ResolveReferences();
                     recipe.recipeUsers = def.recipeMaker.recipeUsers == null
                         ? null : new List<ThingDef>(def.recipeMaker.recipeUsers);
+                    recipe.ClearCachedData();
                     RecipePremultipliedSmallIngredients?.SetValue(recipe, null);
                     updated++;
                 }

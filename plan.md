@@ -4,7 +4,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 계획 상태 | [~] 초기 구현 및 통합 검증 진행 |
+| 계획 상태 | [~] 초기 구현 및 컴파일 수정 진행 |
 | 최종 갱신일 | 2026-12-25 |
 | 모드 이름 | Lilly Framework |
 | GitHub 저장소 | https://github.com/RimWorldLilly/Lilly-Framework |
@@ -53,7 +53,7 @@
 | TASK-08 | StatFactor, ApparelLayer drawOrder 공통 Harmony 처리 | [~] |
 | TASK-09 | 한국어/영어 번역, About, README, AI_WORK_GUIDE | [x] |
 | TASK-10 | Build.bat 및 GitHub Actions 구성 | [x] |
-| TASK-11 | RimWorld 1.7 Release 빌드 및 CI 컴파일 | [ ] |
+| TASK-11 | RimWorld 1.7 Release 빌드 및 CI 컴파일 | [~] |
 | TASK-12 | 실제 게임 로드·UI·Def 적용 테스트 | [ ] |
 | TASK-13 | EDP 및 Lilly-Clothes 통합/마이그레이션 | [ ] |
 
@@ -78,7 +78,7 @@
 
 | 테스트 ID | 대상 | 절차 | 기대 결과 | 상태 |
 |---|---|---|---|---|
-| TEST-01 | 컴파일 | GitHub Actions Release 빌드 | Assemblies/Lilly.Framework.dll 생성 | [ ] |
+| TEST-01 | 컴파일 | GitHub Actions Release 빌드 | Assemblies/Lilly.Framework.dll 생성 | [!] 1차 CI 실패: IEquipmentSettingsHost using 누락. 수정 후 재검증 필요 |
 | TEST-02 | 탭 제외 | 서로 다른 Features 조합으로 Window 생성 | 제외 기능 탭 미표시, 저장값 유지 | [ ] |
 | TEST-03 | 자체 탭 | First/Before/After/Last 등록 | 지정한 공통 탭 상대 위치에 표시 | [ ] |
 | TEST-04 | Modify 복원 | 값 A 적용 → 값 B 적용 → 원본과 비교 | 누적 없이 현재 설정만 반영 | [ ] |
@@ -95,7 +95,7 @@
 - explicit RecipeDef를 자동으로 복제/재생성하는 일반 엔진은 포함하지 않는다.
 - Modify 스냅샷은 런타임 메모리 전용이며 세이브 간 영구 백업이 아니다.
 - 다른 모드 Def를 변경하는 호스트는 대상 필터와 원본 복원 정책을 엄격히 관리해야 한다.
-- Harmony patch order, 대량 타깃 적용 성능, 실제 UI 상태는 게임 내 검증 필요.
+- Harmony patch order, 대량 타깃 적용 성능, 실제 UI 상태는 게임 내 검증 필요.\n- 1차 CI 컴파일 실패는 탭 레지스트리의 IEquipmentSettingsHost namespace using 누락이며 다음 커밋에서 수정한다.
 - EDP 및 Lilly-Clothes의 기존 데이터 이관은 별도 작업이다.
 
 ## 7. 완료 조건

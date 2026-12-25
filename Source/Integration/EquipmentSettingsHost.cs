@@ -64,7 +64,7 @@ namespace Lilly.Framework.Integration
             {
                 EquipmentDefSnapshotManager.Capture(target);
                 EquipmentDefSnapshotManager.Restore(target);
-                results.Add(EquipmentSettingsApplier.Apply(target, Profile, Content));
+                results.Add(EquipmentSettingsApplier.Apply(target, Profile, Content, true, EnabledFeatures));
                 previouslyAppliedTargets.Add(target);
             }
 

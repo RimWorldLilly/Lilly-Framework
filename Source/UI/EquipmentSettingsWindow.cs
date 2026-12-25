@@ -17,6 +17,7 @@ namespace Lilly.Framework.UI
         private readonly HashSet<string> selectedTargetNames = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> targetSearchByWindow = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly string clipboardId = Guid.NewGuid().ToString("N");
+        private List<ThingDef> cachedAllTargets;
         private string selectedTabId;
         private string targetSearch = string.Empty;
         private string templateNameBuffer = string.Empty;
@@ -65,12 +66,16 @@ namespace Lilly.Framework.UI
             Rect content = inRect.ContractedBy(8f);
             Widgets.Label(new Rect(content.x, content.y, content.width, 26f), host.WindowTitle);
 
-            List<ThingDef> allTargets = (host.GetTargets() ?? Enumerable.Empty<ThingDef>())
-                .Where(def => def != null)
-                .Distinct()
-                .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
-                .ThenBy(def => def.label ?? def.defName, StringComparer.OrdinalIgnoreCase)
-                .ToList();
+            if (cachedAllTargets == null)
+            {
+                cachedAllTargets = (host.GetTargets() ?? Enumerable.Empty<ThingDef>())
+                    .Where(def => def != null)
+                    .Distinct()
+                    .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(def => def.label ?? def.defName, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+            }
+            List<ThingDef> allTargets = cachedAllTargets;
 
             bool showTargetPicker = (host.EnabledFeatures & EquipmentSettingsFeatures.TargetPicker) != 0;
             InitializeTargetSelection(allTargets);
@@ -340,8 +345,7 @@ namespace Lilly.Framework.UI
             Widgets.Label(new Rect(rect.x, rect.y, Mathf.Max(100f, rect.width - 150f), rect.height), status);
 
             Rect applyRect = new Rect(rect.xMax - 145f, rect.y, 145f, rect.height);
-            if (Widgets.ButtonText(applyRect, "LillyFramework_Apply".Translate(),
-                true, true, selectedTargets != null && selectedTargets.Count > 0))
+            if (Widgets.ButtonText(applyRect, "LillyFramework_Apply".Translate(), true, true, true))
             {
                 host.Profile.EnsureDefaults();
                 host.ApplyTargets(selectedTargets);

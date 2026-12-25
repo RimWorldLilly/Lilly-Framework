@@ -21,7 +21,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 
 ## Omitting common tabs
 
-Hosts choose common tabs through the EquipmentSettingsFeatures flags. A feature not enabled is fully removed from the tab bar. Its saved values remain in EquipmentSettingsProfile; disabling a tab does not delete its data.
+Hosts choose common tabs through the EquipmentSettingsFeatures flags. A feature not enabled is removed from the tab bar and its saved values are not applied to Defs. Re-enabling the feature makes the saved values available again.
 
 TargetPicker shows a source selector on the left. Without it, the entire host-provided target list is used.
 
@@ -91,7 +91,7 @@ EquipmentSettingsHostBase.ApplyTargets captures each ThingDef's original state o
 
 ## Clone-mode integration
 
-A clone-oriented host such as EDP should override IEquipmentSettingsHost.ApplyTargets rather than using the default EquipmentSettingsHostBase implementation. The host clones the original ThingDef and registers it, then applies shared settings by calling EquipmentSettingsApplier.Apply(clone, Profile, Content, false).
+A clone-oriented host such as EDP should override IEquipmentSettingsHost.ApplyTargets rather than using the default EquipmentSettingsHostBase implementation. The host clones the original ThingDef and registers it, then applies shared settings by calling EquipmentSettingsApplier.Apply(clone, Profile, Content, false, EnabledFeatures).
 
 Clone ownership, shortHash assignment, graphic data/cache cloning, generated-Def collision checks, explicit RecipeDef generation/update, and stale generated-Def policy remain host-specific responsibilities. The current framework applier synchronizes existing implied recipes but does not provide a general explicit RecipeDef cloning/deletion engine equivalent to EDP.
 

@@ -16,6 +16,15 @@ namespace Lilly.Framework.UI
             new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> NumberBuffers =
             new Dictionary<string, string>(StringComparer.Ordinal);
+        private static List<StatDef> cachedStats;
+        private static List<ThingDef> cachedMaterials;
+        private static List<ThingDef> cachedWorktables;
+        private static List<ApparelLayerDef> cachedApparelLayers;
+        private static List<ThingCategoryDef> cachedThingCategories;
+        private static List<BodyPartGroupDef> cachedBodyPartGroups;
+        private static List<StuffCategoryDef> cachedStuffCategories;
+        private static List<SelectionItem> cachedTradeTags;
+        private static List<SelectionItem> cachedApparelTags;
 
         public static void Draw(string tabId, Rect rect, EquipmentSettingsContext context)
         {
@@ -29,8 +38,11 @@ namespace Lilly.Framework.UI
                     DrawStats(rect, profile);
                     break;
                 case EquipmentSettingsTabIds.ThingCategories:
+                    cachedThingCategories ??= DefDatabase<ThingCategoryDef>.AllDefsListForReading
+                        .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
+                        .ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase).ToList();
                     DrawDefList(rect, "ThingCategoryDef", profile.ThingCategoryDefNames,
-                        DefDatabase<ThingCategoryDef>.AllDefsListForReading.Cast<Def>().ToList(),
+                        cachedThingCategories.Cast<Def>().ToList(),
                         () => profile.ThingCategoryMode, value => profile.ThingCategoryMode = value);
                     break;
                 case EquipmentSettingsTabIds.TradeTags:
@@ -51,8 +63,11 @@ namespace Lilly.Framework.UI
                         () => profile.ApparelTagMode, value => profile.ApparelTagMode = value);
                     break;
                 case EquipmentSettingsTabIds.BodyParts:
+                    cachedBodyPartGroups ??= DefDatabase<BodyPartGroupDef>.AllDefsListForReading
+                        .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
+                        .ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase).ToList();
                     DrawDefList(rect, "BodyPartGroupDef", profile.BodyPartGroupDefNames,
-                        DefDatabase<BodyPartGroupDef>.AllDefsListForReading.Cast<Def>().ToList(),
+                        cachedBodyPartGroups.Cast<Def>().ToList(),
                         () => profile.BodyPartGroupMode, value => profile.BodyPartGroupMode = value);
                     break;
                 case EquipmentSettingsTabIds.ApparelLayers:
@@ -97,13 +112,14 @@ namespace Lilly.Framework.UI
             Widgets.Label(new Rect(rect.x + labelWidth + cellWidth, headerY, cellWidth, 24f), "Factor");
             Widgets.Label(new Rect(rect.x + labelWidth + cellWidth * 2f, headerY, cellWidth, 24f), "Offset");
 
-            List<StatDef> stats = DefDatabase<StatDef>.AllDefsListForReading
-                .Where(stat => Matches(search, stat.label, stat.defName, stat.modContentPack?.Name,
-                    stat.category?.label))
+            cachedStats ??= DefDatabase<StatDef>.AllDefsListForReading
                 .OrderBy(stat => stat.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
                 .ThenBy(stat => stat.category?.label ?? string.Empty, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(stat => stat.label, StringComparer.OrdinalIgnoreCase)
                 .ToList();
+            List<StatDef> stats = cachedStats
+                .Where(stat => Matches(search, stat.label, stat.defName, stat.modContentPack?.Name,
+                    stat.category?.label)).ToList();
 
             float listY = headerY + 25f;
             Rect listRect = new Rect(rect.x, listY, rect.width, rect.height - (listY - rect.y));
@@ -195,7 +211,10 @@ namespace Lilly.Framework.UI
 
         private static List<SelectionItem> CollectTradeTags()
         {
-            return DefDatabase<ThingDef>.AllDefsListForReading
+            if (cachedTradeTags != null)
+                return cachedTradeTags;
+
+            return cachedTradeTags = DefDatabase<ThingDef>.AllDefsListForReading
                 .Where(def => def.tradeTags != null)
                 .SelectMany(def => def.tradeTags.Where(tag => !string.IsNullOrWhiteSpace(tag))
                     .Select(tag => new SelectionItem(tag, tag, def.modContentPack?.Name ?? "Core")))
@@ -208,7 +227,10 @@ namespace Lilly.Framework.UI
 
         private static List<SelectionItem> CollectApparelTags()
         {
-            return DefDatabase<ThingDef>.AllDefsListForReading
+            if (cachedApparelTags != null)
+                return cachedApparelTags;
+
+            return cachedApparelTags = DefDatabase<ThingDef>.AllDefsListForReading
                 .Where(def => def.apparel?.tags != null)
                 .SelectMany(def => def.apparel.tags.Where(tag => !string.IsNullOrWhiteSpace(tag))
                     .Select(tag => new SelectionItem(tag, tag, def.modContentPack?.Name ?? "Core")))
@@ -341,12 +363,13 @@ namespace Lilly.Framework.UI
             }
 
             DrawSearchRow(rect, ref y, "Materials", out string search);
-            List<ThingDef> materials = DefDatabase<ThingDef>.AllDefsListForReading
-                .Where(def => def != null && def.category == ThingCategory.Item
-                    && Matches(search, def.label, def.defName, def.modContentPack?.Name,
-                        def.thingCategories == null ? string.Empty : string.Join(" ", def.thingCategories.Select(item => item.defName))))
+            cachedMaterials ??= DefDatabase<ThingDef>.AllDefsListForReading
+                .Where(def => def != null && def.category == ThingCategory.Item)
                 .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
-                .ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase).ToList();
+            List<ThingDef> materials = cachedMaterials
+                .Where(def => Matches(search, def.label, def.defName, def.modContentPack?.Name,
+                    def.thingCategories == null ? string.Empty : string.Join(" ", def.thingCategories.Select(item => item.defName))))
                 .ToList();
 
             Rect listRect = new Rect(rect.x, y, rect.width, rect.height - (y - rect.y));
@@ -440,10 +463,11 @@ namespace Lilly.Framework.UI
             if (profile.OverrideStuffCategories)
             {
                 DrawSearchRow(rect, ref y, "StuffCategories", out string search);
-                List<StuffCategoryDef> categories = DefDatabase<StuffCategoryDef>.AllDefsListForReading
-                    .Where(def => Matches(search, def.label, def.defName, def.modContentPack?.Name))
+                cachedStuffCategories ??= DefDatabase<StuffCategoryDef>.AllDefsListForReading
                     .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
                     .ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase).ToList();
+                List<StuffCategoryDef> categories = cachedStuffCategories
+                    .Where(def => Matches(search, def.label, def.defName, def.modContentPack?.Name)).ToList();
                 DrawSelectionRows(rect, y, "StuffCategoryDef", profile.StuffCategoryDefNames,
                     categories.Select(def => new SelectionItem(def.defName, def.LabelCap, def.modContentPack?.Name ?? "Core")).ToList(),
                     search);
@@ -455,11 +479,12 @@ namespace Lilly.Framework.UI
             float y = rect.y;
             DrawRecipeModeRow(rect.width, ref y, profile);
             DrawSearchRow(rect, ref y, "Worktables", out string search);
-            List<ThingDef> worktables = DefDatabase<ThingDef>.AllDefsListForReading
-                .Where(def => def != null && def.IsWorkTable
-                    && Matches(search, def.label, def.defName, def.modContentPack?.Name))
+            cachedWorktables ??= DefDatabase<ThingDef>.AllDefsListForReading
+                .Where(def => def != null && def.IsWorkTable)
                 .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
                 .ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase).ToList();
+            List<ThingDef> worktables = cachedWorktables
+                .Where(def => Matches(search, def.label, def.defName, def.modContentPack?.Name)).ToList();
 
             Rect listRect = new Rect(rect.x, y, rect.width, rect.height - (y - rect.y));
             float viewHeight = Mathf.Max(listRect.height, worktables.Count * 25f + 8f);
@@ -517,10 +542,11 @@ namespace Lilly.Framework.UI
             DrawModeRow(rect.width, ref y, "ApparelLayerDef", () => profile.ApparelLayerMode,
                 value => profile.ApparelLayerMode = value);
             DrawSearchRow(rect, ref y, "ApparelLayers", out string search);
-            List<ApparelLayerDef> layers = DefDatabase<ApparelLayerDef>.AllDefsListForReading
-                .Where(def => Matches(search, def.label, def.defName, def.modContentPack?.Name))
+            cachedApparelLayers ??= DefDatabase<ApparelLayerDef>.AllDefsListForReading
                 .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
                 .ThenBy(def => def.drawOrder).ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase).ToList();
+            List<ApparelLayerDef> layers = cachedApparelLayers
+                .Where(def => Matches(search, def.label, def.defName, def.modContentPack?.Name)).ToList();
             Rect listRect = new Rect(rect.x, y, rect.width, rect.height - (y - rect.y));
             float viewHeight = Mathf.Max(listRect.height, layers.Count * 25f + 8f + 130f);
             Rect viewRect = new Rect(0f, 0f, listRect.width - 16f, viewHeight);
