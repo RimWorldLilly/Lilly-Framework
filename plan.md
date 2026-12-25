@@ -4,7 +4,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 계획 상태 | [~] 초기 구현 및 컴파일 수정 진행 |
+| 계획 상태 | [~] 초기 구현 및 CI 컴파일 검증 진행 |
 | 최종 갱신일 | 2026-12-25 |
 | 모드 이름 | Lilly Framework |
 | GitHub 저장소 | https://github.com/RimWorldLilly/Lilly-Framework |
@@ -78,7 +78,7 @@
 
 | 테스트 ID | 대상 | 절차 | 기대 결과 | 상태 |
 |---|---|---|---|---|
-| TEST-01 | 컴파일 | GitHub Actions Release 빌드 | Assemblies/Lilly.Framework.dll 생성 | [!] 1차 CI 실패: IEquipmentSettingsHost using 누락. 수정 후 재검증 필요 |
+| TEST-01 | 컴파일 | GitHub Actions Release 빌드 | Assemblies/Lilly.Framework.dll 생성 및 artifact 업로드 | [~] 1차 CI 실패 수정 후 새 CI 실행 전 |
 | TEST-02 | 탭 제외 | 서로 다른 Features 조합으로 Window 생성 | 제외 기능 탭 미표시, 저장값 유지 | [ ] |
 | TEST-03 | 자체 탭 | First/Before/After/Last 등록 | 지정한 공통 탭 상대 위치에 표시 | [ ] |
 | TEST-04 | Modify 복원 | 값 A 적용 → 값 B 적용 → 원본과 비교 | 누적 없이 현재 설정만 반영 | [ ] |
