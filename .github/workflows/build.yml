@@ -96,11 +96,10 @@ jobs:
             throw "Expected a three-part modVersion, got: $($versionMatch.Groups[1].Value)"
           }
           $newVersion = "$($versionParts[0]).$($versionParts[1]).$commitCount"
-          $about = [regex]::Replace(
-            $about,
-            '(<modVersion[^>]*>)[^<]+(</modVersion>)',
-            ('$1' + $newVersion + '$2'),
-            1)
+          $openingTag = $versionMatch.Value.Substring(0, $versionMatch.Value.IndexOf('>') + 1)
+          $closingTag = '</modVersion>'
+          $updatedVersionTag = $openingTag + $newVersion + $closingTag
+          $about = $about.Replace($versionMatch.Value, $updatedVersionTag)
           [System.IO.File]::WriteAllText(
             (Join-Path $env:GITHUB_WORKSPACE $aboutPath),
             $about,
