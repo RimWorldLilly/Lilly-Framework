@@ -14,7 +14,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - Recipe worktable modes: Keep Original, Add, Replace, and None.
 - Melee and ranged weapon setting controls.
 - Optional custom ApparelLayerDef registration and per-Def draw-order overrides.
-- Mod-grouped definition lists, search, multi-selection, and preservation of unavailable saved entries.
+- Mod-grouped Def lists, search, selection-state filters, mod-level and visible-list bulk select/deselect, and preservation of unavailable saved entries.
 - Per-tab copy/paste and shared tab, list, material-cost, and common-stat templates.
 - Preset categories, multiple presets, default preset, and per-Def assignments.
 - PackageId-scoped XML backup and restore.
@@ -63,22 +63,24 @@ When multiple loaded mods define the same DefName, migration adds one PackageId-
 - `GroupByMod<TDef>` returns read-only groups keyed by PackageId.
 - `GetModGroupKey` / `GetModGroupLabel` provide stable group identities and display labels.
 - `MatchesSearch<TDef>` combines the standard search fields with optional host-provided values.
+- `GetWorkTables` / `IsWorkTable` identify actual worktables through `ThingDef.IsWorkTable`. An optional flag also requires at least one entry in `AllRecipes`.
+- `SetSelectionForVisible<TDef>` applies a bulk select/deselect operation only to the final visible list. It first migrates legacy keys against the complete source set, so same-named Defs hidden by current filters are not accidentally affected.
 
 Selection filters use `DefIdentity`, so canonical PackageId keys and legacy DefName-only values are both recognized.
 
 ```csharp
-List<ThingDef> visible = DefSelectionUtility.FilterAndSort(
+List<ThingDef> workTables = DefSelectionUtility.GetWorkTables(
     DefDatabase<ThingDef>.AllDefsListForReading,
-    searchText,
-    selectedDefKeys,
-    DefSelectionFilter.Unselected,
-    def => def.thingCategories?.Select(category => category.LabelCap.ToString()));
+    requireAtLeastOneRecipe: true);
 
-List<DefSelectionGroup<ThingDef>> groups =
-    DefSelectionUtility.GroupByMod(visible);
+List<ThingDef> visible = DefSelectionUtility.FilterAndSort(
+    workTables, searchText, selectedDefKeys, DefSelectionFilter.Unselected);
+
+int changed = DefSelectionUtility.SetSelectionForVisible(
+    workTables, visible, selectedDefKeys, selected: true); // select visible entries only
 ```
 
-The utility does not own UI state and does not mutate the supplied definitions or selection list.
+Mod-level select-all and visible-list select-all are separate operations. Pass the final list after applying search, mod, category, and selection-state filters to `SetSelectionForVisible`. Do not pass the full unfiltered list as visibleDefinitions.
 
 ## Omitting common tabs
 

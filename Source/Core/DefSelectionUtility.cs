@@ -78,8 +78,7 @@ namespace Lilly.Framework.Core
             {
                 query = query.Where(def =>
                 {
-                    bool isSelected = selected.Contains(DefIdentity.GetKey(def))
-                        || selected.Contains(def.defName);
+                    bool isSelected = DefIdentity.Matches(selected, def);
                     return selectionFilter == DefSelectionFilter.Selected
                         ? isSelected
                         : !isSelected;
@@ -164,6 +163,81 @@ namespace Lilly.Framework.Core
 
             IEnumerable<string> additional = additionalSearchValues(def);
             return additional != null && additional.Any(value => Contains(value, search));
+        }
+
+        /// <summary>
+        /// Returns ThingDefs that RimWorld identifies as worktables. When requested, excludes
+        /// worktables that currently expose no recipes. The source list is not modified.
+        /// </summary>
+        public static List<ThingDef> GetWorkTables(
+            IEnumerable<ThingDef> definitions = null,
+            bool requireAtLeastOneRecipe = false)
+        {
+            IEnumerable<ThingDef> source = definitions
+                ?? DefDatabase<ThingDef>.AllDefsListForReading;
+            return FilterAndSort(source.Where(def => IsWorkTable(def, requireAtLeastOneRecipe)));
+        }
+
+        /// <summary>
+        /// Tests the actual ThingDef worktable flag. A non-worktable is rejected even when it
+        /// happens to expose an AllRecipes collection.
+        /// </summary>
+        public static bool IsWorkTable(
+            ThingDef definition,
+            bool requireAtLeastOneRecipe = false)
+        {
+            if (definition == null || !definition.IsWorkTable)
+                return false;
+
+            return !requireAtLeastOneRecipe
+                || (definition.AllRecipes != null && definition.AllRecipes.Count > 0);
+        }
+
+        /// <summary>
+        /// Adds or removes only the definitions in the final visible list from a saved selection.
+        /// Pass the complete, unfiltered source set as allDefinitions so legacy DefName-only keys
+        /// can be migrated without losing same-named Defs hidden by the current UI filters.
+        /// </summary>
+        /// <returns>The number of canonical keys added or removed.</returns>
+        public static int SetSelectionForVisible<TDef>(
+            IEnumerable<TDef> allDefinitions,
+            IEnumerable<TDef> visibleDefinitions,
+            ISet<string> selectedKeys,
+            bool selected)
+            where TDef : Def
+        {
+            if (allDefinitions == null)
+                throw new ArgumentNullException(nameof(allDefinitions));
+            if (selectedKeys == null)
+                throw new ArgumentNullException(nameof(selectedKeys));
+
+            List<TDef> all = allDefinitions
+                .Where(def => def != null)
+                .Distinct()
+                .ToList();
+            List<TDef> visible = (visibleDefinitions ?? Enumerable.Empty<TDef>())
+                .Where(def => def != null)
+                .Distinct()
+                .ToList();
+
+            DefIdentity.MigrateLegacyKeys(selectedKeys, all.Cast<Def>());
+
+            int changed = 0;
+            HashSet<string> processed = new HashSet<string>(StringComparer.Ordinal);
+            foreach (TDef definition in visible)
+            {
+                string key = DefIdentity.GetKey(definition);
+                if (string.IsNullOrEmpty(key) || !processed.Add(key))
+                    continue;
+
+                bool didChange = selected
+                    ? selectedKeys.Add(key)
+                    : selectedKeys.Remove(key);
+                if (didChange)
+                    changed++;
+            }
+
+            return changed;
         }
 
         private static string GetDisplayLabel(Def def)

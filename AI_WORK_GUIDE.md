@@ -22,7 +22,7 @@
 | Source/Settings/EquipmentSettingsModels.cs | IExposable 공통 설정 모델 및 탭 단위 설정 스냅샷 |
 | Source/Core/EquipmentSettingsFeatures.cs | 공통 기능 플래그 및 공통 탭 ID |
 | Source/Core/DefIdentity.cs | PackageId|DefName 식별 키, 레거시 DefName 선택값 검사 및 마이그레이션 |
-| Source/Core/DefSelectionUtility.cs | Def 검색·정렬·선택 필터·PackageId 기준 모드 그룹화 |
+| Source/Core/DefSelectionUtility.cs | Def 검색·정렬·선택 필터·모드 그룹화, 실제 작업대 필터, 표시 목록 선택/해제 일괄 API |
 | Source/Core/SafeExecutionUtility.cs | 예외 격리 실행, 결과 fallback 및 중복 오류 로그 억제 |
 | Source/Core/RecipeProductCategoryUtility.cs | RecipeDef 제품 ThingCategory 상위 계층, 미분류 그룹 및 카테고리 트리 생성 |
 | Source/Core/ThingCategoryHierarchyUtility.cs | ThingCategoryDef 조상 확장, 경로 생성, 하위 카테고리 매칭 (cycle-safe) |

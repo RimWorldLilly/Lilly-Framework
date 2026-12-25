@@ -14,7 +14,7 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 레시피 제작대의 원본 유지 / 추가 / 교체 / 사용 안 함.
 - 무기 근접·원거리 속성.
 - 선택적 커스텀 ApparelLayerDef 등록 및 Def별 drawOrder.
-- 모드별 Def 그룹, 검색, 다중 선택, 현재 목록에 없는 저장 항목 보존.
+- 모드별 Def 그룹, 검색, 선택 상태 필터, 모드별·현재 표시 목록 전체 선택/해제, 현재 목록에 없는 저장 항목 보존.
 - 탭별 복사 / 붙여넣기와 프리셋 전체에서 공유하는 탭·목록·공통 스탯 템플릿.
 - 카테고리·프리셋 라이브러리, 대상 Def별 프리셋 연결 및 기본 프리셋.
 - PackageId별 XML 전체 설정 백업 / 복원.
@@ -65,22 +65,24 @@ int migrated = DefIdentity.MigrateLegacyKeys(
 - `GroupByMod<TDef>`: PackageId 기준으로 Def를 묶은 읽기 전용 그룹 목록을 반환합니다.
 - `GetModGroupKey` / `GetModGroupLabel`: 그룹 식별 키와 표시 이름을 반환합니다.
 - `MatchesSearch<TDef>`: 기본 검색 필드에 호스트가 전달한 추가 검색 필드를 결합합니다.
+- `GetWorkTables` / `IsWorkTable`: 실제 `ThingDef.IsWorkTable` 플래그로 제작대를 판별합니다. 선택적으로 `AllRecipes`가 하나 이상 있는 작업대만 반환합니다.
+- `SetSelectionForVisible<TDef>`: 현재 UI 필터를 모두 적용한 표시 목록에 대해서만 선택/해제를 일괄 적용합니다. 원본 전체 Def 목록을 함께 전달해 레거시 키를 먼저 마이그레이션하므로 숨겨진 동명 Def가 영향을 받지 않습니다.
 
 선택 필터는 `DefIdentity`를 사용하므로 PackageId 키와 레거시 DefName 단독 키를 모두 인식합니다.
 
 ```csharp
-List<ThingDef> visible = DefSelectionUtility.FilterAndSort(
+List<ThingDef> workTables = DefSelectionUtility.GetWorkTables(
     DefDatabase<ThingDef>.AllDefsListForReading,
-    searchText,
-    selectedDefKeys,
-    DefSelectionFilter.Unselected,
-    def => def.thingCategories?.Select(category => category.LabelCap.ToString()));
+    requireAtLeastOneRecipe: true);
 
-List<DefSelectionGroup<ThingDef>> groups =
-    DefSelectionUtility.GroupByMod(visible);
+List<ThingDef> visible = DefSelectionUtility.FilterAndSort(
+    workTables, searchText, selectedDefKeys, DefSelectionFilter.Unselected);
+
+int changed = DefSelectionUtility.SetSelectionForVisible(
+    workTables, visible, selectedDefKeys, selected: true); // 현재 표시 목록만 선택
 ```
 
-이 유틸리티는 Def 목록과 UI 상태를 소유하지 않으며, 입력 Def나 선택 목록을 변경하지 않습니다.
+모드별 전체 선택과 표시 목록 전체 선택은 다른 작업입니다. `SetSelectionForVisible`에는 검색·모드·카테고리·선택 상태 등 모든 필터를 거친 최종 표시 목록을 전달해야 합니다. 전체 Def 목록이 아니라 표시 목록만 전달하면 안 됩니다.
 
 ## 탭 구성과 제외
 
