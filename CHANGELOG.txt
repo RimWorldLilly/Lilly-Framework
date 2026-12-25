@@ -1,3 +1,6 @@
+v1.1.44
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.43
 - [추가/Core] ThingFilterCloneUtility 및 RecipeMakerPropertiesCloneUtility 구현
 - [개선/Clone] EquipmentDefCloneService가 공통 RecipeMaker 복제 API 사용
