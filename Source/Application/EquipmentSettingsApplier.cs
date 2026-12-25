@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using Lilly.Framework;
 using Lilly.Framework.Settings;
+using Lilly.Framework.Defs;
 using RimWorld;
 using Verse;
 

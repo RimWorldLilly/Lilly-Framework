@@ -4,6 +4,7 @@ using System.Linq;
 using HarmonyLib;
 using Lilly.Framework.Defs;
 using RimWorld;
+using Verse;
 
 namespace Lilly.Framework.Patches
 {
