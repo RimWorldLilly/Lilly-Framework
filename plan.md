@@ -44,7 +44,7 @@
 | REQ-12 | Clone 및 레시피 유틸리티 | owned generated Def 갱신, implied/explicit existing recipe worktable registration | [~] |
 | REQ-13 | ApparelAppearance | CompColorable, body render, ingredient color 전달 옵션 | [~] |
 | REQ-14 | General UI 확장 | label suffix 및 활성 대상 일괄 프리셋 지정 | [~] |
-| REQ-15 | 작업대·레시피별 새 Bill 기본값 | Lilly-Bill-Presets의 우선순위·반복 모드·신규 Bill 추적·선택 UI를 공통 API로 제공 | [ ] |
+| REQ-15 | 작업대·레시피별 새 Bill 기본값 | Lilly-Bill-Presets의 우선순위·반복 모드·신규 Bill 추적·선택 UI를 공통 API로 제공 | [x] |
 | REQ-16 | 공통 Def 식별 | PackageId|DefName 키 생성, 레거시 defName 검사·마이그레이션 및 미등록 값 보존 | [x] |
 | REQ-17 | 공통 Def 선택 로직 | 기본 검색 필드, 선택 상태 필터, 안정 정렬, PackageId 모드 그룹 및 추가 검색 필드 지원 | [x] |
 | REQ-18 | 실패 격리 실행 | 작업 경계별 예외 처리, fallback 반환 및 중복 오류 로그 억제 | [x] |
@@ -77,7 +77,7 @@
 | TASK-18 | 일괄 RecipeDef 작업대 연결 유틸리티 | [~] |
 | TASK-19 | ApparelAppearance 및 label suffix | [~] |
 | TASK-20 | 번역, 문서, About, CI DLL 배포 동기화 | [~] |
-| TASK-21 | Lilly-Bill-Presets 분석 및 Bill 기본값 프레임워크 이관 | [ ] |
+| TASK-21 | Lilly-Bill-Presets 분석 및 Bill 기본값 프레임워크 이관 | [x] |
 | TASK-22 | 공통 DefIdentity API와 기존 프리셋 대상 키 생성 로직 통합 | [x] |
 | TASK-23 | DefSelectionUtility 검색·정렬·선택 필터·그룹화 API와 Framework 대상 UI 재사용 | [x] |
 | TASK-24 | SafeExecutionUtility 예외 격리 API와 Clone callback 공통 처리 | [x] |
@@ -119,7 +119,7 @@
 |---|---|---|---|---|
 
 
-| TEST-01 | 컴파일 | GitHub Actions Release 빌드 | Assemblies/Lilly.Framework.dll 생성 및 artifact 업로드 | [x] 2026-12-25, source commit `f96471ca03cfa532d5c90ba1b36ece8927939c12`, run `51803998554` 성공 |
+| TEST-01 | 컴파일 | GitHub Actions Release 빌드 | Assemblies/Lilly.Framework.dll 생성 및 artifact 업로드 | [x] 2026-12-25, source commit `3e8594b2fbe7fe8eee0c918fa2c2630ff78e9341`, run `51804586119` 성공 |
 | TEST-02 | 탭 제외 | 서로 다른 Features 조합으로 Window 생성 | 제외 기능 탭 미표시, 저장값 유지 | [ ] |
 | TEST-03 | 자체 탭 | First/Before/After/Last 등록 | 지정한 공통 탭 상대 위치에 표시 | [ ] |
 | TEST-04 | Modify 복원 | 값 A 적용 → 값 B 적용 → 원본과 비교 | 누적 없이 현재 설정만 반영 | [ ] |
@@ -142,6 +142,7 @@
 | TEST-21 | Transferable selection | 최대 선택 범위, 폰 수 제한 및 목록 순서, 기존 선택 유지, 질량 reserve와 이진 탐색 확인 | 폰/비폰 필터와 수량 변경이 주어진 최대치·용량을 넘지 않음 | [ ] |
 | TEST-22 | GraphicData cloning | 공유 첨부 노드, 순환 참조, 하위 mutable 목록 분리, cached Graphic 유지/해석 정책 확인 | 복제 구성은 독립이고 Graphic·Material 렌더 자원은 명시한 정책대로 공유 | [ ] |
 | TEST-23 | Def identity resolver | canonical key, 대소문자 차이 PackageId, unique legacy DefName, ambiguous legacy DefName, missing key 확인 | canonical key와 단일 legacy는 단일 Def로 해석되고 중복 legacy는 Resolve=null 및 ResolveAll=전체 matches | [ ] |
+| TEST-24 | Bill defaults | BillUtility 신규 생산 Bill, non-production Bill, clipboard Clone, 기존 Bill, recipe-first priority, workbench fallback, TargetCount unsupported fallback | 표준 신규 Bill만 한 번 적용하고 기존·복제 Bill 불변; fallback 순서 준수 | [ ] |
 ## 6. 빌드 검증 결과
 
 - GitHub Actions run `51782660304`에서 .NET SDK 10으로 Release 컴파일 성공.

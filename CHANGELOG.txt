@@ -1,3 +1,10 @@
+v1.1.40
+- [추가/Bills] IBillDefaultsProvider, BillDefaultRule, BillDefaultsService 신규 생산 Bill 반복 기본값 API 추가
+- [추가/Patches] BillUtility 생성 인스턴스만 추적하고 BillStack 삽입 시 단 한 번 적용
+- [개선] 모든 레시피 규칙 우선 검사, TargetCount 불가 시 다음 규칙 및 작업대 fallback 적용
+- [문서] UI·저장·규칙 선택 호스트 책임과 기존/복제 Bill 비변경 계약 명시
+- [버전] main 누적 커밋 수 40에 맞춰 PATCH 갱신
+
 v1.1.39
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

@@ -386,3 +386,41 @@ GraphicData copyWithResolvedCache = GraphicDataCloneUtility.Clone(
 ```
 
 This utility does not clone a complete ThingDef, register Defs, change ContentFinderRequester, initialize icons, or refresh ThingDef caches. The host remains responsible for that lifecycle.
+
+
+## New Bill repeat defaults API
+
+`Lilly.Framework.Bills` provides a shared API for applying repeat defaults to newly created production Bills. The host mod retains ownership of UI, preset persistence, Def selection, and rule-priority data.
+
+- `IBillDefaultsProvider` supplies ordered recipe-specific rules and workbench fallback rules.
+- `BillDefaultRule` represents RepeatCount, TargetCount, or Forever and its count.
+- Register a host provider once during mod initialization with `BillDefaultsService.RegisterProvider`; use `UnregisterProvider` at the appropriate teardown or reload boundary.
+- Recipe-specific rules from all providers are evaluated before any workbench fallback rule.
+- TargetCount is applied only when `WorkerCounter.CanCountProducts` is supported. Otherwise evaluation continues to the next rule.
+- Rules are evaluated in provider and enumeration order. If one provider throws while enumerating, only that provider's current rules are skipped and other providers continue.
+
+Example:
+
+```csharp
+public sealed class MyBillDefaults : IBillDefaultsProvider
+{
+    public IEnumerable<BillDefaultRule> GetRecipeRules(RecipeDef recipe)
+    {
+        if (DefIdentity.Matches(recipeKeys, recipe))
+            yield return new BillDefaultRule(BillDefaultMode.TargetCount, 20);
+    }
+
+    public IEnumerable<BillDefaultRule> GetWorkbenchRules(ThingDef workbench)
+    {
+        if (DefIdentity.Matches(workbenchKeys, workbench))
+            yield return new BillDefaultRule(BillDefaultMode.RepeatCount, 5);
+    }
+}
+
+// Register during mod initialization.
+BillDefaultsService.RegisterProvider(provider);
+```
+
+Framework Harmony patches mark only Bills returned by `BillUtility.MakeNewBill` and apply defaults once when that exact instance is added to a `BillStack`. Clipboard-cloned and existing Bills are therefore left unchanged. Manually constructed Bills are not marked automatically; a host may call `BillDefaultsService.ApplyToNewBill(workbenchDef, bill)` directly.
+
+The API changes only repeat mode and count. Bill UI, persistence, recipe/workbench selection, ordering, and all other Bill options remain host responsibilities.

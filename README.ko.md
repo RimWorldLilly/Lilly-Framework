@@ -396,3 +396,41 @@ GraphicData copyWithResolvedCache = GraphicDataCloneUtility.Clone(
 ```
 
 이 유틸리티는 ThingDef 전체 복제, DefDatabase 등록, ContentFinderRequester 변경, 아이콘 초기화 또는 ThingDef 캐시 갱신을 수행하지 않습니다. 해당 수명주기는 호스트가 관리해야 합니다.
+
+
+## 신규 Bill 반복 설정 기본값 API
+
+`Lilly.Framework.Bills`는 새 제작 Bill에 반복 방식을 적용하는 공통 API를 제공합니다. UI, 프리셋 저장, 대상 Def 선택 및 규칙 우선순위 데이터는 호스트 모드가 소유합니다.
+
+- `IBillDefaultsProvider`: 레시피별 규칙과 작업대별 fallback 규칙을 순서대로 제공합니다.
+- `BillDefaultRule`: RepeatCount, TargetCount, Forever와 수량을 표현합니다.
+- `BillDefaultsService.RegisterProvider`: 호스트 규칙 공급자를 등록합니다. 공급자는 Mod 시작 시 한 번 등록하고 모드 종료·재로딩 경계에서 `UnregisterProvider`로 해제할 수 있습니다.
+- 레시피 규칙은 모든 공급자를 대상으로 먼저 검사합니다. 유효한 규칙이 없을 때만 작업대 규칙을 검사합니다.
+- TargetCount는 `WorkerCounter.CanCountProducts`가 가능한 경우만 적용합니다. 불가능하면 다음 규칙으로 진행합니다.
+- 동일한 순서로 규칙을 적용하며, 규칙 열거 중 공급자가 예외를 던지면 해당 공급자만 격리하고 다음 공급자를 계속 처리합니다.
+
+예시:
+
+```csharp
+public sealed class MyBillDefaults : IBillDefaultsProvider
+{
+    public IEnumerable<BillDefaultRule> GetRecipeRules(RecipeDef recipe)
+    {
+        if (DefIdentity.Matches(recipeKeys, recipe))
+            yield return new BillDefaultRule(BillDefaultMode.TargetCount, 20);
+    }
+
+    public IEnumerable<BillDefaultRule> GetWorkbenchRules(ThingDef workbench)
+    {
+        if (DefIdentity.Matches(workbenchKeys, workbench))
+            yield return new BillDefaultRule(BillDefaultMode.RepeatCount, 5);
+    }
+}
+
+// Mod 초기화 시 등록
+BillDefaultsService.RegisterProvider(provider);
+```
+
+프레임워크 Harmony 패치는 `BillUtility.MakeNewBill`가 만든 Bill만 pending으로 표시하고, 해당 인스턴스가 `BillStack.AddBill`에 추가될 때 한 번 적용합니다. 따라서 클립보드에서 복제한 Bill과 이미 존재하는 Bill은 변경하지 않습니다. 직접 생성한 Bill에는 자동 적용되지 않으며, 호스트가 필요하면 `BillDefaultsService.ApplyToNewBill(workbenchDef, bill)`을 직접 호출할 수 있습니다.
+
+이 API는 반복 방식·수량만 변경합니다. Bill UI, 저장 데이터, 레시피/작업대 선택, 정렬 및 다른 Bill 옵션은 호스트 책임입니다.
