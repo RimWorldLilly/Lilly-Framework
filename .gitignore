@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+**/*.pdb
+**/*.mdb
+**/*.log
+.vs/
+.build/

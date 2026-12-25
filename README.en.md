@@ -180,6 +180,25 @@ Creation, cloning, and deletion policy for standalone RecipeDef objects, as well
 - EquipmentRecipeUtilities.RegisterExplicitRecipes(...) adds or replaces recipeUsers on a supplied set of existing RecipeDefs.
 - WorkGiverDef.fixedBillGiverDefs controls pawn work scheduling separately from recipe visibility. Hosts must patch or define the appropriate WorkGiverDef when the worktable should be used by automatic pawn work.
 
+## Planned follow-up: per-workbench / per-recipe new-Bill defaults
+
+This feature has **not** been migrated into the framework yet. The reference implementation is [Lilly-Bill-Presets](https://github.com/RimWorldLilly/Lilly-Bill-Presets). The existing `EquipmentRecipeUtilities` API changes `RecipeDef.recipeUsers`; it does not implement the Bill-default behavior described here.
+
+Planned scope:
+
+- Create, duplicate, reorder, enable, and disable multiple Bill-default presets.
+- Each preset can target all workbenches or selected workbench Defs, and can optionally target selected RecipeDefs with higher priority.
+- New-Bill repeat modes: fixed `RepeatCount`, `TargetCount`, and `Forever`.
+- Check recipe-targeted presets across the full ordered list first; fall back to workbench-targeted presets only when no applicable recipe rule succeeds. The first matching preset within each type wins.
+- Skip a `TargetCount` preset when the recipe's `WorkerCounter.CanCountProducts(bill)` does not support it, then continue to the next candidate.
+- Store target identity as `PackageId|DefName` and migrate legacy DefName-only values.
+- Workbench selection uses workbench ThingDefs with `AllRecipes`; recipe selection includes loaded RecipeDefs. Build product-category navigation from ThingCategoryDef ancestors and retain an uncategorized group.
+- Provide search, mod/category/selection filters, group select/clear, total selected count, and visible selected count.
+
+Apply defaults only to newly created Bills through the standard flow: mark the result of `BillUtility.MakeNewBill` in a `ConditionalWeakTable`, then consume that marker once in `BillStack.AddBill` and configure only the new `Bill_Production`. Existing Bills and Clipboard copy/paste Bills must remain untouched. Do not create large numbers of Bills as a side effect of worktable/recipe registration.
+
+`WorkGiverDef.fixedBillGiverDefs` controls automatic pawn work scheduling and remains separate from `recipeUsers` and Bill repeat defaults.
+
 ## Apparel appearance
 
 Hosts that enable EquipmentSettingsFeatures.ApparelAppearance show the optional Apparel Appearance tab.

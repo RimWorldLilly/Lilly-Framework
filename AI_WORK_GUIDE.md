@@ -84,6 +84,7 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - ApparelAppearance는 별도 feature flag다. RemoveCompColorable은 CompColorable만 제거하고, HideBaseBodyWhenWorn은 DefModExtension을 붙여 선택된 의상만 기본 몸체를 숨긴다. ingredient color override는 recipeMaker.useIngredientsForColor를 변경한다.
 - Implied recipes는 Make_<defName>과 Bulk 변형을 찾아 재료, 결과 수량, 작업량, 작업대 및 ingredient color flag를 동기화한다.
 - EquipmentRecipeUtilities는 기존 implied 레시피 또는 지정받은 기존 explicit RecipeDef의 recipeUsers를 Add / Replace 한다. recipeMaker == null Def에서 새 RecipeDef를 생성하지 않는다.
+- Lilly-Bill-Presets의 Bill 반복 기본값 적용은 별도 후속 기능이다. 현재 API가 제공하지 않으며 recipeUsers 등록과 혼동하지 않는다.
 - WorkGiverDef.fixedBillGiverDefs는 recipeUsers와 다른 자동 작업 연결이므로 호스트에서 별도 정의 / 패치한다.
 - Clone 서비스의 standalone RecipeDef 처리 콜백은 호스트가 소유한다.
 - Shared cache refresh는 ThingCategory child cache, StorageSettings, ApparelProperties, PawnApparelGenerator 및 WorkTable allRecipes cache를 갱신한다.
@@ -109,7 +110,23 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - explicit RecipeDef가 없는 의류 및 recipeMaker 없이 자체 레시피가 연결되는 모드는 호스트 전용 적용기를 작성해야 한다.
 - selector lists는 DefDatabase 기반이다. 대량 선택기의 가상화·검색 캐시 최적화는 후속 작업 후보이다.
 
-## 8. 사용자 확정 설계
+## 8. 후속 이관 계획: Bill 기본값 프리셋 (미구현)
+
+참고 저장소: https://github.com/RimWorldLilly/Lilly-Bill-Presets
+
+이 기능은 사용자가 프레임워크 기반 기능 구현 이후 옮기도록 지정한 후속 작업이다. 현재 구현된 `EquipmentRecipeUtilities`는 작업대의 `recipeUsers` 목록을 수정할 뿐, 새 Bill의 기본 반복 설정을 변경하지 않는다.
+
+이관할 동작:
+- 프리셋별 작업대 대상(전체 또는 선택)과 개별 RecipeDef 대상을 선택하고, RecipeDef 대상 규칙을 작업대 규칙보다 우선 적용한다.
+- 프리셋 순서가 우선순위를 정하며 TargetCount를 지원하지 않는 RecipeDef는 다음 후보로 폴백한다.
+- 신규 Bill의 RepeatCount / TargetCount / Forever 및 수량 기본값을 지정한다.
+- Def 선택은 PackageId|DefName을 사용하고, RecipeDef 생산물의 ThingCategoryDef 계층 탐색·분류 없는 항목·모드별 필터 UI를 제공한다.
+- `BillUtility.MakeNewBill` 결과를 ConditionalWeakTable에 표시하고 `BillStack.AddBill`에서 해당 표식을 소비해 표준 새 Bill만 수정한다. Clipboard 복제 Bill과 기존 Bill은 보존한다.
+- 프레임워크는 일괄 작업대 설정 시 Bill을 자동 대량 생성하지 않는다. `WorkGiverDef.fixedBillGiverDefs`도 별개 책임으로 유지한다.
+
+권장 구현 경계는 `BillDefaultsPresetLibrary` / 규칙 판정기 / 신규 Bill Harmony adapter / 작업대·레시피 선택 UI다. 기존 장비 EquipmentPresetLibrary와 공통 UI 컴포넌트를 재사용할 수 있는지 설계하되, Bill 반복 모델과 EquipmentSettingsProfile을 무리하게 하나로 합치지 않는다.
+
+## 9. 사용자 확정 설계
 
 - 프레임워크 이름: Lilly Framework.
 - 공통 장비/의류 설정 UI 및 적용 알고리즘을 공용화한다.
@@ -119,7 +136,7 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - 각 호스트 모드는 자신의 Def 적용 대상과 고유 로직을 소유한다.
 - 새 탭을 숨겨도 프로필 데이터는 삭제하지 않는다.
 
-## 9. 작업 전 확인 사항
+## 10. 작업 전 확인 사항
 
 - Root README → 이 문서 → Base README 순으로 읽는다.
 - 신규 기능 전 rimworld-reuse-catalog 및 Base docs/REUSABLE-CODE-CATALOG.md를 확인한다.

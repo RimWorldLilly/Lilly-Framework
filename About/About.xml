@@ -33,8 +33,6 @@ English: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/README.en.md
 Source code:
 https://github.com/RimWorldLilly/Lilly-Framework
 
-
-
 [저작권 및 라이선스]
 저작권자: Copyright (C) 2026 Lilly
 라이선스: GNU General Public License v3.0 only (GPL-3.0-only)
@@ -43,6 +41,7 @@ https://github.com/RimWorldLilly/Lilly-Framework
 [Copyright & License]
 Copyright holder: Copyright (C) 2026 Lilly
 License: GNU General Public License v3.0 only (GPL-3.0-only)
-Full license text: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/LICENSE]]></description>
-  <modVersion IgnoreIfNoMatchingField="True">1.1.16</modVersion>
+Full license text: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/LICENSE
+]]></description>
+  <modVersion IgnoreIfNoMatchingField="True">1.1.17</modVersion>
 </ModMetaData>

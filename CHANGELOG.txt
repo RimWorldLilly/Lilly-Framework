@@ -1,3 +1,9 @@
+v1.1.17
+- [복구] 원래 프로젝트 트리를 기준으로 Build.bat, .gitignore, csproj, 기존 프레임워크 소스 및 설정 파일 보존
+- [계획] Lilly-Bill-Presets의 작업대·레시피별 신규 Bill 반복 기본값 기능을 후속 프레임워크 이관 작업으로 명시
+- [문서] 새 Bill 적용 범위, 레시피 우선순위, TargetCount 폴백, Clipboard/기존 Bill 보호 규칙 기록
+- [버전] main 누적 커밋 수 17에 맞춰 PATCH 갱신
+
 v1.1.16
 - [라이선스] 자체 제작 프레임워크 저작물에 GNU GPL v3.0 only (GPL-3.0-only) 적용 및 LICENSE 추가
 - [문서/XML] About에 한국어·영어 저작권·라이선스 고지 추가 및 기존 잘못된 description 종료 태그 수정
