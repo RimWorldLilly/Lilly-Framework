@@ -49,6 +49,31 @@ int migrated = DefIdentity.MigrateLegacyKeys(
 
 동일한 DefName이 여러 모드에서 로드된 경우 마이그레이션은 각 Def의 PackageId 키를 모두 추가합니다. 기존 저장값이 모드 미설치 등으로 현재 로드된 Def와 일치하지 않으면 원본 레거시 키를 보존합니다.
 
+## 공통 Def 목록 필터 유틸리티
+
+`Lilly.Framework.Core.DefSelectionUtility`는 Def 선택 창에서 반복되는 검색·정렬·선택 상태 필터·모드별 그룹화 로직을 제공합니다.
+
+- `FilterAndSort<TDef>`: 표시 이름, DefName, 모드 이름, PackageId 검색과 전체 / 선택 / 미선택 필터를 적용하고 모드·표시 이름 순으로 정렬합니다.
+- `GroupByMod<TDef>`: PackageId 기준으로 Def를 묶은 읽기 전용 그룹 목록을 반환합니다.
+- `GetModGroupKey` / `GetModGroupLabel`: 그룹 식별 키와 표시 이름을 반환합니다.
+- `MatchesSearch<TDef>`: 기본 검색 필드에 호스트가 전달한 추가 검색 필드를 결합합니다.
+
+선택 필터는 `DefIdentity`를 사용하므로 PackageId 키와 레거시 DefName 단독 키를 모두 인식합니다.
+
+```csharp
+List<ThingDef> visible = DefSelectionUtility.FilterAndSort(
+    DefDatabase<ThingDef>.AllDefsListForReading,
+    searchText,
+    selectedDefKeys,
+    DefSelectionFilter.Unselected,
+    def => def.thingCategories?.Select(category => category.LabelCap.ToString()));
+
+List<DefSelectionGroup<ThingDef>> groups =
+    DefSelectionUtility.GroupByMod(visible);
+```
+
+이 유틸리티는 Def 목록과 UI 상태를 소유하지 않으며, 입력 Def나 선택 목록을 변경하지 않습니다.
+
 ## 탭 구성과 제외
 
 호스트 모드는 EquipmentSettingsFeatures 비트 플래그로 공통 탭을 선택합니다. 포함하지 않은 기능은 탭 목록에서 완전히 제외되고 해당 기능의 저장값도 Def에 적용하지 않습니다. 탭을 다시 활성화하면 저장된 기존 값을 그대로 사용할 수 있습니다.

@@ -1,3 +1,9 @@
+v1.1.26
+- [추가/Core] DefSelectionUtility 검색·정렬·선택 상태 필터·모드 그룹 API 추가
+- [개선/UI] 프레임워크 대상 및 프리셋 할당 목록에서 공통 Def 선택 유틸리티 재사용
+- [문서] 추가 검색 필드 콜백과 DefSelectionGroup 사용 예시 기록
+- [버전] main 누적 커밋 수 26에 맞춰 PATCH 갱신
+
 v1.1.25
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

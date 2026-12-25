@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Lilly.Framework.Application;
+using Lilly.Framework.Core;
 using RimWorld;
 using Lilly.Framework.Integration;
 using Lilly.Framework.Settings;
@@ -307,20 +308,12 @@ namespace Lilly.Framework.UI
             targetSearch = Widgets.TextField(new Rect(inner.x, y, inner.width, 24f), targetSearch);
             y += 28f;
 
-            List<ThingDef> targets = (host.GetTargets() ?? Enumerable.Empty<ThingDef>())
-                .Where(def => def != null)
-                .Distinct()
-                .Where(def => MatchesText(def.label, targetSearch)
-                    || MatchesText(def.defName, targetSearch)
-                    || MatchesText(def.modContentPack?.Name, targetSearch)
-                    || MatchesText(def.modContentPack?.PackageId, targetSearch))
-                .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
-                .ThenBy(def => def.label ?? def.defName, StringComparer.OrdinalIgnoreCase)
-                .ToList();
+            List<ThingDef> targets = DefSelectionUtility.FilterAndSort(
+                host.GetTargets(), targetSearch);
 
             Rect targetListRect = new Rect(inner.x, y, inner.width, inner.yMax - y - 32f);
-            int modGroups = targets.Select(def => def.modContentPack?.PackageId ?? "Core")
-                .Distinct(StringComparer.OrdinalIgnoreCase).Count();
+            int modGroups = targets.Select(DefSelectionUtility.GetModGroupKey)
+                .Distinct(StringComparer.Ordinal).Count();
             float targetContentHeight = targets.Count * 25f + modGroups * 21f + 8f;
             Rect targetViewRect = new Rect(0f, 0f, targetListRect.width - 16f,
                 Mathf.Max(targetListRect.height, targetContentHeight));
@@ -329,7 +322,7 @@ namespace Lilly.Framework.UI
             string previousMod = null;
             foreach (ThingDef target in targets)
             {
-                string modName = target.modContentPack?.Name ?? "Core";
+                string modName = DefSelectionUtility.GetModGroupLabel(target);
                 if (previousMod != modName)
                 {
                     Widgets.Label(new Rect(2f, rowY, targetViewRect.width - 4f, 20f), modName);

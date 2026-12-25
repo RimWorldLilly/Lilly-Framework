@@ -46,6 +46,7 @@
 | REQ-14 | General UI 확장 | label suffix 및 활성 대상 일괄 프리셋 지정 | [~] |
 | REQ-15 | 작업대·레시피별 새 Bill 기본값 | Lilly-Bill-Presets의 우선순위·반복 모드·신규 Bill 추적·선택 UI를 공통 API로 제공 | [ ] |
 | REQ-16 | 공통 Def 식별 | PackageId|DefName 키 생성, 레거시 defName 검사·마이그레이션 및 미등록 값 보존 | [x] |
+| REQ-17 | 공통 Def 선택 로직 | 기본 검색 필드, 선택 상태 필터, 안정 정렬, PackageId 모드 그룹 및 추가 검색 필드 지원 | [x] |
 
 ## 3. 초기 구현 산출물
 
@@ -73,6 +74,7 @@
 | TASK-20 | 번역, 문서, About, CI DLL 배포 동기화 | [~] |
 | TASK-21 | Lilly-Bill-Presets 분석 및 Bill 기본값 프레임워크 이관 | [ ] |
 | TASK-22 | 공통 DefIdentity API와 기존 프리셋 대상 키 생성 로직 통합 | [x] |
+| TASK-23 | DefSelectionUtility 검색·정렬·선택 필터·그룹화 API와 Framework 대상 UI 재사용 | [x] |
 
 ## 4. 설계
 
@@ -84,6 +86,7 @@
 - EquipmentPresetLibrary: 분류·프리셋·기본값·PackageId+DefName 대상 연결·전역 템플릿.
 - EquipmentSettingsBackupManager: 호스트 PackageId별 generic IExposable XML backup.
 - DefIdentity: PackageId|DefName 안정 키 생성, 레거시 defName 선택값 호환 및 중복 DefName별 키 마이그레이션.
+- DefSelectionUtility: Def 기본 검색 필드, 선택 상태 필터, 모드별 안정 정렬 및 PackageId 그룹화. UI 렌더링과 게임 도메인별 선택 동작은 호스트 책임.
 - EquipmentSettingsApplier: 기존 ThingDef와 Implied RecipeDef 공통 적용.
 - EquipmentDefCloneService: 신규 Clone 생성 및 같은 호스트가 소유한 generated ThingDef 갱신.
 - EquipmentRecipeUtilities: 기존 implied / explicit RecipeDef의 작업대 사용자 일괄 등록.

@@ -49,6 +49,31 @@ int migrated = DefIdentity.MigrateLegacyKeys(
 
 When multiple loaded mods define the same DefName, migration adds one PackageId-qualified key per matching Def. A legacy value with no currently loaded match is preserved so it is not silently discarded.
 
+## Shared Def list filtering
+
+`Lilly.Framework.Core.DefSelectionUtility` provides reusable search, ordering, selection-state filtering, and mod grouping for Def pickers.
+
+- `FilterAndSort<TDef>` searches localized labels, DefName, mod name, and PackageId; applies All / Selected / Unselected filters; and sorts by mod and display label.
+- `GroupByMod<TDef>` returns read-only groups keyed by PackageId.
+- `GetModGroupKey` / `GetModGroupLabel` provide stable group identities and display labels.
+- `MatchesSearch<TDef>` combines the standard search fields with optional host-provided values.
+
+Selection filters use `DefIdentity`, so canonical PackageId keys and legacy DefName-only values are both recognized.
+
+```csharp
+List<ThingDef> visible = DefSelectionUtility.FilterAndSort(
+    DefDatabase<ThingDef>.AllDefsListForReading,
+    searchText,
+    selectedDefKeys,
+    DefSelectionFilter.Unselected,
+    def => def.thingCategories?.Select(category => category.LabelCap.ToString()));
+
+List<DefSelectionGroup<ThingDef>> groups =
+    DefSelectionUtility.GroupByMod(visible);
+```
+
+The utility does not own UI state and does not mutate the supplied definitions or selection list.
+
 ## Omitting common tabs
 
 Hosts choose common tabs through the EquipmentSettingsFeatures flags. A feature not enabled is removed from the tab bar and its saved values are not applied to Defs. Re-enabling the feature makes the saved values available again.

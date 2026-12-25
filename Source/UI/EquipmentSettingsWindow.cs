@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Lilly.Framework.Application;
+using Lilly.Framework.Core;
 using Lilly.Framework.Integration;
 using Lilly.Framework.Settings;
 using RimWorld;
@@ -97,12 +98,7 @@ namespace Lilly.Framework.UI
 
             if (cachedAllTargets == null)
             {
-                cachedAllTargets = (host.GetTargets() ?? Enumerable.Empty<ThingDef>())
-                    .Where(def => def != null)
-                    .Distinct()
-                    .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
-                    .ThenBy(def => def.label ?? def.defName, StringComparer.OrdinalIgnoreCase)
-                    .ToList();
+                cachedAllTargets = DefSelectionUtility.FilterAndSort(host.GetTargets());
             }
             List<ThingDef> allTargets = cachedAllTargets;
 
@@ -238,20 +234,7 @@ namespace Lilly.Framework.UI
 
         private List<ThingDef> FilterTargets(IEnumerable<ThingDef> targets)
         {
-            string search = (targetSearch ?? string.Empty).Trim();
-            if (search.Length == 0)
-                return targets.ToList();
-
-            return targets.Where(def =>
-                Contains(def.label, search) || Contains(def.defName, search)
-                || Contains(def.modContentPack?.Name, search)
-                || Contains(def.modContentPack?.PackageId, search)).ToList();
-        }
-
-        private static bool Contains(string value, string search)
-        {
-            return !string.IsNullOrEmpty(value)
-                && value.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
+            return DefSelectionUtility.FilterAndSort(targets, targetSearch);
         }
 
         private void DrawEditor(Rect rect, List<EquipmentSettingsTab> tabs, EquipmentSettingsContext context)
