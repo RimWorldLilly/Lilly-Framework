@@ -56,3 +56,53 @@ jobs:
           path: Assemblies/Lilly.Framework.dll
           if-no-files-found: error
           retention-days: 30
+
+      - name: Commit changed framework DLL and align version
+        if: startsWith(github.ref, 'refs/heads/')
+        shell: pwsh
+        run: |
+          git add -f -- Assemblies/Lilly.Framework.dll
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "The compiled DLL is unchanged; no build commit is required."
+            exit 0
+          }
+          if ($LASTEXITCODE -ne 1) {
+            throw "Unable to inspect staged DLL changes."
+          }
+
+          $commitCount = [int](git rev-list --count HEAD) + 1
+          $aboutPath = "About/About.xml"
+          $about = [System.IO.File]::ReadAllText((Join-Path $env:GITHUB_WORKSPACE $aboutPath))
+          $versionMatch = [regex]::Match($about, '<modVersion[^>]*>([^<]+)</modVersion>')
+          if (-not $versionMatch.Success) {
+            throw "About/About.xml does not contain a modVersion element."
+          }
+          $versionParts = $versionMatch.Groups[1].Value.Split('.')
+          if ($versionParts.Length -ne 3) {
+            throw "Expected a three-part modVersion, got: $($versionMatch.Groups[1].Value)"
+          }
+          $newVersion = "$($versionParts[0]).$($versionParts[1]).$commitCount"
+          $about = [regex]::Replace(
+            $about,
+            '(<modVersion[^>]*>)[^<]+(</modVersion>)',
+            ('$1' + $newVersion + '$2'),
+            1)
+          [System.IO.File]::WriteAllText(
+            (Join-Path $env:GITHUB_WORKSPACE $aboutPath),
+            $about,
+            [System.Text.UTF8Encoding]::new($false))
+
+          $changelogPath = "CHANGELOG.txt"
+          $changelog = [System.IO.File]::ReadAllText((Join-Path $env:GITHUB_WORKSPACE $changelogPath))
+          $entry = "v$newVersion" + [Environment]::NewLine + "- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신" + [Environment]::NewLine + [Environment]::NewLine
+          [System.IO.File]::WriteAllText(
+            (Join-Path $env:GITHUB_WORKSPACE $changelogPath),
+            ($entry + $changelog),
+            [System.Text.UTF8Encoding]::new($false))
+
+          git add -- About/About.xml CHANGELOG.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build: update Lilly.Framework.dll to $newVersion [skip ci]"
+          git push origin "HEAD:$env:GITHUB_REF_NAME"

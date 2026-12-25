@@ -1,3 +1,13 @@
+v1.1.15
+- [추가] 카테고리 / 프리셋 라이브러리, 기본·활성 프리셋, PackageId+DefName 기준 대상별 프리셋 할당
+- [추가] 전역 탭·목록·제작 재료·공통 스탯 템플릿 및 PackageId별 XML 백업 / 복원
+- [추가] Stats 비교 Def, ThingCategory 계층 기반 제작 재료 필터, label suffix 설정
+- [추가] implied / 기존 explicit RecipeDef 작업대 일괄 등록 유틸리티
+- [추가] ThingDef Clone 생성 및 같은 ContentPack 소유 generated Def 갱신 서비스
+- [추가] 선택형 ApparelAppearance (CompColorable 제거, 기본 몸체 숨김, ingredient color) 기능
+- [개선] 대상별 Profile resolve, 원본 snapshot에 label / comps 복원 추가
+- [문서] 프리셋 호스트, Clone 콜백, 레시피 작업대 유틸리티와 통합 정책 문서화
+
 v1.1.14
 - [수정] Build.bat이 .NET SDK 10 이상을 허용하도록 수정해 net10.0 프로젝트를 SDK 11에서도 빌드 가능하게 변경
 - [문서] 빌드 요구사항을 SDK 10 이상으로 명확화

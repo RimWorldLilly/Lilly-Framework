@@ -60,6 +60,8 @@ namespace Lilly.Framework.Application
             if ((enabledFeatures & (EquipmentSettingsFeatures.ApparelTags
                 | EquipmentSettingsFeatures.BodyParts | EquipmentSettingsFeatures.ApparelLayers)) != 0)
                 ApplyApparel(def, profile, result, enabledFeatures);
+            if ((enabledFeatures & EquipmentSettingsFeatures.ApparelAppearance) != 0)
+                ApplyApparelAppearance(def, profile, result);
             if ((enabledFeatures & EquipmentSettingsFeatures.Weapon) != 0)
                 ApplyWeapon(def, profile);
 
@@ -76,6 +78,8 @@ namespace Lilly.Framework.Application
                 def.description = profile.Description ?? string.Empty;
             if (profile.OverrideStackLimit)
                 def.stackLimit = Math.Max(1, profile.StackLimit);
+            if (profile.AppendLabelSuffix && !string.IsNullOrEmpty(profile.LabelSuffix))
+                def.label = (def.label.NullOrEmpty() ? def.defName : def.label) + profile.LabelSuffix;
         }
 
         private static void ApplyStats(
@@ -421,6 +425,47 @@ namespace Lilly.Framework.Application
             def.modExtensions.RemoveAll(extension => extension is EquipmentApparelLayerDrawOrderExtension);
             if (entries.Count > 0)
                 def.modExtensions.Add(new EquipmentApparelLayerDrawOrderExtension { Overrides = entries });
+        }
+
+        private static void ApplyApparelAppearance(
+            ThingDef def,
+            EquipmentSettingsProfile profile,
+            EquipmentSettingsApplyResult result)
+        {
+            if (!def.IsApparel || def.apparel == null)
+            {
+                if (profile.RemoveCompColorable || profile.HideBaseBodyWhenWorn
+                    || profile.OverrideUseIngredientsForColor)
+                    result.Warnings.Add("의상 외형 설정은 의류 대상에만 적용됩니다: " + def.defName);
+                return;
+            }
+
+            if (profile.RemoveCompColorable)
+            {
+                def.comps ??= new List<CompProperties>();
+                int removed = def.comps.RemoveAll(comp =>
+                    string.Equals(comp?.compClass?.Name, "CompColorable", StringComparison.Ordinal));
+                if (removed > 0)
+                    result.ChangedSettings += removed;
+            }
+
+            if (profile.OverrideUseIngredientsForColor)
+            {
+                if (def.recipeMaker == null)
+                    result.Warnings.Add("recipeMaker가 없어 재료 색상 전달 설정을 적용하지 못했습니다: " + def.defName);
+                else
+                    def.recipeMaker.useIngredientsForColor = profile.UseIngredientsForColor;
+            }
+
+            def.modExtensions ??= new List<DefModExtension>();
+            def.modExtensions.RemoveAll(extension => extension is EquipmentApparelAppearanceExtension);
+            if (profile.HideBaseBodyWhenWorn)
+            {
+                def.modExtensions.Add(new EquipmentApparelAppearanceExtension
+                {
+                    HideBaseBodyWhenWorn = true
+                });
+            }
         }
 
         private static void ApplyWeapon(ThingDef def, EquipmentSettingsProfile profile)

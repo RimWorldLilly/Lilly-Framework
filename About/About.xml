@@ -21,10 +21,17 @@
   </loadAfter>
   <description><![CDATA[
 [한국어]
-Lilly Framework는 RimWorld 1.7 장비 및 의류 모드를 위한 공통 설정 UI와 적용 기능을 제공합니다. 모드 제작자는 필요한 공통 설정을 선택하고 자체 탭을 연결해 반복적인 설정 화면 구현을 줄일 수 있습니다.
+Lilly Framework는 RimWorld 1.7 장비·의류 모드를 위한 공통 설정 프레임워크입니다. Stats, 제작, 분류, Apparel/Weapon 옵션, 대상별 프리셋, 공유 템플릿·백업, Modify/Clone 및 레시피 유틸리티를 제공합니다.
 
 [English]
-Lilly Framework provides shared settings UI and application features for RimWorld 1.7 equipment and apparel mods. Mod authors can select the common settings they need and integrate their own tabs instead of recreating the same configuration screens.
+Lilly Framework is a shared configuration framework for RimWorld 1.7 equipment and apparel mods. It provides Stats, crafting, category, apparel/weapon settings, per-target presets, shared templates and backups, Modify/Clone helpers, and recipe utilities.
+
+More details:
+한국어: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/README.ko.md
+English: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/README.en.md
+
+Source code:
+https://github.com/RimWorldLilly/Lilly-Framework
 
 [저작권 및 라이선스]
 저작권자: Lilly
@@ -33,9 +40,6 @@ Lilly Framework provides shared settings UI and application features for RimWorl
 [Copyright and License]
 Copyright holder: Lilly
 License: This repository does not include a LICENSE file or declare an open-source license.
-
-한국어 설명서: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/README.ko.md
-English documentation: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/README.en.md
-]]></description>
-  <modVersion IgnoreIfNoMatchingField="True">1.1.14</modVersion>
+]]></description>>
+  <modVersion IgnoreIfNoMatchingField="True">1.1.15</modVersion>
 </ModMetaData>

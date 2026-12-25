@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Lilly.Framework.Application;
+using Lilly.Framework.Defs;
 using Lilly.Framework.Settings;
 using RimWorld;
 using UnityEngine;
@@ -16,6 +17,10 @@ namespace Lilly.Framework.UI
             new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> NumberBuffers =
             new Dictionary<string, string>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, string> ListTemplateNameBuffers =
+            new Dictionary<string, string>(StringComparer.Ordinal);
+        private static string commonStatTemplateNameBuffer = string.Empty;
+        private static string selectedMaterialCategoryDefName;
         private static List<StatDef> cachedStats;
         private static List<ThingDef> cachedMaterials;
         private static List<ThingDef> cachedWorktables;
@@ -35,7 +40,7 @@ namespace Lilly.Framework.UI
                     DrawGeneral(rect, profile);
                     break;
                 case EquipmentSettingsTabIds.Stats:
-                    DrawStats(rect, profile);
+                    DrawStats(rect, profile, context);
                     break;
                 case EquipmentSettingsTabIds.ThingCategories:
                     cachedThingCategories ??= DefDatabase<ThingCategoryDef>.AllDefsListForReading
@@ -43,24 +48,24 @@ namespace Lilly.Framework.UI
                         .ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase).ToList();
                     DrawDefList(rect, "ThingCategoryDef", profile.ThingCategoryDefNames,
                         cachedThingCategories.Cast<Def>().ToList(),
-                        () => profile.ThingCategoryMode, value => profile.ThingCategoryMode = value);
+                        () => profile.ThingCategoryMode, value => profile.ThingCategoryMode = value, context);
                     break;
                 case EquipmentSettingsTabIds.TradeTags:
                     DrawStringList(rect, "Trade Tags", profile.TradeTags, CollectTradeTags(),
-                        () => profile.TradeTagMode, value => profile.TradeTagMode = value);
+                        () => profile.TradeTagMode, value => profile.TradeTagMode = value, context);
                     break;
                 case EquipmentSettingsTabIds.CraftingMaterials:
-                    DrawCraftingMaterials(rect, profile);
+                    DrawCraftingMaterials(rect, profile, context);
                     break;
                 case EquipmentSettingsTabIds.CraftingOptions:
-                    DrawCraftingOptions(rect, profile);
+                    DrawCraftingOptions(rect, profile, context);
                     break;
                 case EquipmentSettingsTabIds.RecipeWorktables:
-                    DrawRecipeWorktables(rect, profile);
+                    DrawRecipeWorktables(rect, profile, context);
                     break;
                 case EquipmentSettingsTabIds.ApparelTags:
                     DrawStringList(rect, "Apparel Tags", profile.ApparelTags, CollectApparelTags(),
-                        () => profile.ApparelTagMode, value => profile.ApparelTagMode = value);
+                        () => profile.ApparelTagMode, value => profile.ApparelTagMode = value, context);
                     break;
                 case EquipmentSettingsTabIds.BodyParts:
                     cachedBodyPartGroups ??= DefDatabase<BodyPartGroupDef>.AllDefsListForReading
@@ -68,13 +73,16 @@ namespace Lilly.Framework.UI
                         .ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase).ToList();
                     DrawDefList(rect, "BodyPartGroupDef", profile.BodyPartGroupDefNames,
                         cachedBodyPartGroups.Cast<Def>().ToList(),
-                        () => profile.BodyPartGroupMode, value => profile.BodyPartGroupMode = value);
+                        () => profile.BodyPartGroupMode, value => profile.BodyPartGroupMode = value, context);
                     break;
                 case EquipmentSettingsTabIds.ApparelLayers:
-                    DrawApparelLayers(rect, profile, context.Host.Content);
+                    DrawApparelLayers(rect, profile, context.Host.Content, context);
                     break;
                 case EquipmentSettingsTabIds.Weapon:
                     DrawWeapon(rect, profile);
+                    break;
+                case EquipmentSettingsTabIds.ApparelAppearance:
+                    DrawApparelAppearance(rect, profile);
                     break;
             }
         }
@@ -91,26 +99,85 @@ namespace Lilly.Framework.UI
             if (profile.OverrideStackLimit)
                 DrawIntRow(rect.width, ref y, "LillyFramework_StackLimit".Translate(),
                     ref profile.StackLimit, 1, int.MaxValue);
+            DrawCheck(rect.width, ref y, "LillyFramework_AppendLabelSuffix".Translate(),
+                ref profile.AppendLabelSuffix);
+            if (profile.AppendLabelSuffix)
+                DrawTextRow(rect.width, ref y, "LillyFramework_LabelSuffix".Translate(), ref profile.LabelSuffix);
         }
 
-        private static void DrawStats(Rect rect, EquipmentSettingsProfile profile)
+        private static void DrawStats(
+            Rect rect,
+            EquipmentSettingsProfile profile,
+            EquipmentSettingsContext context)
         {
-            Widgets.CheckboxLabeled(new Rect(rect.x, rect.y, rect.width, 25f),
-                "LillyFramework_ClearOriginalStats".Translate(), ref profile.ClearOriginalStats);
+            float y = rect.y;
+            DrawCheck(rect.width, ref y, "LillyFramework_ClearOriginalStats".Translate(),
+                ref profile.ClearOriginalStats);
 
-            float top = rect.y + 34f;
-            Widgets.Label(new Rect(rect.x, top, 55f, 24f), "LillyFramework_Search".Translate());
+            float toolY = y + 2f;
+            float labelWidth = 55f;
+            Widgets.Label(new Rect(rect.x, toolY, labelWidth, 24f), "LillyFramework_Search".Translate());
+            float searchWidth = Mathf.Clamp(rect.width * 0.22f, 150f, 240f);
             string search = GetSearch("Stats");
-            search = Widgets.TextField(new Rect(rect.x + 58f, top, Mathf.Min(390f, rect.width - 60f), 24f), search);
+            search = Widgets.TextField(new Rect(rect.x + labelWidth, toolY,
+                searchWidth, 24f), search);
             SearchBuffers["Stats"] = search;
 
-            float headerY = top + 30f;
-            float labelWidth = Mathf.Clamp(rect.width * 0.28f, 160f, 260f);
-            float cellWidth = (rect.width - labelWidth - 8f) / 3f;
-            Widgets.Label(new Rect(rect.x, headerY, labelWidth, 24f), "StatDef");
-            Widgets.Label(new Rect(rect.x + labelWidth, headerY, cellWidth, 24f), "Base");
-            Widgets.Label(new Rect(rect.x + labelWidth + cellWidth, headerY, cellWidth, 24f), "Factor");
-            Widgets.Label(new Rect(rect.x + labelWidth + cellWidth * 2f, headerY, cellWidth, 24f), "Offset");
+            float x = rect.x + labelWidth + searchWidth + 6f;
+            float compareWidth = Mathf.Min(170f, rect.width * 0.19f);
+            ThingDef comparisonDef = ResolveComparisonDef(profile);
+            string compareLabel = comparisonDef == null
+                ? "LillyFramework_ChooseComparisonDef".Translate()
+                : comparisonDef.LabelCap + " [" + comparisonDef.defName + "]";
+            if (Widgets.ButtonText(new Rect(x, toolY, compareWidth, 24f), compareLabel))
+                OpenComparisonDefMenu(profile);
+            x += compareWidth + 4f;
+
+            if (Widgets.ButtonText(new Rect(x, toolY, 58f, 24f),
+                "LillyFramework_ClearComparison".Translate()))
+                {
+                    profile.ComparisonDefName = string.Empty;
+                    profile.ComparisonDefPackageId = string.Empty;
+                }
+            x += 62f;
+
+            if (context.Host is IEquipmentSettingsPresetLibraryHost presetHost)
+            {
+                float nameWidth = Mathf.Clamp(rect.width - (x - rect.x) - 150f, 95f, 150f);
+                commonStatTemplateNameBuffer = Widgets.TextField(
+                    new Rect(x, toolY, nameWidth, 24f), commonStatTemplateNameBuffer);
+                x += nameWidth + 4f;
+                if (Widgets.ButtonText(new Rect(x, toolY, 65f, 24f),
+                    "LillyFramework_SaveCommonStats".Translate()))
+                {
+                    presetHost.PresetLibrary.SharedTemplates.SaveCommonStats(
+                        profile, commonStatTemplateNameBuffer);
+                    hostWriteSettings(context);
+                    commonStatTemplateNameBuffer = string.Empty;
+                }
+                x += 69f;
+                if (Widgets.ButtonText(new Rect(x, toolY, 66f, 24f),
+                    "LillyFramework_LoadCommonStats".Translate()))
+                {
+                    List<FloatMenuOption> options = presetHost.PresetLibrary.SharedTemplates.CommonStatTemplates
+                        .Select(item => new FloatMenuOption(item.Name, () =>
+                        {
+                            presetHost.PresetLibrary.SharedTemplates.ApplyCommonStats(profile, item.Id);
+                            hostWriteSettings(context);
+                        })).ToList();
+                    if (options.Count == 0)
+                        options.Add(new FloatMenuOption("LillyFramework_NoTemplates".Translate(), null));
+                    Find.WindowStack.Add(new FloatMenu(options));
+                }
+            }
+
+            float headerY = toolY + 29f;
+            float statLabelWidth = Mathf.Clamp(rect.width * 0.28f, 160f, 260f);
+            float cellWidth = (rect.width - statLabelWidth - 8f) / 3f;
+            Widgets.Label(new Rect(rect.x, headerY, statLabelWidth, 24f), "StatDef");
+            Widgets.Label(new Rect(rect.x + statLabelWidth, headerY, cellWidth, 24f), "Base");
+            Widgets.Label(new Rect(rect.x + statLabelWidth + cellWidth, headerY, cellWidth, 24f), "Factor");
+            Widgets.Label(new Rect(rect.x + statLabelWidth + cellWidth * 2f, headerY, cellWidth, 24f), "Offset");
 
             cachedStats ??= DefDatabase<StatDef>.AllDefsListForReading
                 .OrderBy(stat => stat.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
@@ -123,7 +190,7 @@ namespace Lilly.Framework.UI
 
             float listY = headerY + 25f;
             Rect listRect = new Rect(rect.x, listY, rect.width, rect.height - (listY - rect.y));
-            float rowHeight = 54f;
+            const float rowHeight = 72f;
             float viewHeight = Mathf.Max(listRect.height, stats.Count * rowHeight + 8f);
             Rect viewRect = new Rect(0f, 0f, listRect.width - 16f, viewHeight);
             Vector2 scroll = statScroll;
@@ -131,43 +198,78 @@ namespace Lilly.Framework.UI
             statScroll = scroll;
 
             string previousGroup = null;
-            float y = 0f;
+            float rowY = 0f;
             foreach (StatDef stat in stats)
             {
                 string group = (stat.modContentPack?.Name ?? "Core") + " / "
                     + (stat.category?.LabelCap.ToString() ?? "Uncategorized");
                 if (!string.Equals(previousGroup, group, StringComparison.Ordinal))
                 {
-                    Widgets.Label(new Rect(2f, y, viewRect.width, 21f), group);
-                    y += 21f;
+                    Widgets.Label(new Rect(2f, rowY, viewRect.width, 21f), group);
+                    rowY += 21f;
                     previousGroup = group;
                 }
 
-                Widgets.Label(new Rect(4f, y, labelWidth - 8f, rowHeight - 4f),
+                Widgets.Label(new Rect(4f, rowY, statLabelWidth - 8f, rowHeight - 4f),
                     (stat.label ?? stat.defName) + "\n" + stat.defName);
-                float x = labelWidth;
-                DrawStatCell(new Rect(x, y, cellWidth, rowHeight), profile.StatBases, stat.defName, "Base");
-                x += cellWidth;
-                DrawStatCell(new Rect(x, y, cellWidth, rowHeight), profile.StatFactors, stat.defName, "Factor");
-                x += cellWidth;
-                DrawStatCell(new Rect(x, y, cellWidth, rowHeight), profile.StatOffsets, stat.defName, "Offset");
-                y += rowHeight;
+                float cellX = statLabelWidth;
+                DrawStatCell(new Rect(cellX, rowY, cellWidth, rowHeight),
+                    profile.StatBases, stat.defName, "Base", comparisonDef, stat);
+                cellX += cellWidth;
+                DrawStatCell(new Rect(cellX, rowY, cellWidth, rowHeight),
+                    profile.StatFactors, stat.defName, "Factor", comparisonDef, stat);
+                cellX += cellWidth;
+                DrawStatCell(new Rect(cellX, rowY, cellWidth, rowHeight),
+                    profile.StatOffsets, stat.defName, "Offset", comparisonDef, stat);
+                rowY += rowHeight;
             }
             if (stats.Count == 0)
-                Widgets.Label(new Rect(4f, 4f, viewRect.width - 8f, 24f), "LillyFramework_NoResults".Translate());
+                Widgets.Label(new Rect(4f, 4f, viewRect.width - 8f, 24f),
+                    "LillyFramework_NoResults".Translate());
             Widgets.EndScrollView();
         }
 
-        private static Vector2 statScroll;
-        private static Vector2 selectionScroll;
-        private static Vector2 materialScroll;
-        private static Vector2 worktableScroll;
+        private static ThingDef ResolveComparisonDef(EquipmentSettingsProfile profile)
+        {
+            if (profile == null || string.IsNullOrWhiteSpace(profile.ComparisonDefName))
+                return null;
+            string packageId = profile.ComparisonDefPackageId ?? string.Empty;
+            return DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(def =>
+                def != null && def.defName == profile.ComparisonDefName
+                && string.Equals(def.modContentPack?.PackageId ?? "Core", packageId,
+                    StringComparison.OrdinalIgnoreCase));
+        }
 
-        private static void DrawStatCell(Rect rect, List<EquipmentStatValue> entries, string statDefName, string key)
+        private static void OpenComparisonDefMenu(EquipmentSettingsProfile profile)
+        {
+            List<FloatMenuOption> options = DefDatabase<ThingDef>.AllDefsListForReading
+                .Where(def => def != null && (def.IsApparel || def.IsWeapon))
+                .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
+                .ThenBy(def => def.label ?? def.defName, StringComparer.OrdinalIgnoreCase)
+                .Select(def => new FloatMenuOption(
+                    (def.modContentPack?.Name ?? "Core") + " / " + def.LabelCap + " [" + def.defName + "]",
+                    () =>
+                {
+                    profile.ComparisonDefName = def.defName;
+                    profile.ComparisonDefPackageId = def.modContentPack?.PackageId ?? "Core";
+                }))
+                .ToList();
+            if (options.Count == 0)
+                options.Add(new FloatMenuOption("LillyFramework_NoResults".Translate(), null));
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private static void DrawStatCell(
+            Rect rect,
+            List<EquipmentStatValue> entries,
+            string statDefName,
+            string key,
+            ThingDef comparisonDef,
+            StatDef stat)
         {
             EquipmentStatValue entry = entries.FirstOrDefault(item => item.StatDefName == statDefName);
             EquipmentStatMode mode = entry?.Mode ?? EquipmentStatMode.KeepOriginal;
-            Rect modeRect = new Rect(rect.x + 2f, rect.y + 2f, rect.width - 4f, 22f);
+            Rect modeRect = new Rect(rect.x + 2f, rect.y + 2f, rect.width - 4f, 21f);
             if (Widgets.ButtonText(modeRect, ModeLabel(mode)))
             {
                 mode = (EquipmentStatMode)(((int)mode + 1) % Enum.GetValues(typeof(EquipmentStatMode)).Length);
@@ -179,7 +281,7 @@ namespace Lilly.Framework.UI
                 entry.Mode = mode;
             }
 
-            Rect valueRect = new Rect(rect.x + 2f, rect.y + 27f, rect.width - 4f, 22f);
+            Rect valueRect = new Rect(rect.x + 2f, rect.y + 25f, rect.width - 4f, 21f);
             if (mode == EquipmentStatMode.SetValue)
             {
                 string bufferKey = "Stat:" + statDefName + ":" + key;
@@ -197,6 +299,37 @@ namespace Lilly.Framework.UI
                     : "LillyFramework_Original".Translate());
                 GUI.color = Color.white;
             }
+
+            Rect compareRect = new Rect(rect.x + 3f, rect.y + 48f, rect.width - 6f, 18f);
+            if (comparisonDef != null)
+            {
+                float? comparisonValue = GetComparisonStatValue(comparisonDef, stat, key);
+                GUI.color = Color.gray;
+                Widgets.Label(compareRect, comparisonValue.HasValue
+                    ? "LillyFramework_ComparisonValue".Translate(comparisonValue.Value.ToString("0.###", CultureInfo.InvariantCulture))
+                    : "LillyFramework_ComparisonMissing".Translate());
+                GUI.color = Color.white;
+            }
+        }
+
+        private static float? GetComparisonStatValue(ThingDef def, StatDef stat, string key)
+        {
+            if (def == null || stat == null)
+                return null;
+            IEnumerable<StatModifier> modifiers;
+            if (key == "Base")
+                modifiers = def.statBases;
+            else if (key == "Offset")
+                modifiers = def.equippedStatOffsets;
+            else
+                modifiers = def.GetModExtension<EquipmentStatFactorsExtension>()?.StatFactors;
+            StatModifier value = modifiers?.FirstOrDefault(item => item != null && item.stat == stat);
+            return value?.value;
+        }
+
+        private static void hostWriteSettings(EquipmentSettingsContext context)
+        {
+            context?.Host?.WriteSettings();
         }
 
         private static string ModeLabel(EquipmentStatMode mode)
@@ -247,12 +380,13 @@ namespace Lilly.Framework.UI
             List<string> selected,
             List<SelectionItem> available,
             Func<EquipmentListMode> getMode,
-            Action<EquipmentListMode> setMode)
+            Action<EquipmentListMode> setMode,
+            EquipmentSettingsContext context)
         {
             float y = rect.y;
             DrawModeRow(rect.width, ref y, listName, getMode, setMode);
             DrawSearchRow(rect, ref y, listName, out string search);
-            DrawSelectionRows(rect, y, listName, selected, available, search);
+            DrawSelectionRows(rect, y, listName, selected, available, search, context);
         }
 
         private static void DrawDefList(
@@ -261,15 +395,164 @@ namespace Lilly.Framework.UI
             List<string> selected,
             List<Def> available,
             Func<EquipmentListMode> getMode,
-            Action<EquipmentListMode> setMode)
+            Action<EquipmentListMode> setMode,
+            EquipmentSettingsContext context)
         {
             float y = rect.y;
             DrawModeRow(rect.width, ref y, listName, getMode, setMode);
             DrawSearchRow(rect, ref y, listName, out string search);
             List<SelectionItem> items = available.Where(def => def != null)
-                .Select(def => new SelectionItem(def.defName, def.LabelCap, def.modContentPack?.Name ?? "Core"))
+                .Select(def => new SelectionItem(def.defName,
+                    def is ThingCategoryDef category ? GetCategoryPath(category) : def.LabelCap,
+                    def.modContentPack?.Name ?? "Core"))
                 .ToList();
-            DrawSelectionRows(rect, y, listName, selected, items, search);
+            DrawSelectionRows(rect, y, listName, selected, items, search, context);
+        }
+
+        private static void DrawListTemplateToolbar(
+            Rect rect,
+            string listType,
+            List<string> values,
+            EquipmentSettingsContext context)
+        {
+            if (!(context?.Host is IEquipmentSettingsPresetLibraryHost host))
+                return;
+
+            if (!ListTemplateNameBuffers.TryGetValue(listType, out string name))
+                ListTemplateNameBuffers[listType] = name = string.Empty;
+            float nameWidth = Mathf.Clamp(rect.width * 0.42f, 100f, 180f);
+            name = Widgets.TextField(new Rect(rect.x, rect.y, nameWidth, rect.height), name);
+            ListTemplateNameBuffers[listType] = name;
+            float x = rect.x + nameWidth + 5f;
+            if (Widgets.ButtonText(new Rect(x, rect.y, 68f, rect.height),
+                "LillyFramework_SaveTemplate".Translate()))
+            {
+                host.PresetLibrary.SharedTemplates.SaveListTemplate(listType, name, values);
+                host.WriteSettings();
+                ListTemplateNameBuffers[listType] = string.Empty;
+            }
+            x += 72f;
+            if (Widgets.ButtonText(new Rect(x, rect.y, 74f, rect.height),
+                "LillyFramework_LoadTemplate".Translate()))
+            {
+                List<EquipmentNamedListTemplate> templates = host.PresetLibrary.SharedTemplates.ListTemplates
+                    .Where(item => item.ListType == listType).ToList();
+                List<FloatMenuOption> options = templates.Select(item =>
+                    new FloatMenuOption(item.Name, () =>
+                    {
+                        values.Clear();
+                        values.AddRange(item.Values ?? new List<string>());
+                        host.WriteSettings();
+                    })).ToList();
+                if (options.Count == 0)
+                    options.Add(new FloatMenuOption("LillyFramework_NoTemplates".Translate(), null));
+                Find.WindowStack.Add(new FloatMenu(options));
+            }
+        }
+
+        private static void DrawCraftingCostTemplateToolbar(
+            Rect rect,
+            EquipmentSettingsProfile profile,
+            EquipmentSettingsContext context)
+        {
+            if (!(context?.Host is IEquipmentSettingsPresetLibraryHost host))
+                return;
+
+            const string listType = "CraftingMaterials";
+            if (!ListTemplateNameBuffers.TryGetValue(listType, out string name))
+                ListTemplateNameBuffers[listType] = name = string.Empty;
+            float nameWidth = Mathf.Clamp(rect.width * 0.42f, 100f, 180f);
+            name = Widgets.TextField(new Rect(rect.x, rect.y, nameWidth, rect.height), name);
+            ListTemplateNameBuffers[listType] = name;
+            float x = rect.x + nameWidth + 5f;
+            if (Widgets.ButtonText(new Rect(x, rect.y, 68f, rect.height),
+                "LillyFramework_SaveTemplate".Translate()))
+            {
+                host.PresetLibrary.SharedTemplates.SaveCraftingCostTemplate(name, profile.CraftingCosts);
+                host.WriteSettings();
+                ListTemplateNameBuffers[listType] = string.Empty;
+            }
+            x += 72f;
+            if (Widgets.ButtonText(new Rect(x, rect.y, 74f, rect.height),
+                "LillyFramework_LoadTemplate".Translate()))
+            {
+                List<EquipmentNamedListTemplate> templates = host.PresetLibrary.SharedTemplates.ListTemplates
+                    .Where(item => item.ListType == listType).ToList();
+                List<FloatMenuOption> options = templates.Select(item =>
+                    new FloatMenuOption(item.Name, () =>
+                    {
+                        profile.CraftingCosts = (item.CraftingCosts ?? new List<EquipmentCraftingCost>())
+                            .Where(cost => cost != null)
+                            .Select(cost => new EquipmentCraftingCost(cost.ThingDefName, cost.Count)).ToList();
+                        host.WriteSettings();
+                    })).ToList();
+                if (options.Count == 0)
+                    options.Add(new FloatMenuOption("LillyFramework_NoTemplates".Translate(), null));
+                Find.WindowStack.Add(new FloatMenu(options));
+            }
+        }
+
+        private static string GetCategoryPath(ThingCategoryDef category)
+        {
+            if (category == null)
+                return string.Empty;
+            var parts = new List<string>();
+            ThingCategoryDef current = category;
+            int depth = 0;
+            while (current != null && depth++ < 32)
+            {
+                parts.Add(current.LabelCap.ToString());
+                current = current.parent;
+            }
+            parts.Reverse();
+            return string.Join(" / ", parts);
+        }
+
+        private static bool IsInCategory(ThingDef material, ThingCategoryDef selected)
+        {
+            if (selected == null)
+                return true;
+            IEnumerable<ThingCategoryDef> materialCategories = material == null
+                ? Enumerable.Empty<ThingCategoryDef>()
+                : (IEnumerable<ThingCategoryDef>)(material.thingCategories ?? new List<ThingCategoryDef>());
+            foreach (ThingCategoryDef category in materialCategories)
+            {
+                ThingCategoryDef current = category;
+                int depth = 0;
+                while (current != null && depth++ < 32)
+                {
+                    if (current == selected)
+                        return true;
+                    current = current.parent;
+                }
+            }
+            return false;
+        }
+
+        private static void DrawMaterialCategoryFilter(Rect rect, ref float y)
+        {
+            Rect buttonRect = new Rect(rect.x, y, Mathf.Min(380f, rect.width), 24f);
+            ThingCategoryDef selected = string.IsNullOrWhiteSpace(selectedMaterialCategoryDefName)
+                ? null
+                : DefDatabase<ThingCategoryDef>.GetNamedSilentFail(selectedMaterialCategoryDefName);
+            string label = selected == null
+                ? "LillyFramework_AllMaterialCategories".Translate()
+                : GetCategoryPath(selected);
+            if (Widgets.ButtonText(buttonRect, label))
+            {
+                List<FloatMenuOption> options = new List<FloatMenuOption>
+                {
+                    new FloatMenuOption("LillyFramework_AllMaterialCategories".Translate(),
+                        () => selectedMaterialCategoryDefName = null)
+                };
+                options.AddRange(DefDatabase<ThingCategoryDef>.AllDefsListForReading
+                    .Where(item => item != null)
+                    .OrderBy(GetCategoryPath, StringComparer.OrdinalIgnoreCase)
+                    .Select(item => new FloatMenuOption(GetCategoryPath(item),
+                        () => selectedMaterialCategoryDefName = item.defName)));
+                Find.WindowStack.Add(new FloatMenu(options));
+            }
+            y += 29f;
         }
 
         private sealed class SelectionItem
@@ -292,8 +575,16 @@ namespace Lilly.Framework.UI
             string key,
             List<string> selected,
             List<SelectionItem> available,
-            string search)
+            string search,
+            EquipmentSettingsContext context = null)
         {
+            if (context != null && context.Host is IEquipmentSettingsPresetLibraryHost)
+            {
+                DrawListTemplateToolbar(new Rect(rect.x, topY, rect.width, 24f),
+                    key, selected, context);
+                topY += 28f;
+            }
+
             var current = new HashSet<string>(selected ?? new List<string>(), StringComparer.Ordinal);
             List<SelectionItem> visible = available
                 .Where(item => Matches(search, item.Key, item.Label, item.ModName))
@@ -350,7 +641,10 @@ namespace Lilly.Framework.UI
             Widgets.EndScrollView();
         }
 
-        private static void DrawCraftingMaterials(Rect rect, EquipmentSettingsProfile profile)
+        private static void DrawCraftingMaterials(
+            Rect rect,
+            EquipmentSettingsProfile profile,
+            EquipmentSettingsContext context)
         {
             float y = rect.y;
             DrawCheck(rect.width, ref y, "LillyFramework_OverrideCraftingCosts".Translate(),
@@ -363,13 +657,21 @@ namespace Lilly.Framework.UI
             }
 
             DrawSearchRow(rect, ref y, "Materials", out string search);
+            DrawMaterialCategoryFilter(rect, ref y);
+            if (context.Host is IEquipmentSettingsPresetLibraryHost)
+            {
+                DrawCraftingCostTemplateToolbar(new Rect(rect.x, y, rect.width, 24f), profile, context);
+                y += 28f;
+            }
             cachedMaterials ??= DefDatabase<ThingDef>.AllDefsListForReading
                 .Where(def => def != null && def.category == ThingCategory.Item)
                 .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
                 .ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase).ToList();
             List<ThingDef> materials = cachedMaterials
                 .Where(def => Matches(search, def.label, def.defName, def.modContentPack?.Name,
-                    def.thingCategories == null ? string.Empty : string.Join(" ", def.thingCategories.Select(item => item.defName))))
+                    def.thingCategories == null ? string.Empty : string.Join(" ", def.thingCategories.Select(GetCategoryPath))))
+                .Where(def => IsInCategory(def, string.IsNullOrWhiteSpace(selectedMaterialCategoryDefName)
+                    ? null : DefDatabase<ThingCategoryDef>.GetNamedSilentFail(selectedMaterialCategoryDefName)))
                 .ToList();
 
             Rect listRect = new Rect(rect.x, y, rect.width, rect.height - (y - rect.y));
@@ -435,7 +737,10 @@ namespace Lilly.Framework.UI
             Widgets.EndScrollView();
         }
 
-        private static void DrawCraftingOptions(Rect rect, EquipmentSettingsProfile profile)
+        private static void DrawCraftingOptions(
+            Rect rect,
+            EquipmentSettingsProfile profile,
+            EquipmentSettingsContext context)
         {
             float y = rect.y;
             DrawSection(rect.width, ref y, "LillyFramework_RecipeSettings".Translate());
@@ -470,15 +775,24 @@ namespace Lilly.Framework.UI
                     .Where(def => Matches(search, def.label, def.defName, def.modContentPack?.Name)).ToList();
                 DrawSelectionRows(rect, y, "StuffCategoryDef", profile.StuffCategoryDefNames,
                     categories.Select(def => new SelectionItem(def.defName, def.LabelCap, def.modContentPack?.Name ?? "Core")).ToList(),
-                    search);
+                    search, context);
             }
         }
 
-        private static void DrawRecipeWorktables(Rect rect, EquipmentSettingsProfile profile)
+        private static void DrawRecipeWorktables(
+            Rect rect,
+            EquipmentSettingsProfile profile,
+            EquipmentSettingsContext context)
         {
             float y = rect.y;
             DrawRecipeModeRow(rect.width, ref y, profile);
             DrawSearchRow(rect, ref y, "Worktables", out string search);
+            if (context.Host is IEquipmentSettingsPresetLibraryHost)
+            {
+                DrawListTemplateToolbar(new Rect(rect.x, y, rect.width, 24f),
+                    "RecipeWorktables", profile.RecipeUserDefNames, context);
+                y += 28f;
+            }
             cachedWorktables ??= DefDatabase<ThingDef>.AllDefsListForReading
                 .Where(def => def != null && def.IsWorkTable)
                 .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
@@ -536,12 +850,22 @@ namespace Lilly.Framework.UI
             }
         }
 
-        private static void DrawApparelLayers(Rect rect, EquipmentSettingsProfile profile, ModContentPack content)
+        private static void DrawApparelLayers(
+            Rect rect,
+            EquipmentSettingsProfile profile,
+            ModContentPack content,
+            EquipmentSettingsContext context)
         {
             float y = rect.y;
             DrawModeRow(rect.width, ref y, "ApparelLayerDef", () => profile.ApparelLayerMode,
                 value => profile.ApparelLayerMode = value);
             DrawSearchRow(rect, ref y, "ApparelLayers", out string search);
+            if (context.Host is IEquipmentSettingsPresetLibraryHost)
+            {
+                DrawListTemplateToolbar(new Rect(rect.x, y, rect.width, 24f),
+                    "ApparelLayerDef", profile.ApparelLayerDefNames, context);
+                y += 28f;
+            }
             cachedApparelLayers ??= DefDatabase<ApparelLayerDef>.AllDefsListForReading
                 .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
                 .ThenBy(def => def.drawOrder).ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase).ToList();
@@ -666,6 +990,23 @@ namespace Lilly.Framework.UI
                     Messages.Message(error, MessageTypeDefOf.RejectInput, false);
                 }
             }
+        }
+
+        private static void DrawApparelAppearance(Rect rect, EquipmentSettingsProfile profile)
+        {
+            float y = rect.y;
+            DrawSection(rect.width, ref y, "LillyFramework_ApparelAppearanceSettings".Translate());
+            DrawCheck(rect.width, ref y, "LillyFramework_RemoveCompColorable".Translate(),
+                ref profile.RemoveCompColorable);
+            DrawCheck(rect.width, ref y, "LillyFramework_HideBaseBodyWhenWorn".Translate(),
+                ref profile.HideBaseBodyWhenWorn);
+            DrawCheck(rect.width, ref y, "LillyFramework_OverrideUseIngredientsForColor".Translate(),
+                ref profile.OverrideUseIngredientsForColor);
+            if (profile.OverrideUseIngredientsForColor)
+                DrawCheck(rect.width, ref y, "LillyFramework_UseIngredientsForColor".Translate(),
+                    ref profile.UseIngredientsForColor);
+            Widgets.Label(new Rect(rect.x, y + 4f, rect.width, 42f),
+                "LillyFramework_ApparelAppearanceDescription".Translate());
         }
 
         private static void DrawWeapon(Rect rect, EquipmentSettingsProfile profile)

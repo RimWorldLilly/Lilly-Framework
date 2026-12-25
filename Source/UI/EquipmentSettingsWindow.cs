@@ -70,7 +70,30 @@ namespace Lilly.Framework.UI
             host.Profile.EnsureDefaults();
             Widgets.DrawMenuSection(inRect);
             Rect content = inRect.ContractedBy(8f);
-            Widgets.Label(new Rect(content.x, content.y, content.width, 26f), host.WindowTitle);
+            Rect titleRect = new Rect(content.x, content.y, content.width, 26f);
+            Widgets.Label(titleRect, host.WindowTitle);
+            if (host is IEquipmentSettingsPresetLibraryHost presetHost)
+            {
+                presetHost.PresetLibrary.EnsureDefaults();
+                EquipmentPresetDefinition activePreset = presetHost.PresetLibrary.GetActivePreset();
+                float manageWidth = 116f;
+                float activeWidth = Mathf.Min(230f, content.width * 0.26f);
+                Rect manageRect = new Rect(content.xMax - manageWidth, content.y, manageWidth, 25f);
+                Rect activeRect = new Rect(manageRect.x - activeWidth - 5f, content.y, activeWidth, 25f);
+                if (Widgets.ButtonText(activeRect,
+                    "LillyFramework_ActivePreset".Translate(activePreset?.Name ?? string.Empty)))
+                {
+                    List<FloatMenuOption> options = presetHost.PresetLibrary.Presets.Select(preset =>
+                        new FloatMenuOption(preset.Name, () =>
+                        {
+                            presetHost.ActivePresetId = preset.Id;
+                            host.WriteSettings();
+                        })).ToList();
+                    Find.WindowStack.Add(new FloatMenu(options));
+                }
+                if (Widgets.ButtonText(manageRect, "LillyFramework_ManagePresets".Translate()))
+                    Find.WindowStack.Add(new EquipmentPresetLibraryWindow(presetHost));
+            }
 
             if (cachedAllTargets == null)
             {
@@ -87,7 +110,7 @@ namespace Lilly.Framework.UI
             InitializeTargetSelection(allTargets);
 
             List<ThingDef> selectedTargets = showTargetPicker
-                ? allTargets.Where(def => selectedTargetNames.Contains(def.defName)).ToList()
+                ? allTargets.Where(def => selectedTargetNames.Contains(TargetSelectionKey(def))).ToList()
                 : allTargets;
 
             var context = new EquipmentSettingsContext(host, host.Profile, selectedTargets);
@@ -125,13 +148,22 @@ namespace Lilly.Framework.UI
             DrawFooter(footer, selectedTargets);
         }
 
+        private string TargetSelectionKey(ThingDef target)
+        {
+            if (target == null)
+                return string.Empty;
+            return host is IEquipmentSettingsPresetLibraryHost
+                ? EquipmentPresetLibrary.GetTargetKey(target)
+                : target.defName;
+        }
+
         private void InitializeTargetSelection(List<ThingDef> allTargets)
         {
             if (targetSelectionInitialized)
                 return;
 
             foreach (ThingDef target in allTargets)
-                selectedTargetNames.Add(target.defName);
+                selectedTargetNames.Add(TargetSelectionKey(target));
             targetSelectionInitialized = true;
         }
 
@@ -152,19 +184,21 @@ namespace Lilly.Framework.UI
             if (Widgets.ButtonText(new Rect(inner.x, y, buttonWidth, 24f), "LillyFramework_SelectAll".Translate()))
             {
                 foreach (ThingDef target in FilterTargets(allTargets))
-                    selectedTargetNames.Add(target.defName);
+                    selectedTargetNames.Add(TargetSelectionKey(target));
             }
             if (Widgets.ButtonText(new Rect(inner.x + buttonWidth + buttonGap, y, buttonWidth, 24f),
                 "LillyFramework_Clear".Translate()))
             {
                 foreach (ThingDef target in FilterTargets(allTargets))
-                    selectedTargetNames.Remove(target.defName);
+                    selectedTargetNames.Remove(TargetSelectionKey(target));
             }
             y += 29f;
 
             Rect listRect = new Rect(inner.x, y, inner.width, inner.yMax - y);
             List<ThingDef> visible = FilterTargets(allTargets);
-            float viewHeight = Mathf.Max(listRect.height, visible.Count * 25f + 8f);
+            int modGroups = visible.Select(def => def.modContentPack?.PackageId ?? "Core")
+                .Distinct(StringComparer.OrdinalIgnoreCase).Count();
+            float viewHeight = Mathf.Max(listRect.height, visible.Count * 25f + modGroups * 22f + 8f);
             Rect viewRect = new Rect(0f, 0f, listRect.width - 16f, viewHeight);
             Vector2 scroll = targetScroll;
             Widgets.BeginScrollView(listRect, ref scroll, viewRect);
@@ -182,13 +216,13 @@ namespace Lilly.Framework.UI
                     previousMod = modName;
                 }
 
-                bool selected = selectedTargetNames.Contains(target.defName);
+                bool selected = selectedTargetNames.Contains(TargetSelectionKey(target));
                 Widgets.CheckboxLabeled(new Rect(4f, rowY, viewRect.width - 6f, 24f),
                     target.LabelCap + " [" + target.defName + "]", ref selected);
                 if (selected)
-                    selectedTargetNames.Add(target.defName);
+                    selectedTargetNames.Add(TargetSelectionKey(target));
                 else
-                    selectedTargetNames.Remove(target.defName);
+                    selectedTargetNames.Remove(TargetSelectionKey(target));
                 TooltipHandler.TipRegion(new Rect(4f, rowY, viewRect.width - 6f, 24f),
                     target.LabelCap + "\n" + target.defName + "\n" + modName);
                 rowY += 25f;
@@ -314,9 +348,13 @@ namespace Lilly.Framework.UI
                 string name = (templateNameBuffer ?? string.Empty).Trim();
                 if (name.Length == 0)
                     name = tab.Label + " " + DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
-                host.Profile.Templates.RemoveAll(item => item.TabId == tab.Id
+                List<EquipmentSettingsTemplate> templateStore =
+                    host is IEquipmentSettingsPresetLibraryHost presetHost
+                        ? presetHost.PresetLibrary.SharedTemplates.TabTemplates
+                        : host.Profile.Templates;
+                templateStore.RemoveAll(item => item.TabId == tab.Id
                     && string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
-                host.Profile.Templates.Add(new EquipmentSettingsTemplate
+                templateStore.Add(new EquipmentSettingsTemplate
                 {
                     Name = name,
                     TabId = tab.Id,
@@ -330,7 +368,11 @@ namespace Lilly.Framework.UI
             if (Widgets.ButtonText(new Rect(x, rect.y, Mathf.Max(58f, rect.xMax - x), rect.height),
                 "LillyFramework_LoadTemplate".Translate()))
             {
-                List<EquipmentSettingsTemplate> templates = host.Profile.Templates
+                List<EquipmentSettingsTemplate> templateStore =
+                    host is IEquipmentSettingsPresetLibraryHost presetHost
+                        ? presetHost.PresetLibrary.SharedTemplates.TabTemplates
+                        : host.Profile.Templates;
+                List<EquipmentSettingsTemplate> templates = templateStore
                     .Where(item => item.TabId == tab.Id).ToList();
                 List<FloatMenuOption> options = templates.Select(item =>
                     new FloatMenuOption(item.Name, () =>
@@ -347,10 +389,11 @@ namespace Lilly.Framework.UI
         private void DrawFooter(Rect rect, List<ThingDef> selectedTargets)
         {
             int targetCount = selectedTargets?.Count ?? 0;
-            string status = "LillyFramework_SelectedTargetCount".Translate(targetCount);
-            Widgets.Label(new Rect(rect.x, rect.y, Mathf.Max(100f, rect.width - 150f), rect.height), status);
+            const float buttonGap = 5f;
+            const float applyWidth = 145f;
+            float assignWidth = host is IEquipmentSettingsPresetLibraryHost ? 190f : 0f;
 
-            Rect applyRect = new Rect(rect.xMax - 145f, rect.y, 145f, rect.height);
+            Rect applyRect = new Rect(rect.xMax - applyWidth, rect.y, applyWidth, rect.height);
             if (Widgets.ButtonText(applyRect, "LillyFramework_Apply".Translate(), true, true, true))
             {
                 host.Profile.EnsureDefaults();
@@ -359,6 +402,32 @@ namespace Lilly.Framework.UI
                 Messages.Message("LillyFramework_ApplyComplete".Translate(selectedTargets.Count),
                     MessageTypeDefOf.PositiveEvent, false);
             }
+
+            if (host is IEquipmentSettingsPresetLibraryHost presetHost)
+            {
+                Rect assignRect = new Rect(applyRect.x - assignWidth - buttonGap,
+                    rect.y, assignWidth, rect.height);
+                if (Widgets.ButtonText(assignRect,
+                    "LillyFramework_AssignTargetsToActivePreset".Translate(),
+                    true, true, selectedTargets != null && selectedTargets.Count > 0))
+                {
+                    presetHost.PresetLibrary.EnsureDefaults();
+                    EquipmentPresetDefinition preset = presetHost.PresetLibrary.GetActivePreset();
+                    if (preset != null)
+                    {
+                        foreach (ThingDef target in selectedTargets ?? new List<ThingDef>())
+                            presetHost.PresetLibrary.AssignTarget(target, preset.Id);
+                        host.WriteSettings();
+                        Messages.Message("LillyFramework_TargetsAssigned".Translate(
+                            selectedTargets.Count, preset.Name), MessageTypeDefOf.PositiveEvent, false);
+                    }
+                }
+            }
+
+            float statusWidth = rect.width - applyWidth - assignWidth
+                - buttonGap * (assignWidth > 0f ? 2f : 1f);
+            Widgets.Label(new Rect(rect.x, rect.y, Mathf.Max(100f, statusWidth), rect.height),
+                "LillyFramework_SelectedTargetCount".Translate(targetCount));
         }
     }
 }

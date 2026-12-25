@@ -18,9 +18,11 @@ namespace Lilly.Framework
         ApparelLayers = 1 << 9,
         Weapon = 1 << 10,
         TargetPicker = 1 << 11,
+        ApparelAppearance = 1 << 12,
 
         Apparel = General | Stats | ThingCategories | TradeTags | CraftingMaterials
-            | CraftingOptions | RecipeWorktables | ApparelTags | BodyParts | ApparelLayers | TargetPicker,
+            | CraftingOptions | RecipeWorktables | ApparelTags | BodyParts | ApparelLayers
+            | TargetPicker,
         WeaponEquipment = General | Stats | ThingCategories | TradeTags | CraftingMaterials
             | CraftingOptions | RecipeWorktables | Weapon | TargetPicker,
         AllEquipment = Apparel | Weapon,
@@ -40,5 +42,6 @@ namespace Lilly.Framework
         public const string BodyParts = "BodyParts";
         public const string ApparelLayers = "ApparelLayers";
         public const string Weapon = "Weapon";
+        public const string ApparelAppearance = "ApparelAppearance";
     }
 }

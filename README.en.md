@@ -15,9 +15,16 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - Melee and ranged weapon setting controls.
 - Optional custom ApparelLayerDef registration and per-Def draw-order overrides.
 - Mod-grouped definition lists, search, multi-selection, and preservation of unavailable saved entries.
-- Per-tab copy/paste and named template save/load.
+- Per-tab copy/paste and shared tab, list, material-cost, and common-stat templates.
+- Preset categories, multiple presets, default preset, and per-Def assignments.
+- PackageId-scoped XML backup and restore.
+- Comparison Def values for Base / Factor / Offset.
+- Hierarchical ThingCategory filtering for crafting materials.
+- Bulk worktable registration for implied recipes and existing explicit RecipeDefs.
+- Label suffix and optional ApparelAppearance settings.
 - In-place Modify applier with runtime original-state snapshots.
-- Shared StatFactor and apparel layer sorting Harmony patches.
+- Optional ThingDef Clone create/update service.
+- Shared StatFactor, apparel layer sorting, and base-body visibility Harmony patches.
 
 ## Omitting common tabs
 
@@ -110,23 +117,94 @@ if (Scribe.mode == LoadSaveMode.PostLoadInit)
 }
 ~~~
 
+
+## Preset libraries and shared templates
+
+Existing hosts that use a single EquipmentSettingsProfile can keep the original API. Hosts that need different settings per target can opt into EquipmentSettingsPresetHostBase and EquipmentPresetLibrary.
+
+- User-defined categories and multiple presets with create, duplicate, and delete operations.
+- Default preset and active editing preset.
+- Per-target preset assignment using PackageId|DefName keys, avoiding collisions between mods that contain the same DefName.
+- Assigning the selected targets to the active preset in one action.
+- Shared tab templates, tag/Def list templates, crafting-cost templates with per-material counts, and common-stat templates.
+- XML backup and restore for the full preset library and shared templates under Config/LillyFramework/<PackageId>/.
+
+Example preset host:
+
+~~~csharp
+public sealed class MyEquipmentHost : EquipmentSettingsPresetHostBase
+{
+    private readonly MyMod mod;
+
+    public override string WindowTitle => "My Equipment";
+    public override ModContentPack Content => mod.Content;
+    public override EquipmentPresetLibrary PresetLibrary => mod.Settings.PresetLibrary;
+
+    public override EquipmentSettingsFeatures EnabledFeatures =>
+        EquipmentSettingsFeatures.Stats
+        | EquipmentSettingsFeatures.CraftingMaterials
+        | EquipmentSettingsFeatures.CraftingOptions
+        | EquipmentSettingsFeatures.RecipeWorktables
+        | EquipmentSettingsFeatures.TargetPicker;
+
+    public override IEnumerable<ThingDef> GetTargets() =>
+        DefDatabase<ThingDef>.AllDefsListForReading.Where(
+            def => def != null && def.modContentPack == Content && (def.IsApparel || def.IsWeapon));
+
+    public override void WriteSettings() => mod.WriteSettings();
+}
+~~~
+
+Store PresetLibrary in the host's own ModSettings using Scribe_Deep.Look. Existing single-profile hosts do not need to migrate to this API. The preset host resolves each target's assigned profile when applying changes and uses the default preset for unassigned targets.
+
+## Clone and recipe utilities
+
+EquipmentDefCloneService.CreateAndApply copies the source ThingDef's graphic/icon references, major mutable lists, ApparelProperties, RecipeMakerProperties, and framework extensions, registers a new ThingDef, then applies the selected common settings. With updateExisting: true, it updates only a generated ThingDef owned by the same ContentPack. It never overwrites an unrelated Def with a colliding DefName.
+
+~~~csharp
+EquipmentDefCloneResult result = EquipmentDefCloneService.CreateAndApply(
+    source,
+    "MyMod_Custom_" + source.defName,
+    source.label + " Custom",
+    Content,
+    profile,
+    features,
+    synchronizeImpliedRecipes: true,
+    explicitRecipeHandler: SyncExplicitRecipes,
+    updateExisting: true);
+~~~
+
+Creation, cloning, and deletion policy for standalone RecipeDef objects, as well as preservation behavior when source Defs disappear, remains host-specific. The framework provides worktable registration and cache synchronization for existing implied and explicit recipes.
+
+- EquipmentRecipeUtilities.RegisterImpliedRecipes(...) adds or replaces worktable users on recipes generated from ThingDef.recipeMaker.
+- EquipmentRecipeUtilities.RegisterExplicitRecipes(...) adds or replaces recipeUsers on a supplied set of existing RecipeDefs.
+- WorkGiverDef.fixedBillGiverDefs controls pawn work scheduling separately from recipe visibility. Hosts must patch or define the appropriate WorkGiverDef when the worktable should be used by automatic pawn work.
+
+## Apparel appearance
+
+Hosts that enable EquipmentSettingsFeatures.ApparelAppearance show the optional Apparel Appearance tab.
+
+- Remove only CompColorable from the existing ThingDef.comps list. Modify snapshots preserve and restore the original list.
+- Add a Def extension that hides the base body while the apparel is worn, except for Overhead / EyeCover-only apparel.
+- Override recipeMaker.useIngredientsForColor to control whether ingredient colors pass to the finished product. This setting is separate from Stuff counts and StuffCategory rules.
+
 ## Limitations and cautions
 
-- The current applier modifies an existing ThingDef. It does not register cloned ThingDefs.
+- The Clone service copies a ThingDef and major graphic/settings data, but it does not replace every mod-specific field or EDP's complete explicit RecipeDef lifecycle policy.
 - Modify snapshots are runtime-memory only. Hosts requiring restoration across game or process restarts need their own persisted snapshot strategy.
 - Hosts must strictly scope target lists, especially when modifying other mods' Defs.
-- Explicit RecipeDefs that do not come from a recipeMaker must be handled by the host.
+- Creation / cloning / deletion of standalone RecipeDefs must be supplied by the host's explicitRecipeHandler callback.
 - Framework Harmony patches register when the framework assembly loads. They do nothing for Defs without the corresponding extension.
 - Calculation order with other Harmony patches on StatWorker requires in-game compatibility testing.
-- This is the initial framework integration. Migration of EDP/Clothes, save-data migration, actual game loading, UI interaction, and bulk-application testing are not performed by this repository's initial commit.
+- EDP/Clothes migration, existing ModSettings data migration, save compatibility, actual game loading, UI interaction, and bulk-application testing remain separate validation tasks.
 
 ## Build
 
-Run Build.bat from the repository root. A RimWorld 1.7 installation requires .NET SDK 10 or newer, Assembly-CSharp.dll, UnityStubs.dll, and the RimWorld 1.7 Harmony 3.0 assembly. GitHub Actions builds Release using the RimWorldModBase reference DLLs and updates Assemblies/Lilly.Framework.dll.
+Run Build.bat from the repository root. A RimWorld 1.7 installation requires .NET SDK 10 or newer, Assembly-CSharp.dll, UnityStubs.dll, and the RimWorld 1.7 Harmony 3.0 assembly. GitHub Actions builds Release using the RimWorldModBase reference DLLs and commits a changed Assemblies/Lilly.Framework.dll with an About version and CHANGELOG patch matching the cumulative commit count.
 
 ## Development status
 
-The initial implementation includes the common settings model, editor UI, in-place Modify applier, runtime snapshots, and shared Harmony utilities. Actual RimWorld loading, UI interaction, bulk target application, and integration with Clone hosts still require validation.
+The framework now includes common profiles and preset libraries, shared templates and backups, Modify and Clone utilities, recipe worktable utilities, and optional ApparelAppearance settings. Actual RimWorld loading, UI interaction, bulk target application, and consuming-mod migration still require validation.
 
 [Copyright and License]
 Copyright holder: Lilly

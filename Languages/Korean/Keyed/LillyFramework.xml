@@ -69,4 +69,49 @@
   <LillyFramework_BurstCount>연사 횟수</LillyFramework_BurstCount>
   <LillyFramework_Warmup>발사 준비 시간 변경</LillyFramework_Warmup>
   <LillyFramework_RangedCooldown>원거리 쿨다운 변경</LillyFramework_RangedCooldown>
+  <LillyFramework_TabApparelAppearance>의상 외형</LillyFramework_TabApparelAppearance>
+  <LillyFramework_AppendLabelSuffix>표시 이름 접미사 추가</LillyFramework_AppendLabelSuffix>
+  <LillyFramework_LabelSuffix>표시 이름 접미사</LillyFramework_LabelSuffix>
+  <LillyFramework_ChooseComparisonDef>비교 Def 선택</LillyFramework_ChooseComparisonDef>
+  <LillyFramework_ClearComparison>비교 해제</LillyFramework_ClearComparison>
+  <LillyFramework_ComparisonValue>비교값: {0}</LillyFramework_ComparisonValue>
+  <LillyFramework_ComparisonMissing>비교 Def에 값 없음</LillyFramework_ComparisonMissing>
+  <LillyFramework_SaveCommonStats>스탯 저장</LillyFramework_SaveCommonStats>
+  <LillyFramework_LoadCommonStats>스탯 불러오기</LillyFramework_LoadCommonStats>
+  <LillyFramework_ApparelAppearanceSettings>의상 외형 설정</LillyFramework_ApparelAppearanceSettings>
+  <LillyFramework_RemoveCompColorable>CompColorable 제거</LillyFramework_RemoveCompColorable>
+  <LillyFramework_HideBaseBodyWhenWorn>해당 의상을 착용하면 기본 몸체 숨기기</LillyFramework_HideBaseBodyWhenWorn>
+  <LillyFramework_OverrideUseIngredientsForColor>제작 재료 색상 전달 설정 변경</LillyFramework_OverrideUseIngredientsForColor>
+  <LillyFramework_UseIngredientsForColor>제작 재료 색상을 결과물에 전달</LillyFramework_UseIngredientsForColor>
+  <LillyFramework_ApparelAppearanceDescription>이 설정은 프레임워크 관리 대상 Def에만 적용됩니다. CompColorable 제거는 Stuff 색상 전달 차단과 별개이며, 기본 몸체 숨김은 해당 Def의 의상 레이어를 기준으로 동작합니다.</LillyFramework_ApparelAppearanceDescription>
+  <LillyFramework_AllMaterialCategories>모든 재료 분류</LillyFramework_AllMaterialCategories>
+  <LillyFramework_PresetLibraryTitle>프리셋 라이브러리</LillyFramework_PresetLibraryTitle>
+  <LillyFramework_BackupSave>백업 저장</LillyFramework_BackupSave>
+  <LillyFramework_BackupSelect>백업 선택</LillyFramework_BackupSelect>
+  <LillyFramework_BackupEmpty>저장된 백업 없음</LillyFramework_BackupEmpty>
+  <LillyFramework_BackupLoad>백업 불러오기</LillyFramework_BackupLoad>
+  <LillyFramework_CategoriesAndPresets>분류 및 프리셋</LillyFramework_CategoriesAndPresets>
+  <LillyFramework_Save>저장</LillyFramework_Save>
+  <LillyFramework_Cancel>취소</LillyFramework_Cancel>
+  <LillyFramework_Rename>이름 변경</LillyFramework_Rename>
+  <LillyFramework_Delete>삭제</LillyFramework_Delete>
+  <LillyFramework_ActivePreset>현재 프리셋: {0}</LillyFramework_ActivePreset>
+  <LillyFramework_ManagePresets>프리셋 관리</LillyFramework_ManagePresets>
+  <LillyFramework_NewPreset>새 프리셋</LillyFramework_NewPreset>
+  <LillyFramework_DuplicatePreset>프리셋 복제</LillyFramework_DuplicatePreset>
+  <LillyFramework_DeletePreset>프리셋 삭제</LillyFramework_DeletePreset>
+  <LillyFramework_SetDefaultPreset>기본 프리셋으로 지정: {0}</LillyFramework_SetDefaultPreset>
+  <LillyFramework_PresetDetails>프리셋 정보</LillyFramework_PresetDetails>
+  <LillyFramework_PresetName>프리셋 이름</LillyFramework_PresetName>
+  <LillyFramework_PresetCategory>소속 분류</LillyFramework_PresetCategory>
+  <LillyFramework_IsDefaultPreset>기본 프리셋</LillyFramework_IsDefaultPreset>
+  <LillyFramework_TargetAssignments>대상 Def 연결</LillyFramework_TargetAssignments>
+  <LillyFramework_Uncategorized>분류 없음</LillyFramework_Uncategorized>
+  <LillyFramework_NoPreset>프리셋이 없습니다.</LillyFramework_NoPreset>
+  <LillyFramework_CategoryAlreadyExists>이미 같은 이름의 분류가 있습니다: {0}</LillyFramework_CategoryAlreadyExists>
+  <LillyFramework_BackupSaved>설정 백업을 저장했습니다: {0}</LillyFramework_BackupSaved>
+  <LillyFramework_BackupLoaded>설정 백업을 불러왔습니다: {0}</LillyFramework_BackupLoaded>
+  <LillyFramework_BackupFailed>설정 백업 작업에 실패했습니다. 로그를 확인하세요.</LillyFramework_BackupFailed>
+  <LillyFramework_AssignTargetsToActivePreset>선택 대상을 현재 프리셋에 연결</LillyFramework_AssignTargetsToActivePreset>
+  <LillyFramework_TargetsAssigned>{0}개 대상을 프리셋 '{1}'에 연결했습니다.</LillyFramework_TargetsAssigned>
 </LanguageData>

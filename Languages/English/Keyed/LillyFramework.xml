@@ -69,4 +69,49 @@
   <LillyFramework_BurstCount>Burst shot count</LillyFramework_BurstCount>
   <LillyFramework_Warmup>Override warmup time</LillyFramework_Warmup>
   <LillyFramework_RangedCooldown>Override ranged cooldown</LillyFramework_RangedCooldown>
+  <LillyFramework_TabApparelAppearance>Apparel Appearance</LillyFramework_TabApparelAppearance>
+  <LillyFramework_AppendLabelSuffix>Append label suffix</LillyFramework_AppendLabelSuffix>
+  <LillyFramework_LabelSuffix>Label suffix</LillyFramework_LabelSuffix>
+  <LillyFramework_ChooseComparisonDef>Choose comparison Def</LillyFramework_ChooseComparisonDef>
+  <LillyFramework_ClearComparison>Clear comparison</LillyFramework_ClearComparison>
+  <LillyFramework_ComparisonValue>Compared: {0}</LillyFramework_ComparisonValue>
+  <LillyFramework_ComparisonMissing>No value on comparison Def</LillyFramework_ComparisonMissing>
+  <LillyFramework_SaveCommonStats>Save stats</LillyFramework_SaveCommonStats>
+  <LillyFramework_LoadCommonStats>Load stats</LillyFramework_LoadCommonStats>
+  <LillyFramework_ApparelAppearanceSettings>Apparel Appearance Settings</LillyFramework_ApparelAppearanceSettings>
+  <LillyFramework_RemoveCompColorable>Remove CompColorable</LillyFramework_RemoveCompColorable>
+  <LillyFramework_HideBaseBodyWhenWorn>Hide the base body when this apparel is worn</LillyFramework_HideBaseBodyWhenWorn>
+  <LillyFramework_OverrideUseIngredientsForColor>Override ingredient color propagation</LillyFramework_OverrideUseIngredientsForColor>
+  <LillyFramework_UseIngredientsForColor>Use ingredient colors on the product</LillyFramework_UseIngredientsForColor>
+  <LillyFramework_ApparelAppearanceDescription>These options affect only Defs managed by the framework. Removing CompColorable is separate from blocking Stuff color propagation. Base-body hiding uses the apparel layers of the selected Def.</LillyFramework_ApparelAppearanceDescription>
+  <LillyFramework_AllMaterialCategories>All material categories</LillyFramework_AllMaterialCategories>
+  <LillyFramework_PresetLibraryTitle>Preset Library</LillyFramework_PresetLibraryTitle>
+  <LillyFramework_BackupSave>Save backup</LillyFramework_BackupSave>
+  <LillyFramework_BackupSelect>Select backup</LillyFramework_BackupSelect>
+  <LillyFramework_BackupEmpty>No saved backups</LillyFramework_BackupEmpty>
+  <LillyFramework_BackupLoad>Load backup</LillyFramework_BackupLoad>
+  <LillyFramework_CategoriesAndPresets>Categories and Presets</LillyFramework_CategoriesAndPresets>
+  <LillyFramework_Save>Save</LillyFramework_Save>
+  <LillyFramework_Cancel>Cancel</LillyFramework_Cancel>
+  <LillyFramework_Rename>Rename</LillyFramework_Rename>
+  <LillyFramework_Delete>Delete</LillyFramework_Delete>
+  <LillyFramework_ActivePreset>Active preset: {0}</LillyFramework_ActivePreset>
+  <LillyFramework_ManagePresets>Manage Presets</LillyFramework_ManagePresets>
+  <LillyFramework_NewPreset>New preset</LillyFramework_NewPreset>
+  <LillyFramework_DuplicatePreset>Duplicate preset</LillyFramework_DuplicatePreset>
+  <LillyFramework_DeletePreset>Delete preset</LillyFramework_DeletePreset>
+  <LillyFramework_SetDefaultPreset>Set as default: {0}</LillyFramework_SetDefaultPreset>
+  <LillyFramework_PresetDetails>Preset Details</LillyFramework_PresetDetails>
+  <LillyFramework_PresetName>Preset name</LillyFramework_PresetName>
+  <LillyFramework_PresetCategory>Category</LillyFramework_PresetCategory>
+  <LillyFramework_IsDefaultPreset>Default preset</LillyFramework_IsDefaultPreset>
+  <LillyFramework_TargetAssignments>Target Def Assignments</LillyFramework_TargetAssignments>
+  <LillyFramework_Uncategorized>Uncategorized</LillyFramework_Uncategorized>
+  <LillyFramework_NoPreset>No presets are available.</LillyFramework_NoPreset>
+  <LillyFramework_CategoryAlreadyExists>A category with this name already exists: {0}</LillyFramework_CategoryAlreadyExists>
+  <LillyFramework_BackupSaved>Settings backup saved: {0}</LillyFramework_BackupSaved>
+  <LillyFramework_BackupLoaded>Settings backup loaded: {0}</LillyFramework_BackupLoaded>
+  <LillyFramework_BackupFailed>The settings backup operation failed. Check the log.</LillyFramework_BackupFailed>
+  <LillyFramework_AssignTargetsToActivePreset>Assign selected targets to active preset</LillyFramework_AssignTargetsToActivePreset>
+  <LillyFramework_TargetsAssigned>Assigned {0} targets to preset '{1}'.</LillyFramework_TargetsAssigned>
 </LanguageData>

@@ -52,8 +52,10 @@ namespace Lilly.Framework.Application
         private static readonly FieldInfo ThingDefVerbsField =
             typeof(ThingDef).GetField("verbs", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        private readonly string label;
         private readonly string description;
         private readonly int stackLimit;
+        private readonly List<CompProperties> comps;
         private readonly List<Tool> tools;
         private readonly List<VerbProperties> verbs;
         private readonly List<StatModifier> statBases;
@@ -71,8 +73,10 @@ namespace Lilly.Framework.Application
 
         public EquipmentDefSnapshot(ThingDef def)
         {
+            label = def.label;
             description = def.description;
             stackLimit = def.stackLimit;
+            comps = def.comps == null ? null : new List<CompProperties>(def.comps);
             tools = CloneTools(def.tools);
             verbs = CloneVerbs(def.Verbs);
             statBases = CloneStats(def.statBases);
@@ -91,8 +95,10 @@ namespace Lilly.Framework.Application
 
         public void Restore(ThingDef def)
         {
+            def.label = label;
             def.description = description;
             def.stackLimit = stackLimit;
+            def.comps = comps == null ? null : new List<CompProperties>(comps);
             def.tools = CloneTools(tools);
             ThingDefVerbsField?.SetValue(def, CloneVerbs(verbs));
             def.statBases = CloneStats(statBases);

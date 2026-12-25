@@ -45,7 +45,6 @@ namespace Lilly.Framework.Integration
                 return;
 
             Profile.EnsureDefaults();
-            EquipmentApparelLayerManager.RegisterAll(Profile.CustomApparelLayers, Content);
 
             List<ThingDef> currentTargets = targets.Where(item => item != null).Distinct().ToList();
             var currentSet = new HashSet<ThingDef>(currentTargets);
@@ -62,15 +61,24 @@ namespace Lilly.Framework.Integration
             var results = new List<EquipmentSettingsApplyResult>();
             foreach (ThingDef target in currentTargets)
             {
+                EquipmentSettingsProfile targetProfile = GetProfileForTarget(target) ?? Profile;
+                if (targetProfile == null)
+                    continue;
+                targetProfile.EnsureDefaults();
+                if ((EnabledFeatures & EquipmentSettingsFeatures.ApparelLayers) != 0)
+                    EquipmentApparelLayerManager.RegisterAll(targetProfile.CustomApparelLayers, Content);
                 EquipmentDefSnapshotManager.Capture(target);
                 EquipmentDefSnapshotManager.Restore(target);
-                results.Add(EquipmentSettingsApplier.Apply(target, Profile, Content, true, EnabledFeatures));
+                results.Add(EquipmentSettingsApplier.Apply(target, targetProfile, Content, true, EnabledFeatures));
                 previouslyAppliedTargets.Add(target);
             }
 
             EquipmentSettingsApplier.RefreshSharedCaches(currentTargets.Concat(removedTargets));
             OnApplied(results);
         }
+
+        /// <summary>Override to resolve target-specific profiles. The default uses the host's single Profile.</summary>
+        protected virtual EquipmentSettingsProfile GetProfileForTarget(ThingDef target) => Profile;
 
         protected virtual void OnApplied(IReadOnlyList<EquipmentSettingsApplyResult> results) { }
 

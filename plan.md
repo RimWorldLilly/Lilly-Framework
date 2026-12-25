@@ -4,7 +4,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 계획 상태 | [~] 초기 구현 완료, 실제 게임·호스트 통합 검증 대기 |
+| 계획 상태 | [~] 프레임워크 공통 기능 구현 및 CI 검증 대기, 실제 게임·호스트 통합 미검증 |
 | 최종 갱신일 | 2026-12-25 |
 | 모드 이름 | Lilly Framework |
 | GitHub 저장소 | https://github.com/RimWorldLilly/Lilly-Framework |
@@ -12,7 +12,7 @@
 | 기본 브랜치 | main |
 | 대상 게임 | RimWorld 1.7 |
 | 빌드 환경 | .NET SDK 10 |
-| 현재 단계 | 공통 API/초기 UI 및 적용기 구현 |
+| 현재 단계 | 프리셋 라이브러리·템플릿·백업, Modify/Clone, 레시피·ApparelAppearance 공용 API 구현 |
 
 상태: [ ] 미착수 · [~] 진행 중 · [?] 조사/결정 필요 · [x] 구현 및 필수 검증 완료 · [!] 차단
 
@@ -38,6 +38,12 @@
 | REQ-06 | Clone 호스트 확장 | 호스트가 Clone/RecipeDef 생성을 재정의하고 공통 적용기를 재사용 가능 | [~] |
 | REQ-07 | 세이브 설정 호환 | 프로필 IExposable, DefName 참조 보존, 미등록 Def 안전 처리 | [~] |
 | REQ-08 | 캐시/스탯 공통 처리 | Implied Recipe, ThingCategory, Worktable cache 및 StatFactor 처리 | [~] |
+| REQ-09 | 프리셋 라이브러리 | 카테고리, 다중 프리셋, 기본 프리셋, PackageId+DefName 대상 연결 | [~] |
+| REQ-10 | 공유 템플릿 및 백업 | 전역 탭·목록·비용·공통 스탯 템플릿과 generic XML backup | [~] |
+| REQ-11 | 비교 및 선택 UI | 비교 Def, ThingCategory 계층 기반 재료 탐색 | [~] |
+| REQ-12 | Clone 및 레시피 유틸리티 | owned generated Def 갱신, implied/explicit existing recipe worktable registration | [~] |
+| REQ-13 | ApparelAppearance | CompColorable, body render, ingredient color 전달 옵션 | [~] |
+| REQ-14 | General UI 확장 | label suffix 및 활성 대상 일괄 프리셋 지정 | [~] |
 
 ## 3. 초기 구현 산출물
 
@@ -56,6 +62,13 @@
 | TASK-11 | RimWorld 1.7 참조 DLL 기반 Release 빌드 및 artifact 생성 | [x] |
 | TASK-12 | 실제 게임 로드·UI·Def 적용 테스트 | [ ] |
 | TASK-13 | EDP 및 Lilly-Clothes 통합/마이그레이션 | [ ] |
+| TASK-14 | 프리셋 라이브러리·대상 할당 UI | [~] |
+| TASK-15 | 전역 템플릿·백업 API 및 UI | [~] |
+| TASK-16 | 비교 Def·계층형 재료 선택 | [~] |
+| TASK-17 | Clone ThingDef service 및 explicit recipe callback 계약 | [~] |
+| TASK-18 | 일괄 RecipeDef 작업대 연결 유틸리티 | [~] |
+| TASK-19 | ApparelAppearance 및 label suffix | [~] |
+| TASK-20 | 번역, 문서, About, CI DLL 배포 동기화 | [~] |
 
 ## 4. 설계
 
@@ -64,8 +77,12 @@
 - IEquipmentSettingsHost: 제목, ModContentPack, Profile, Features, target provider, custom tabs, apply, settings write를 선언.
 - EquipmentSettingsHostBase: Modify용 구현. 원본 Def 캡처/복원 후 공통 적용기를 실행.
 - EquipmentSettingsTabRegistry: 공통 탭과 호스트 탭의 표시 순서를 구성.
+- EquipmentPresetLibrary: 분류·프리셋·기본값·PackageId+DefName 대상 연결·전역 템플릿.
+- EquipmentSettingsBackupManager: 호스트 PackageId별 generic IExposable XML backup.
 - EquipmentSettingsApplier: 기존 ThingDef와 Implied RecipeDef 공통 적용.
-- Clone 방식: 호스트가 원본 복제, DefDatabase 소유권, shortHash 및 explicit RecipeDef lifecycle을 관리한 뒤 공통 적용기를 호출.
+- EquipmentDefCloneService: 신규 Clone 생성 및 같은 호스트가 소유한 generated ThingDef 갱신.
+- EquipmentRecipeUtilities: 기존 implied / explicit RecipeDef의 작업대 사용자 일괄 등록.
+- ApparelAppearance: 별도 기능 플래그 아래 CompColorable / body render / ingredient color 옵션.
 
 ### 탭 배치 규칙
 - First: 모든 공통 탭 앞.
@@ -88,6 +105,11 @@
 | TEST-08 | Apparel layer | 같은 LastLayer를 사용하는 의상 정렬 | 프레임워크별 drawOrder가 정렬에 반영 | [ ] |
 | TEST-09 | UI | 실제 게임 내 해상도, 긴 검색 결과, 템플릿 | 잘림·예외·선택 초기화 없이 사용 가능 | [ ] |
 | TEST-10 | 통합 | EDP Clone 및 Clothes Modify 호스트 | 기존 모드 기능과 설정이 보존/마이그레이션 | [ ] |
+| TEST-11 | 프리셋 | 기본 / 활성 / 대상별 할당과 동일 DefName 타 모드 충돌 | 대상별 profile이 올바르게 resolve | [ ] |
+| TEST-12 | 백업 | 모든 preset, assignment, templates를 저장 후 복원 | 데이터 전체와 누락 DefName 보존 | [ ] |
+| TEST-13 | Clone | 신규 생성 및 동일 ContentPack의 generated Def 갱신 | 외부 Def 충돌은 거부, 기존 clone identity 보존 | [ ] |
+| TEST-14 | ApparelAppearance | CompColorable 제거, ingredient color, body hide / restore | 옵션별 적용 및 Modify 복원 | [ ] |
+| TEST-15 | Recipe utilities | implied 및 explicit RecipeDef의 Add / Replace 등록 | recipeUsers 및 worktable caches 동기화 | [ ] |
 
 ## 6. 빌드 검증 결과
 
@@ -98,8 +120,8 @@
 
 ## 7. 현재 미검증 사항 및 제한
 
-- 이 초기 구현은 Clone ThingDef generator 전체를 포함하지 않는다.
-- explicit RecipeDef를 자동으로 복제/재생성하는 일반 엔진은 포함하지 않는다.
+- Clone 서비스는 기존 generated ThingDef의 소유권 확인 및 갱신을 제공하지만, explicit RecipeDef 생성 / 삭제와 EDP 전용 stale recipe lifecycle은 호스트 callback 정책이다.
+- 게임 내 DefDatabase runtime 추가, Graphic/UI 아이콘 초기화, clone recipes의 실제 작업대 표시 여부를 검증하지 않았다.
 - Modify 스냅샷은 런타임 메모리 전용이며 세이브 간 영구 백업이 아니다.
 - 다른 모드 Def를 변경하는 호스트는 대상 필터와 원본 복원 정책을 엄격히 관리해야 한다.
 - Harmony patch order, 대량 타깃 적용 성능, 실제 UI 상태는 게임 내 검증 필요.\n- 1차 CI 컴파일 실패는 탭 레지스트리의 IEquipmentSettingsHost namespace using 누락이며 다음 커밋에서 수정한다.
@@ -107,7 +129,7 @@
 
 ## 8. 완료 조건
 
-- [x] GitHub Actions Release 컴파일과 `Lilly.Framework` DLL artifact 생성 확인 (2026-12-25).
+- [ ] 이번 변경의 GitHub Actions Release 빌드 및 DLL 커밋 확인.
 - [ ] RimWorld 1.7 게임 로드.
 - [ ] 공통 탭 제외/자체 탭 전후 삽입 테스트.
 - [ ] Modify 스냅샷 반복 적용 테스트.

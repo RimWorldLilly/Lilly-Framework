@@ -15,9 +15,16 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 무기 근접·원거리 속성.
 - 선택적 커스텀 ApparelLayerDef 등록 및 Def별 drawOrder.
 - 모드별 Def 그룹, 검색, 다중 선택, 현재 목록에 없는 저장 항목 보존.
-- 탭별 복사 / 붙여넣기 및 이름 지정 템플릿 저장 / 불러오기.
-- 런타임 원본 스냅샷 복원 기반 Modify 적용기.
-- 공통 StatFactor 및 ApparelLayer 정렬 Harmony 패치.
+- 탭별 복사 / 붙여넣기와 프리셋 전체에서 공유하는 탭·목록·공통 스탯 템플릿.
+- 카테고리·프리셋 라이브러리, 대상 Def별 프리셋 연결 및 기본 프리셋.
+- PackageId별 XML 전체 설정 백업 / 복원.
+- 비교 Def의 Base / Factor / Offset 값 미리보기.
+- ThingCategory 계층 경로를 이용한 제작 재료 필터.
+- 레시피 제작대의 일괄 등록 유틸리티 (implied 및 기존 explicit RecipeDef).
+- 표시 이름 접미사와 선택적 ApparelAppearance (CompColorable 제거, 기본 몸체 숨김, 제작 재료 색상 전달).
+- Modify 적용기와 원본 Def 런타임 스냅샷 / 복원.
+- 선택형 Clone ThingDef 생성·갱신 서비스.
+- 공통 StatFactor, ApparelLayer 정렬 및 기본 몸체 표시 Harmony 패치.
 
 ## 탭 구성과 제외
 
@@ -115,23 +122,96 @@ if (Scribe.mode == LoadSaveMode.PostLoadInit)
 }
 ~~~
 
+
+## 프리셋 라이브러리와 공유 템플릿
+
+기존 단일 EquipmentSettingsProfile 호스트는 기존 API 그대로 사용할 수 있습니다. 대상별로 서로 다른 설정을 적용해야 하는 모드는 EquipmentSettingsPresetHostBase와 EquipmentPresetLibrary를 선택해 사용합니다.
+
+- 사용자 분류 및 여러 프리셋 생성 / 복제 / 삭제.
+- 기본 프리셋과 현재 편집 중인 활성 프리셋 선택.
+- 대상 Def별 프리셋 할당. 키는 PackageId|DefName이므로 서로 다른 모드의 동일 DefName이 충돌하지 않습니다.
+- 활성 프리셋에 선택 대상 일괄 연결.
+- 공용 탭 템플릿, Trade/Apparel 태그·Def 목록 템플릿, 재료별 수량이 포함된 제작 비용 템플릿, 공통 스탯 템플릿.
+- 전체 프리셋 라이브러리와 공유 템플릿을 XML로 백업 / 복원. 저장 경로는 Config/LillyFramework/<PackageId>/입니다.
+
+프리셋 호스트 예시:
+
+~~~csharp
+public sealed class MyEquipmentHost : EquipmentSettingsPresetHostBase
+{
+    private readonly MyMod mod;
+
+    public override string WindowTitle => "My Equipment";
+    public override ModContentPack Content => mod.Content;
+    public override EquipmentPresetLibrary PresetLibrary => mod.Settings.PresetLibrary;
+
+    public override EquipmentSettingsFeatures EnabledFeatures =>
+        EquipmentSettingsFeatures.Stats
+        | EquipmentSettingsFeatures.CraftingMaterials
+        | EquipmentSettingsFeatures.CraftingOptions
+        | EquipmentSettingsFeatures.RecipeWorktables
+        | EquipmentSettingsFeatures.TargetPicker;
+
+    public override IEnumerable<ThingDef> GetTargets() =>
+        DefDatabase<ThingDef>.AllDefsListForReading.Where(
+            def => def != null && def.modContentPack == Content && (def.IsApparel || def.IsWeapon));
+
+    public override void WriteSettings() => mod.WriteSettings();
+}
+~~~
+
+PresetLibrary는 호스트의 ModSettings 안에 Scribe_Deep.Look으로 저장합니다. 기존 단일 프로필 호스트는 이 클래스로 변경할 필요가 없습니다. EquipmentSettingsPresetHostBase는 대상별로 할당된 프리셋 프로필을 찾아 Modify 적용하며, 할당되지 않은 대상에는 기본 프리셋을 적용합니다.
+
+## Clone 및 레시피 유틸리티
+
+EDP와 같이 복제 Def를 생성하는 모드는 EquipmentSettingsHostBase.ApplyTargets를 그대로 사용하지 말고 IEquipmentSettingsHost.ApplyTargets를 재정의하거나 별도 Clone 호스트를 사용합니다. EquipmentDefCloneService.CreateAndApply는 원본 ThingDef에서 그래픽·아이콘 참조, 주요 가변 목록, ApparelProperties, RecipeMakerProperties 및 Framework Extension을 복사한 뒤 새 ThingDef를 DefDatabase에 등록하고 활성화된 공통 설정을 적용합니다.
+
+updateExisting: true를 지정하면 같은 ContentPack이 소유한 generated ThingDef만 기존 항목을 갱신합니다. 다른 모드나 Core의 동일 DefName은 덮어쓰지 않습니다.
+
+~~~csharp
+EquipmentDefCloneResult result = EquipmentDefCloneService.CreateAndApply(
+    source,
+    "MyMod_Custom_" + source.defName,
+    source.label + " Custom",
+    Content,
+    profile,
+    features,
+    synchronizeImpliedRecipes: true,
+    explicitRecipeHandler: SyncExplicitRecipes,
+    updateExisting: true);
+~~~
+
+독립 RecipeDef의 생성 / 삭제, 원본 누락 시 복제 Def 보존 정책은 모드별 의미가 다르므로 호스트 콜백에서 처리합니다. 프레임워크는 이미 존재하는 implied 및 explicit 레시피에 대해 작업대 연결과 캐시 동기화를 제공합니다.
+
+- EquipmentRecipeUtilities.RegisterImpliedRecipes(...): ThingDef.recipeMaker에서 생성된 레시피에 작업대를 추가하거나 교체합니다.
+- EquipmentRecipeUtilities.RegisterExplicitRecipes(...): 지정한 기존 RecipeDef의 recipeUsers를 추가하거나 교체합니다.
+- WorkGiverDef.fixedBillGiverDefs는 폰의 자동 작업 연결이며 recipeUsers와 별개입니다. 작업대가 폰의 자동 작업 대상이어야 한다면 호스트에서 해당 WorkGiverDef도 별도로 연결해야 합니다.
+
+## 의상 외형 기능
+
+EquipmentSettingsFeatures.ApparelAppearance를 활성화한 호스트만 의상 외형 탭을 표시할 수 있습니다. 선택 기능은 다음과 같습니다.
+
+- CompColorable만 기존 ThingDef.comps 목록에서 제거합니다. 원본 목록은 Modify 스냅샷에서 복원됩니다.
+- 착용된 해당 의상이 머리 장식(Overhead / EyeCover) 이외의 레이어를 가질 때 기본 몸체를 숨기는 Extension을 지정합니다.
+- recipeMaker.useIngredientsForColor를 지정해 제작 재료 색상이 결과물에 전달되는지를 제어합니다. 이는 Stuff 요구량이나 StuffCategory 설정과 별개입니다.
+
 ## 제한 및 주의
 
-- 대상은 기존 ThingDef입니다. 새로운 복제 ThingDef를 등록하는 전체 Clone 엔진은 제공하지 않습니다.
+- Clone 서비스는 ThingDef와 주요 그래픽 / 설정 데이터 복사를 제공하지만, 모든 모드 고유 필드나 EDP의 전체 explicit RecipeDef 동기화 정책을 자동 대체하지 않습니다.
 - Modify 스냅샷은 런타임 메모리에만 존재합니다. 월드·게임 재시작 뒤에도 원본을 복원해야 하는 기능은 호스트가 저장 전략을 별도로 설계해야 합니다.
 - 다른 모드의 Def에 적용할 경우 대상 목록을 호스트에서 엄격히 제한해야 합니다.
-- recipeMaker가 없는 독립 RecipeDef의 복제·수정은 호스트에서 처리해야 합니다.
+- recipeMaker가 없는 독립 RecipeDef의 생성 / 복제 / 삭제는 explicitRecipeHandler에서 호스트가 처리해야 합니다.
 - StatFactor와 ApparelLayer 정렬 Harmony 패치는 프레임워크 DLL이 로드되면 등록됩니다. 적용하려는 Def에 해당 Extension이 없으면 아무 동작도 하지 않습니다.
 - 같은 StatWorker를 수정하는 다른 Harmony 패치와의 계산 순서는 게임 내에서 검증해야 합니다.
-- 현재 구현은 첫 프레임워크 통합 버전입니다. EDP/Clothes로의 실제 이전과 세이브 마이그레이션은 이 저장소만으로 자동 수행되지 않습니다.
+- EDP/Clothes의 실제 이전, 기존 ModSettings 데이터 마이그레이션, 세이브 호환성 테스트는 별도 통합 작업입니다.
 
 ## 빌드
 
-저장소 루트에서 Build.bat을 실행합니다. RimWorld 1.7 설치 환경에서는 .NET SDK 10, Assembly-CSharp.dll, UnityStubs.dll, Harmony 3.0의 RimWorld 1.7 DLL이 필요합니다. GitHub Actions는 RimWorldModBase의 참조 DLL을 사용해 Release 빌드하고 Assemblies/Lilly.Framework.dll을 갱신합니다.
+저장소 루트에서 Build.bat을 실행합니다. RimWorld 1.7 설치 환경에서는 .NET SDK 10, Assembly-CSharp.dll, UnityStubs.dll, Harmony 3.0의 RimWorld 1.7 DLL이 필요합니다. GitHub Actions는 RimWorldModBase의 참조 DLL을 사용해 Release 빌드하고, 변경된 Assemblies/Lilly.Framework.dll을 About 버전 / CHANGELOG의 누적 커밋 규칙에 맞춰 커밋합니다.
 
 ## 개발 현황
 
-초기 프레임워크 구현은 공통 모델·UI·Modify 적용·스냅샷·Harmony 유틸리티를 포함합니다. 실제 RimWorld 로드, UI 상호작용, 대규모 대상 적용, Clone 모드 통합은 별도 검증이 필요합니다.
+프레임워크는 공통 프로필 및 프리셋 라이브러리, 공유 템플릿 / 백업, Modify·Clone 적용 유틸리티, 레시피 작업대 유틸리티와 선택형 ApparelAppearance를 제공합니다. 실제 RimWorld 로드, UI 상호작용, 대량 대상 적용 및 소비 모드 통합은 별도 검증이 필요합니다.
 
 [저작권 및 라이선스]
 저작권자: Lilly

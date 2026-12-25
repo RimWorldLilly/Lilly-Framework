@@ -149,8 +149,12 @@ namespace Lilly.Framework.Settings
         public string Description = string.Empty;
         public bool OverrideStackLimit;
         public int StackLimit = 1;
+        public bool AppendLabelSuffix;
+        public string LabelSuffix = string.Empty;
 
         public bool ClearOriginalStats;
+        public string ComparisonDefName;
+        public string ComparisonDefPackageId;
         public List<EquipmentStatValue> StatBases = new List<EquipmentStatValue>();
         public List<EquipmentStatValue> StatFactors = new List<EquipmentStatValue>();
         public List<EquipmentStatValue> StatOffsets = new List<EquipmentStatValue>();
@@ -183,6 +187,11 @@ namespace Lilly.Framework.Settings
         public List<EquipmentLayerDrawOrderSetting> LayerDrawOrders = new List<EquipmentLayerDrawOrderSetting>();
         public List<EquipmentCustomApparelLayer> CustomApparelLayers = new List<EquipmentCustomApparelLayer>();
 
+        public bool RemoveCompColorable;
+        public bool HideBaseBodyWhenWorn;
+        public bool OverrideUseIngredientsForColor;
+        public bool UseIngredientsForColor;
+
         public bool OverrideMeleePower;
         public float MeleePower = 1f;
         public bool OverrideMeleeArmorPenetration;
@@ -205,6 +214,9 @@ namespace Lilly.Framework.Settings
         {
             Name ??= "새 설정";
             Description ??= string.Empty;
+            LabelSuffix ??= string.Empty;
+            ComparisonDefName ??= string.Empty;
+            ComparisonDefPackageId ??= string.Empty;
             StatBases ??= new List<EquipmentStatValue>();
             StatFactors ??= new List<EquipmentStatValue>();
             StatOffsets ??= new List<EquipmentStatValue>();
@@ -289,9 +301,13 @@ namespace Lilly.Framework.Settings
                     Description = source.Description;
                     OverrideStackLimit = source.OverrideStackLimit;
                     StackLimit = source.StackLimit;
+                    AppendLabelSuffix = source.AppendLabelSuffix;
+                    LabelSuffix = source.LabelSuffix;
                     break;
                 case "Stats":
                     ClearOriginalStats = source.ClearOriginalStats;
+                    ComparisonDefName = source.ComparisonDefName;
+                    ComparisonDefPackageId = source.ComparisonDefPackageId;
                     StatBases = CloneStats(source.StatBases);
                     StatFactors = CloneStats(source.StatFactors);
                     StatOffsets = CloneStats(source.StatOffsets);
@@ -306,8 +322,9 @@ namespace Lilly.Framework.Settings
                     break;
                 case "CraftingMaterials":
                     OverrideCraftingCosts = source.OverrideCraftingCosts;
-                    CraftingCosts = source.CraftingCosts.Select(item =>
-                        new EquipmentCraftingCost(item.ThingDefName, item.Count)).ToList();
+                    CraftingCosts = (source.CraftingCosts ?? new List<EquipmentCraftingCost>())
+                        .Where(item => item != null)
+                        .Select(item => new EquipmentCraftingCost(item.ThingDefName, item.Count)).ToList();
                     break;
                 case "CraftingOptions":
                     OverrideRecipeProductCount = source.OverrideRecipeProductCount;
@@ -335,12 +352,20 @@ namespace Lilly.Framework.Settings
                     ApparelLayerMode = source.ApparelLayerMode;
                     ApparelLayerDefNames = CloneStrings(source.ApparelLayerDefNames);
                     LayerDrawOrders = (source.LayerDrawOrders ?? new List<EquipmentLayerDrawOrderSetting>())
+                        .Where(item => item != null)
                         .Select(item => new EquipmentLayerDrawOrderSetting(item.ApparelLayerDefName, item.DrawOrder)).ToList();
                     CustomApparelLayers = (source.CustomApparelLayers ?? new List<EquipmentCustomApparelLayer>())
+                        .Where(item => item != null)
                         .Select(item => new EquipmentCustomApparelLayer
                         {
                             DefName = item.DefName, Label = item.Label, DrawOrder = item.DrawOrder
                         }).ToList();
+                    break;
+                case "ApparelAppearance":
+                    RemoveCompColorable = source.RemoveCompColorable;
+                    HideBaseBodyWhenWorn = source.HideBaseBodyWhenWorn;
+                    OverrideUseIngredientsForColor = source.OverrideUseIngredientsForColor;
+                    UseIngredientsForColor = source.UseIngredientsForColor;
                     break;
                 case "Weapon":
                     OverrideMeleePower = source.OverrideMeleePower;
@@ -377,6 +402,22 @@ namespace Lilly.Framework.Settings
             }).ToList();
         }
 
+        public void CopyAllFrom(EquipmentSettingsProfile source)
+        {
+            if (source == null)
+                return;
+            string[] tabIds =
+            {
+                "General", "Stats", "ThingCategories", "TradeTags", "CraftingMaterials",
+                "CraftingOptions", "RecipeWorktables", "ApparelTags", "BodyParts",
+                "ApparelLayers", "ApparelAppearance", "Weapon"
+            };
+            foreach (string tabId in tabIds)
+                CopyTabFrom(source, tabId);
+            Templates = new List<EquipmentSettingsTemplate>();
+            EnsureDefaults();
+        }
+
         public void ExposeData()
         {
             Scribe_Values.Look(ref Name, "name", "새 설정");
@@ -384,8 +425,12 @@ namespace Lilly.Framework.Settings
             Scribe_Values.Look(ref Description, "description", string.Empty);
             Scribe_Values.Look(ref OverrideStackLimit, "overrideStackLimit", false);
             Scribe_Values.Look(ref StackLimit, "stackLimit", 1);
+            Scribe_Values.Look(ref AppendLabelSuffix, "appendLabelSuffix", false);
+            Scribe_Values.Look(ref LabelSuffix, "labelSuffix", string.Empty);
 
             Scribe_Values.Look(ref ClearOriginalStats, "clearOriginalStats", false);
+            Scribe_Values.Look(ref ComparisonDefName, "comparisonDefName", string.Empty);
+            Scribe_Values.Look(ref ComparisonDefPackageId, "comparisonDefPackageId", string.Empty);
             Scribe_Collections.Look(ref StatBases, "statBases", LookMode.Deep);
             Scribe_Collections.Look(ref StatFactors, "statFactors", LookMode.Deep);
             Scribe_Collections.Look(ref StatOffsets, "statOffsets", LookMode.Deep);
@@ -417,6 +462,11 @@ namespace Lilly.Framework.Settings
             Scribe_Collections.Look(ref ApparelLayerDefNames, "apparelLayerDefNames", LookMode.Value);
             Scribe_Collections.Look(ref LayerDrawOrders, "layerDrawOrders", LookMode.Deep);
             Scribe_Collections.Look(ref CustomApparelLayers, "customApparelLayers", LookMode.Deep);
+
+            Scribe_Values.Look(ref RemoveCompColorable, "removeCompColorable", false);
+            Scribe_Values.Look(ref HideBaseBodyWhenWorn, "hideBaseBodyWhenWorn", false);
+            Scribe_Values.Look(ref OverrideUseIngredientsForColor, "overrideUseIngredientsForColor", false);
+            Scribe_Values.Look(ref UseIngredientsForColor, "useIngredientsForColor", false);
 
             Scribe_Values.Look(ref OverrideMeleePower, "overrideMeleePower", false);
             Scribe_Values.Look(ref MeleePower, "meleePower", 1f);

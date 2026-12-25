@@ -94,6 +94,7 @@ namespace Lilly.Framework.UI
             new CommonTabDefinition { Id = EquipmentSettingsTabIds.ApparelTags, LabelKey = "LillyFramework_TabApparelTags", Feature = EquipmentSettingsFeatures.ApparelTags },
             new CommonTabDefinition { Id = EquipmentSettingsTabIds.BodyParts, LabelKey = "LillyFramework_TabBodyParts", Feature = EquipmentSettingsFeatures.BodyParts },
             new CommonTabDefinition { Id = EquipmentSettingsTabIds.ApparelLayers, LabelKey = "LillyFramework_TabApparelLayers", Feature = EquipmentSettingsFeatures.ApparelLayers },
+            new CommonTabDefinition { Id = EquipmentSettingsTabIds.ApparelAppearance, LabelKey = "LillyFramework_TabApparelAppearance", Feature = EquipmentSettingsFeatures.ApparelAppearance },
             new CommonTabDefinition { Id = EquipmentSettingsTabIds.Weapon, LabelKey = "LillyFramework_TabWeapon", Feature = EquipmentSettingsFeatures.Weapon }
         };
 
