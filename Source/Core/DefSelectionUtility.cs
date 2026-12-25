@@ -88,6 +88,7 @@ namespace Lilly.Framework.Core
 
             return query
                 .OrderBy(GetModGroupLabel, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(GetModGroupKey, StringComparer.Ordinal)
                 .ThenBy(GetDisplayLabel, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(def => def.defName ?? string.Empty, StringComparer.Ordinal)
                 .ToList();

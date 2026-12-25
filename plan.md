@@ -115,7 +115,7 @@
 |---|---|---|---|---|
 
 
-| TEST-01 | 컴파일 | GitHub Actions Release 빌드 | Assemblies/Lilly.Framework.dll 생성 및 artifact 업로드 | [x] 2026-12-25, commit `fb2218930ef126d8673d9c134adcf2d0119d2e71`, run `51782660304` 성공 |
+| TEST-01 | 컴파일 | GitHub Actions Release 빌드 | Assemblies/Lilly.Framework.dll 생성 및 artifact 업로드 | [x] 2026-12-25, source commit `a37459b34eb8f732f6c0c6f040e31ee9d6c38537`, run `51803747136` 성공 |
 | TEST-02 | 탭 제외 | 서로 다른 Features 조합으로 Window 생성 | 제외 기능 탭 미표시, 저장값 유지 | [ ] |
 | TEST-03 | 자체 탭 | First/Before/After/Last 등록 | 지정한 공통 탭 상대 위치에 표시 | [ ] |
 | TEST-04 | Modify 복원 | 값 A 적용 → 값 B 적용 → 원본과 비교 | 누적 없이 현재 설정만 반영 | [ ] |
@@ -131,6 +131,7 @@
 | TEST-14 | ApparelAppearance | CompColorable 제거, ingredient color, body hide / restore | 옵션별 적용 및 Modify 복원 | [ ] |
 | TEST-15 | Recipe utilities | implied 및 explicit RecipeDef의 Add / Replace 등록 | recipeUsers 및 worktable caches 동기화 | [ ] |
 | TEST-16 | Bill defaults | 표준 신규 Bill, Clipboard 복제 Bill, 기존 Bill을 각각 추가·보존하고 recipe/workbench 우선순위 및 TargetCount 폴백 확인 | 새 Bill만 첫 유효 프리셋 적용, 기존·복사 Bill 불변 | [ ] |
+| TEST-17 | Def identity | 동일 DefName 다중 모드, 레거시 키 마이그레이션, 미등록 키 보존 | Def별 고유 키 생성 및 누락된 레거시 선택 보존 | [ ] |
 | TEST-18 | Def selection | 기본 검색 필드, 추가 검색, All/Selected/Unselected, 레거시 키 호환, 그룹 순서 확인 | 필터 결과·정렬·PackageId 그룹이 입력과 일치 | [ ] |
 | TEST-19 | Safe execution | 성공/실패 Action 및 Func, fallback, 중복 억제, logOnce=false 확인 | 성공 bool·fallback·로그 억제 동작이 명세와 일치 | [ ] |
 | TEST-20 | Recipe category groups | 여러 제품 카테고리, 상위 카테고리, 미분류 레시피, 모드 고립 카테고리, 순환 부모 검사 | 레시피가 각 조상 그룹에 중복 없이 연결되고 그룹 계층·미분류가 보존 | [ ] |
