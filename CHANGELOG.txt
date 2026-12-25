@@ -1,3 +1,9 @@
+v1.1.24
+- [추가/Core] PackageId|DefName 기반 공통 DefIdentity API 추가
+- [개선/프리셋] 기존 대상 Def 키 생성을 공통 DefIdentity API로 통합
+- [문서] 레거시 defName 마이그레이션, 동명 Def 확장 및 누락 Def 값 보존 규칙 문서화
+- [버전] main 누적 커밋 수 24에 맞춰 PATCH 갱신
+
 v1.1.23
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

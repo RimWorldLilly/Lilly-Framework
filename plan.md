@@ -45,6 +45,7 @@
 | REQ-13 | ApparelAppearance | CompColorable, body render, ingredient color 전달 옵션 | [~] |
 | REQ-14 | General UI 확장 | label suffix 및 활성 대상 일괄 프리셋 지정 | [~] |
 | REQ-15 | 작업대·레시피별 새 Bill 기본값 | Lilly-Bill-Presets의 우선순위·반복 모드·신규 Bill 추적·선택 UI를 공통 API로 제공 | [ ] |
+| REQ-16 | 공통 Def 식별 | PackageId|DefName 키 생성, 레거시 defName 검사·마이그레이션 및 미등록 값 보존 | [x] |
 
 ## 3. 초기 구현 산출물
 
@@ -71,6 +72,7 @@
 | TASK-19 | ApparelAppearance 및 label suffix | [~] |
 | TASK-20 | 번역, 문서, About, CI DLL 배포 동기화 | [~] |
 | TASK-21 | Lilly-Bill-Presets 분석 및 Bill 기본값 프레임워크 이관 | [ ] |
+| TASK-22 | 공통 DefIdentity API와 기존 프리셋 대상 키 생성 로직 통합 | [x] |
 
 ## 4. 설계
 
@@ -81,6 +83,7 @@
 - EquipmentSettingsTabRegistry: 공통 탭과 호스트 탭의 표시 순서를 구성.
 - EquipmentPresetLibrary: 분류·프리셋·기본값·PackageId+DefName 대상 연결·전역 템플릿.
 - EquipmentSettingsBackupManager: 호스트 PackageId별 generic IExposable XML backup.
+- DefIdentity: PackageId|DefName 안정 키 생성, 레거시 defName 선택값 호환 및 중복 DefName별 키 마이그레이션.
 - EquipmentSettingsApplier: 기존 ThingDef와 Implied RecipeDef 공통 적용.
 - EquipmentDefCloneService: 신규 Clone 생성 및 같은 호스트가 소유한 generated ThingDef 갱신.
 - EquipmentRecipeUtilities: 기존 implied / explicit RecipeDef의 작업대 사용자 일괄 등록.
@@ -114,6 +117,7 @@
 | TEST-14 | ApparelAppearance | CompColorable 제거, ingredient color, body hide / restore | 옵션별 적용 및 Modify 복원 | [ ] |
 | TEST-15 | Recipe utilities | implied 및 explicit RecipeDef의 Add / Replace 등록 | recipeUsers 및 worktable caches 동기화 | [ ] |
 | TEST-16 | Bill defaults | 표준 신규 Bill, Clipboard 복제 Bill, 기존 Bill을 각각 추가·보존하고 recipe/workbench 우선순위 및 TargetCount 폴백 확인 | 새 Bill만 첫 유효 프리셋 적용, 기존·복사 Bill 불변 | [ ] |
+| TEST-17 | Def identity | 동일 DefName 다중 모드, 레거시 키 마이그레이션, 미등록 키 보존 확인 | Def별 고유 키 생성 및 누락된 레거시 선택 보존 | [ ] |
 
 ## 6. 빌드 검증 결과
 

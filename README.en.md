@@ -25,6 +25,29 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - In-place Modify applier with runtime original-state snapshots.
 - Optional ThingDef Clone create/update service.
 - Shared StatFactor, apparel layer sorting, and base-body visibility Harmony patches.
+- Shared Def identity keys and migration of legacy defName-only selections.
+
+## Shared Def identity
+
+`Lilly.Framework.Core.DefIdentity` provides stable identities for Def references that may have the same DefName in different mods.
+
+- `GetKey(def)` returns a key in the form `packageid|DefName`, with a lowercase PackageId and `core` as the fallback when no PackageId is available.
+- `Matches(savedKeys, def)` accepts both canonical keys and legacy DefName-only values.
+- `MigrateLegacyKeys(selectedKeys, loadedDefs)` expands a selected legacy DefName to the canonical keys of every currently loaded Def with that name. Unmatched legacy values are retained.
+
+Example:
+
+```csharp
+using Lilly.Framework.Core;
+
+string key = DefIdentity.GetKey(recipe);
+bool selected = DefIdentity.Matches(savedKeys, recipe);
+int migrated = DefIdentity.MigrateLegacyKeys(
+    selectedKeys,
+    DefDatabase<RecipeDef>.AllDefsListForReading);
+```
+
+When multiple loaded mods define the same DefName, migration adds one PackageId-qualified key per matching Def. A legacy value with no currently loaded match is preserved so it is not silently discarded.
 
 ## Omitting common tabs
 

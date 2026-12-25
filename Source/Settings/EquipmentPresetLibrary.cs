@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Lilly.Framework.Core;
 using Verse;
 
 namespace Lilly.Framework.Settings
@@ -469,12 +470,7 @@ namespace Lilly.Framework.Settings
 
         public static string GetTargetKey(ThingDef target)
         {
-            if (target == null)
-                return string.Empty;
-            string packageId = target.modContentPack?.PackageId;
-            if (string.IsNullOrWhiteSpace(packageId))
-                packageId = "Core";
-            return packageId.Trim().ToLowerInvariant() + "|" + target.defName;
+            return DefIdentity.GetKey(target);
         }
 
         public bool DeletePreset(string id)

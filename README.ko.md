@@ -25,6 +25,29 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - Modify 적용기와 원본 Def 런타임 스냅샷 / 복원.
 - 선택형 Clone ThingDef 생성·갱신 서비스.
 - 공통 StatFactor, ApparelLayer 정렬 및 기본 몸체 표시 Harmony 패치.
+- 공통 Def 식별 키 생성 및 defName 단독 저장값 마이그레이션.
+
+## 공통 Def 식별
+
+`Lilly.Framework.Core.DefIdentity`는 모드 간 동명 Def 충돌을 방지하기 위한 공통 식별 API입니다.
+
+- `GetKey(def)`: 소문자 PackageId와 DefName을 `PackageId|DefName` 형식의 키로 반환합니다. PackageId가 없으면 `core`를 사용합니다.
+- `Matches(savedKeys, def)`: 새 키와 기존 defName 단독 저장값을 모두 인식합니다.
+- `MigrateLegacyKeys(selectedKeys, loadedDefs)`: 선택된 기존 defName 값을 현재 로드된 동일 이름 Def 각각의 고유 키로 확장합니다. 일치하는 Def가 없는 레거시 값은 제거하지 않습니다.
+
+예시:
+
+```csharp
+using Lilly.Framework.Core;
+
+string key = DefIdentity.GetKey(recipe);
+bool selected = DefIdentity.Matches(savedKeys, recipe);
+int migrated = DefIdentity.MigrateLegacyKeys(
+    selectedKeys,
+    DefDatabase<RecipeDef>.AllDefsListForReading);
+```
+
+동일한 DefName이 여러 모드에서 로드된 경우 마이그레이션은 각 Def의 PackageId 키를 모두 추가합니다. 기존 저장값이 모드 미설치 등으로 현재 로드된 Def와 일치하지 않으면 원본 레거시 키를 보존합니다.
 
 ## 탭 구성과 제외
 

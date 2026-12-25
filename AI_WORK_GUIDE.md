@@ -21,6 +21,7 @@
 |---|---|
 | Source/Settings/EquipmentSettingsModels.cs | IExposable 공통 설정 모델 및 탭 단위 설정 스냅샷 |
 | Source/Core/EquipmentSettingsFeatures.cs | 공통 기능 플래그 및 공통 탭 ID |
+| Source/Core/DefIdentity.cs | PackageId|DefName 식별 키, 레거시 DefName 선택값 검사 및 마이그레이션 |
 | Source/Integration/EquipmentSettingsHost.cs | 호스트 계약과 기본 Modify 통합 |
 | Source/Integration/EquipmentSettingsPresetHost.cs | 대상별 PresetLibrary 적용 호스트 계약 및 기본 클래스 |
 | Source/Settings/EquipmentPresetLibrary.cs | 카테고리·프리셋·대상 연결·전역 템플릿 저장 모델 |
@@ -50,7 +51,8 @@
 - 호스트는 IEquipmentSettingsHost를 구현하고 EquipmentSettingsWindow를 연다.
 - 기본 EquipmentSettingsHostBase는 Modify 전용 편의 구현이다. 대상 ThingDef의 원본을 런타임에 한 번 캡처하고 적용할 때마다 원본 복원 후 공통 설정을 적용한다.
 - 단일 프로필 호스트는 Profile을 직접 보관하며 현재 계약을 유지한다.
-- 대상별 프리셋이 필요한 호스트는 EquipmentSettingsPresetHostBase와 EquipmentPresetLibrary를 사용한다. 대상 연결 키는 PackageId|DefName이며 미할당 Def에는 기본 프리셋이 적용된다.
+- 대상별 프리셋이 필요한 호스트는 EquipmentSettingsPresetHostBase와 EquipmentPresetLibrary를 사용한다. 대상 연결 키는 DefIdentity.GetKey(def)의 PackageId|DefName 형식이며 미할당 Def에는 기본 프리셋이 적용된다.
+- 여러 모드의 Def를 저장 목록으로 참조하는 호스트는 DefIdentity.GetKey / Matches / MigrateLegacyKeys를 우선 사용한다. 레거시 DefName 키를 마이그레이션할 때 동일 이름 Def가 여러 개면 모두 고유 키로 확장하며, 현재 로드되지 않은 Def의 레거시 값은 삭제하지 않는다.
 - 공통 프리셋은 이름과 설명을 저장한다. 프리셋 관리자의 검색은 두 필드를 함께 검색하므로 소비 모드의 기존 프리셋 설명은 `EquipmentPresetDefinition.Description`으로 마이그레이션한다.
 - Clone 호스트는 EquipmentDefCloneService를 사용하거나 ApplyTargets를 직접 재정의한다. Clone 서비스는 새 ThingDef를 등록하고 updateExisting=true일 때 같은 ContentPack 소유의 generated Def만 갱신한다. 다른 소유자의 Def는 절대 덮어쓰지 않는다.
 - Clone 서비스는 기존 implied RecipeDef 동기화를 시도하지만, 명시적 RecipeDef 생성/복제/삭제, 레시피 없는 원본에서 신규 레시피 생성 및 오래된 생성 Def 정리는 호스트의 explicitRecipeHandler / Clone 정책이다.
