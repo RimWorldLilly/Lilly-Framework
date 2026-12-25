@@ -1,3 +1,10 @@
+v1.1.36
+- [추가/Core] GraphicDataCloneUtility로 GraphicData 하위 설정 그래프를 복제하고 Graphic 캐시 공유 정책 제공
+- [개선/Clone] EquipmentDefCloneService가 공개 GraphicData 복제 API를 재사용
+- [개선/Core] RecipeProductCategoryUtility 결과를 IReadOnlyList로 반환해 전체 그룹 목록도 읽기 전용 보장
+- [문서] Graphic cache 정책, 호스트 책임 및 추가 수동 테스트 기록
+- [버전] main 누적 커밋 수 36에 맞춰 PATCH 갱신
+
 v1.1.35
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

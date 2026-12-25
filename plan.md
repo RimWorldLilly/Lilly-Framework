@@ -50,6 +50,7 @@
 | REQ-18 | 실패 격리 실행 | 작업 경계별 예외 처리, fallback 반환 및 중복 오류 로그 억제 | [x] |
 | REQ-19 | 레시피 제품 카테고리 계층 | 제품 ThingCategoryDef 및 상위 카테고리별 레시피 그룹, 미분류 레시피 그룹 제공 | [x] |
 | REQ-20 | 수송 적재 선택 알고리즘 | Transferable 최대 선택, 폰 수 제한 선택, 질량 용량 자동 채우기 공통 API | [x] |
+| REQ-21 | GraphicData 복제 | GraphicData 하위 mutable 구성의 독립 복제와 렌더링 리소스 캐시 공유 정책 | [x] |
 
 ## 3. 초기 구현 산출물
 
@@ -81,6 +82,7 @@
 | TASK-24 | SafeExecutionUtility 예외 격리 API와 Clone callback 공통 처리 | [x] |
 | TASK-25 | RecipeProductCategoryUtility와 계층·미분류 레시피 그룹 빌더 구현 | [x] |
 | TASK-26 | TransferableSelectionUtility 선택 및 질량 용량 알고리즘 구현 | [x] |
+| TASK-27 | GraphicDataCloneUtility 구현 및 EquipmentDefCloneService 공통 복제 API 사용 | [x] |
 
 ## 4. 설계
 
@@ -115,7 +117,7 @@
 |---|---|---|---|---|
 
 
-| TEST-01 | 컴파일 | GitHub Actions Release 빌드 | Assemblies/Lilly.Framework.dll 생성 및 artifact 업로드 | [x] 2026-12-25, source commit `a37459b34eb8f732f6c0c6f040e31ee9d6c38537`, run `51803747136` 성공 |
+| TEST-01 | 컴파일 | GitHub Actions Release 빌드 | Assemblies/Lilly.Framework.dll 생성 및 artifact 업로드 | [x] 2026-12-25, source commit `f96471ca03cfa532d5c90ba1b36ece8927939c12`, run `51803998554` 성공 |
 | TEST-02 | 탭 제외 | 서로 다른 Features 조합으로 Window 생성 | 제외 기능 탭 미표시, 저장값 유지 | [ ] |
 | TEST-03 | 자체 탭 | First/Before/After/Last 등록 | 지정한 공통 탭 상대 위치에 표시 | [ ] |
 | TEST-04 | Modify 복원 | 값 A 적용 → 값 B 적용 → 원본과 비교 | 누적 없이 현재 설정만 반영 | [ ] |
@@ -136,6 +138,7 @@
 | TEST-19 | Safe execution | 성공/실패 Action 및 Func, fallback, 중복 억제, logOnce=false 확인 | 성공 bool·fallback·로그 억제 동작이 명세와 일치 | [ ] |
 | TEST-20 | Recipe category groups | 여러 제품 카테고리, 상위 카테고리, 미분류 레시피, 모드 고립 카테고리, 순환 부모 검사 | 레시피가 각 조상 그룹에 중복 없이 연결되고 그룹 계층·미분류가 보존 | [ ] |
 | TEST-21 | Transferable selection | 최대 선택 범위, 폰 수 제한 및 목록 순서, 기존 선택 유지, 질량 reserve와 이진 탐색 확인 | 폰/비폰 필터와 수량 변경이 주어진 최대치·용량을 넘지 않음 | [ ] |
+| TEST-22 | GraphicData cloning | 공유 첨부 노드, 순환 참조, 하위 mutable 목록 분리, cached Graphic 유지/해석 정책 확인 | 복제 구성은 독립이고 Graphic·Material 렌더 자원은 명시한 정책대로 공유 | [ ] |
 ## 6. 빌드 검증 결과
 
 - GitHub Actions run `51782660304`에서 .NET SDK 10으로 Release 컴파일 성공.

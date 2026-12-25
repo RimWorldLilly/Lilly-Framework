@@ -292,7 +292,7 @@ Full license text: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/LI
 Example:
 
 ```csharp
-List<RecipeProductCategoryGroup> groups =
+IReadOnlyList<RecipeProductCategoryGroup> groups =
     RecipeProductCategoryUtility.BuildGroups(
         DefDatabase<RecipeDef>.AllDefsListForReading,
         uncategorizedLabel: "Uncategorized");
@@ -358,3 +358,25 @@ TransferableSelectionUtility.FillItemsToMassCapacity(
 ```
 
 The mass callback must return total cargo mass after each count adjustment and should be monotonic as counts increase. Exceptions propagate to the caller; use `SafeExecutionUtility` around a recoverable operation when an exception boundary is required.
+
+
+## Shared GraphicData cloning
+
+`Lilly.Framework.Core.GraphicDataCloneUtility.Clone` creates an independent RimWorld 1.7 GraphicData configuration graph.
+
+- Shader parameters and attach points are memberwise-cloned as separate entries.
+- Attached GraphicData nodes are recursively cloned while shared references and cycles are preserved.
+- ShadowData, DamageGraphicData, AsymmetricLinkData, scratch strings, and Material lists are separated.
+- Render resources such as Graphic and Material objects are shared rather than recreated.
+
+By default, the clone retains the source's current cached Graphic reference through MemberwiseClone. Set `resolveAndShareGraphicCache: true` to resolve `source.Graphic` and assign that same render resource to the clone and its attached GraphicData nodes.
+
+```csharp
+GraphicData copy = GraphicDataCloneUtility.Clone(source.graphicData);
+
+GraphicData copyWithResolvedCache = GraphicDataCloneUtility.Clone(
+    source.graphicData,
+    resolveAndShareGraphicCache: true);
+```
+
+This utility does not clone a complete ThingDef, register Defs, change ContentFinderRequester, initialize icons, or refresh ThingDef caches. The host remains responsible for that lifecycle.

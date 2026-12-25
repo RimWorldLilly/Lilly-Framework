@@ -29,8 +29,6 @@ namespace Lilly.Framework.Application
             typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo ThingDefVerbsField =
             typeof(ThingDef).GetField("verbs", BindingFlags.Instance | BindingFlags.NonPublic);
-        private static readonly FieldInfo GraphicDataCachedGraphic =
-            typeof(GraphicData).GetField("cachedGraphic", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo ThingDefAllRecipesCache =
             typeof(ThingDef).GetField("allRecipesCached", BindingFlags.Instance | BindingFlags.NonPublic);
         private const BindingFlags PublicInstanceDeclaredOnly =
@@ -134,7 +132,9 @@ namespace Lilly.Framework.Application
         private static ThingDef CloneThingDef(ThingDef source)
         {
             ThingDef clone = (ThingDef)MemberwiseCloneMethod.Invoke(source, null);
-            clone.graphicData = CloneGraphicData(source.graphicData);
+            clone.graphicData = GraphicDataCloneUtility.Clone(
+                source.graphicData,
+                resolveAndShareGraphicCache: true);
             clone.graphic = source.graphic;
             clone.uiIcon = source.uiIcon;
             clone.uiIconMaterial = source.uiIconMaterial;
@@ -168,41 +168,6 @@ namespace Lilly.Framework.Application
                 clone.apparel = apparel;
             }
 
-            return clone;
-        }
-
-        private static GraphicData CloneGraphicData(GraphicData source, Dictionary<GraphicData, GraphicData> cache = null)
-        {
-            if (source == null)
-                return null;
-            cache ??= new Dictionary<GraphicData, GraphicData>();
-            if (cache.TryGetValue(source, out GraphicData existing))
-                return existing;
-
-            GraphicData clone = (GraphicData)MemberwiseCloneMethod.Invoke(source, null);
-            cache[source] = clone;
-            clone.shaderParameters = CloneMemberwiseList(source.shaderParameters);
-            clone.attachPoints = CloneMemberwiseList(source.attachPoints);
-            clone.attachments = source.attachments == null
-                ? null
-                : source.attachments.Select(item => CloneGraphicData(item, cache)).ToList();
-            clone.shadowData = source.shadowData == null
-                ? null
-                : (ShadowData)MemberwiseCloneMethod.Invoke(source.shadowData, null);
-
-            if (source.damageData != null)
-            {
-                clone.damageData = (DamageGraphicData)MemberwiseCloneMethod.Invoke(source.damageData, null);
-                clone.damageData.scratches = CloneStrings(source.damageData.scratches);
-                clone.damageData.scratchMats = source.damageData.scratchMats == null
-                    ? null : new List<Material>(source.damageData.scratchMats);
-            }
-
-            clone.asymmetricLink = source.asymmetricLink == null
-                ? null
-                : (AsymmetricLinkData)MemberwiseCloneMethod.Invoke(source.asymmetricLink, null);
-
-            GraphicDataCachedGraphic?.SetValue(clone, source.Graphic);
             return clone;
         }
 

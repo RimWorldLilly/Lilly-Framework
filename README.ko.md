@@ -327,7 +327,7 @@ bool queried = SafeExecutionUtility.TryRun(
 예시:
 
 ```csharp
-List<RecipeProductCategoryGroup> groups =
+IReadOnlyList<RecipeProductCategoryGroup> groups =
     RecipeProductCategoryUtility.BuildGroups(
         DefDatabase<RecipeDef>.AllDefsListForReading,
         uncategorizedLabel: "카테고리 없음");
@@ -368,3 +368,25 @@ TransferableSelectionUtility.FillItemsToMassCapacity(
 ```
 
 질량 콜백은 각 수량 변경 직후 전체 적재 질량을 반환해야 하며, 수량 증가에 따라 값이 감소하지 않는 단조 조건이어야 합니다. 예외가 발생하면 호출자에게 전파되므로, 필요하면 `SafeExecutionUtility`로 작업 경계를 감싸고 실패 여부를 확인하십시오.
+
+
+## GraphicData 공통 복제
+
+`Lilly.Framework.Core.GraphicDataCloneUtility.Clone`은 RimWorld 1.7의 GraphicData 설정 객체와 그 하위 구성을 독립적으로 복제합니다.
+
+- shader parameters와 attach points의 항목을 개별 MemberwiseClone합니다.
+- 첨부 GraphicData를 재귀 복제하고 공유 참조 및 순환 참조를 보존합니다.
+- ShadowData, DamageGraphicData, AsymmetricLinkData와 손상 스크래치·Material 목록을 분리합니다.
+- Graphic과 Material 같은 렌더링 리소스 자체는 새로 만들지 않고 공유합니다.
+
+기본 호출은 원본의 현재 cached Graphic 참조를 MemberwiseClone으로 유지합니다. `resolveAndShareGraphicCache: true`를 지정하면 `source.Graphic`을 해석한 뒤 복제본과 첨부 GraphicData에 같은 렌더링 리소스를 연결합니다.
+
+```csharp
+GraphicData copy = GraphicDataCloneUtility.Clone(source.graphicData);
+
+GraphicData copyWithResolvedCache = GraphicDataCloneUtility.Clone(
+    source.graphicData,
+    resolveAndShareGraphicCache: true);
+```
+
+이 유틸리티는 ThingDef 전체 복제, DefDatabase 등록, ContentFinderRequester 변경, 아이콘 초기화 또는 ThingDef 캐시 갱신을 수행하지 않습니다. 해당 수명주기는 호스트가 관리해야 합니다.

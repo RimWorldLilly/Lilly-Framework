@@ -57,7 +57,7 @@ namespace Lilly.Framework.Core
         /// and every ancestor up to, but excluding, ThingCategoryDefOf.Root. Recipes with no
         /// categorized product are placed in the caller-defined uncategorized group.
         /// </summary>
-        public static List<RecipeProductCategoryGroup> BuildGroups(
+        public static IReadOnlyList<RecipeProductCategoryGroup> BuildGroups(
             IEnumerable<RecipeDef> recipes,
             Func<RecipeDef, bool> includeRecipe = null,
             string uncategorizedLabel = "Uncategorized",
@@ -181,7 +181,7 @@ namespace Lilly.Framework.Core
                     SortRecipes(uncategorizedRecipes)));
             }
 
-            return result;
+            return result.AsReadOnly();
         }
 
         private static List<RecipeDef> SortRecipes(IEnumerable<RecipeDef> recipes)
