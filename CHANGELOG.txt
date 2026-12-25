@@ -1,3 +1,6 @@
+v1.1.37
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.36
 - [추가/Core] GraphicDataCloneUtility로 GraphicData 하위 설정 그래프를 복제하고 Graphic 캐시 공유 정책 제공
 - [개선/Clone] EquipmentDefCloneService가 공개 GraphicData 복제 API를 재사용
