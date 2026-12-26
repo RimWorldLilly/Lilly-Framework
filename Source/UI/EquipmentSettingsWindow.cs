@@ -282,7 +282,7 @@ namespace Lilly.Framework.UI
                 },
                 "All target definitions matching the current search.");
 
-            int firstRow = Mathf.Max(0, Mathf.FloorToInt(targetModScroll.y / rowHeight));
+            int firstRow = Mathf.Max(0, Mathf.FloorToInt(targetModScroll.y / rowHeight) - 1);
             int lastRow = Mathf.Min(groups.Count,
                 Mathf.CeilToInt((targetModScroll.y + listRect.height) / rowHeight));
             for (int i = firstRow; i < lastRow; i++)
@@ -369,9 +369,9 @@ namespace Lilly.Framework.UI
                 },
                 "All categories in the selected mod scope.");
 
-            int firstRow = Mathf.Max(0, Mathf.FloorToInt(targetCategoryScroll.y / rowHeight));
+            int firstRow = Mathf.Max(0, Mathf.FloorToInt(targetCategoryScroll.y / rowHeight) - 1);
             int lastRow = Mathf.Min(rowCount - 1,
-                Mathf.CeilToInt((targetCategoryScroll.y + listRect.height) / rowHeight));
+                Mathf.CeilToInt((targetCategoryScroll.y + listRect.height) / rowHeight) - 1);
             for (int row = firstRow; row < lastRow; row++)
             {
                 float rowY = (row + 1) * rowHeight;
