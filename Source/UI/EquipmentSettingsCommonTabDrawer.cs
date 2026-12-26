@@ -41,6 +41,10 @@ namespace Lilly.Framework.UI
             EquipmentSettingsProfile profile = context.Profile;
             switch (tabId)
             {
+                // EquipmentSettingsWindow renders TargetPicker with its window-owned
+                // selection state so the tab can edit selected Defs directly.
+                case EquipmentSettingsTabIds.TargetPicker:
+                    break;
                 case EquipmentSettingsTabIds.General:
                     DrawGeneral(rect, profile);
                     break;
