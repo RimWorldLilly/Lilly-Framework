@@ -536,12 +536,13 @@ namespace Lilly.Framework.UI
 
                     List<string> categoryPaths = GetTargetSearchValues(target)
                         .Distinct(StringComparer.Ordinal).ToList();
-                    TooltipHandler.TipRegion(tile,
-                        target.LabelCap + "\n" + target.defName + "\n"
-                        + DefSelectionUtility.GetModGroupLabel(target)
-                        + (categoryPaths.Count > 0
-                            ? "\n" + string.Join("\n", categoryPaths)
-                            : "\n" + "LillyFramework_TargetPickerUncategorized".Translate()));
+                    string tooltipText = target.LabelCap.ToString() + "\n"
+                        + target.defName + "\n"
+                        + DefSelectionUtility.GetModGroupLabel(target);
+                    tooltipText += categoryPaths.Count > 0
+                        ? "\n" + string.Join("\n", categoryPaths)
+                        : "\n" + "LillyFramework_TargetPickerUncategorized".Translate().ToString();
+                    TooltipHandler.TipRegion(tile, tooltipText);
                 }
             }
 
@@ -595,8 +596,9 @@ namespace Lilly.Framework.UI
             }
 
             cachedTargetCategories = categories.Values
-                .OrderBy(ThingCategoryHierarchyUtility.GetPath, StringComparer.OrdinalIgnoreCase)
-                .ThenBy(DefIdentity.GetKey, StringComparer.Ordinal)
+                .OrderBy(category => ThingCategoryHierarchyUtility.GetPath(category),
+                    StringComparer.OrdinalIgnoreCase)
+                .ThenBy(category => DefIdentity.GetKey(category), StringComparer.Ordinal)
                 .ToList();
         }
 
