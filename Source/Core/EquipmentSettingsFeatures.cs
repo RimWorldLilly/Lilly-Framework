@@ -31,6 +31,7 @@ namespace Lilly.Framework
 
     public static class EquipmentSettingsTabIds
     {
+        public const string TargetPicker = "TargetPicker";
         public const string General = "General";
         public const string Stats = "Stats";
         public const string ThingCategories = "ThingCategories";
