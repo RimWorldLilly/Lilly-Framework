@@ -659,7 +659,8 @@ namespace Lilly.Framework.UI
             Action<Rect, SelectionItem, bool, Action<bool>> drawItem = null,
             float itemRowHeight = 25f, Action<Rect> drawItemHeader = null,
             bool useListTemplateToolbar = true, string templateListType = null,
-            Action<string, bool> setMissingSelection = null)
+            Action<string, bool> setMissingSelection = null,
+            Func<string, string> missingItemLabel = null)
         {
             if (useListTemplateToolbar && context != null && context.Host is IEquipmentSettingsPresetLibraryHost)
             {
@@ -806,7 +807,8 @@ namespace Lilly.Framework.UI
             DrawSelectionItemColumn(itemRect,
                 "LillyFramework_SelectionItems".Translate(itemVisible.Count),
                 itemVisible, missing, selected, current, selectedCheck, setItemSelected,
-                drawItem, setMissingSelection, itemRowHeight, drawItemHeader, ref itemScroll);
+                drawItem, setMissingSelection, missingItemLabel,
+                itemRowHeight, drawItemHeader, ref itemScroll);
             ItemScrollByList[key] = itemScroll;
         }
 
@@ -815,8 +817,8 @@ namespace Lilly.Framework.UI
             List<string> selected, HashSet<string> current, Func<SelectionItem, bool> isSelected,
             Action<SelectionItem, bool> setItemSelected,
             Action<Rect, SelectionItem, bool, Action<bool>> drawItem,
-            Action<string, bool> setMissingSelection, float rowHeight,
-            Action<Rect> drawHeader, ref Vector2 scroll)
+            Action<string, bool> setMissingSelection, Func<string, string> missingItemLabel,
+            float rowHeight, Action<Rect> drawHeader, ref Vector2 scroll)
         {
             Widgets.DrawMenuSection(rect);
             Rect inner = rect.ContractedBy(4f);
@@ -868,7 +870,10 @@ namespace Lilly.Framework.UI
                     bool active = current.Contains(missingName);
                     bool next = active;
                     Widgets.CheckboxLabeled(new Rect(row.x + 4f, row.y, row.width - 8f, row.height),
-                        "LillyFramework_MissingDef".Translate(missingName), ref next);
+                        missingItemLabel != null
+                            ? missingItemLabel(missingName)
+                            : "LillyFramework_MissingDef".Translate(missingName),
+                        ref next);
                     GUI.color = Color.white;
                     if (next != active)
                     {
@@ -952,6 +957,12 @@ namespace Lilly.Framework.UI
                 {
                     if (!active)
                         profile.CraftingCosts.RemoveAll(cost => cost != null && cost.ThingDefName == name);
+                },
+                missingItemLabel: name =>
+                {
+                    EquipmentCraftingCost missing = profile.CraftingCosts
+                        .FirstOrDefault(cost => cost != null && cost.ThingDefName == name);
+                    return "LillyFramework_MissingMaterial".Translate(name, missing?.Count ?? 0).ToString();
                 });
         }
 

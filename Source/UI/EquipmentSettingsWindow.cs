@@ -185,6 +185,8 @@ namespace Lilly.Framework.UI
             if (!string.Equals(previousSearch, targetSearch, StringComparison.Ordinal))
             {
                 cachedSearchTargets = null;
+                selectedTargetModKey = AllTargetModsKey;
+                selectedTargetCategoryKey = AllTargetCategoriesKey;
                 targetModScroll = Vector2.zero;
                 targetCategoryScroll = Vector2.zero;
                 targetItemScroll = Vector2.zero;
@@ -269,6 +271,8 @@ namespace Lilly.Framework.UI
                     ? DefSelectionFilter.Unselected
                     : DefSelectionFilter.All;
             cachedSearchTargets = null;
+            selectedTargetModKey = AllTargetModsKey;
+            selectedTargetCategoryKey = AllTargetCategoriesKey;
             targetModScroll = Vector2.zero;
             targetCategoryScroll = Vector2.zero;
             targetItemScroll = Vector2.zero;
