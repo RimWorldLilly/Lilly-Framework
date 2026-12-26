@@ -101,7 +101,7 @@ DefSelectionSummary categoryState =
 - 단순 장비 모드: Stats, CraftingMaterials, CraftingOptions.
 - 무기 모드: Stats, CraftingMaterials, CraftingOptions, RecipeWorktables, Weapon, TradeTags.
 
-TargetPicker를 끄면 호스트가 제공한 대상 전체에 공통 설정을 적용합니다. 켜면 창 왼쪽에 대상 선택기가 표시됩니다.
+TargetPicker를 끄면 호스트가 제공한 대상 전체에 공통 설정을 적용합니다. 켜면 공통 설정 창에 **적용 대상** 탭이 추가되며, 별도의 좌우 분할 패널 없이 탭을 전환해 대상을 선택합니다.
 
 공통 `EquipmentSettingsWindow`의 대상 선택기는 **모드 / ThingCategoryDef / 대상 항목 그리드** 3열로 표시됩니다. 모드 열과 카테고리 열은 각각 별도 스크롤을 사용하고, 오른쪽 항목 열은 Def 아이콘 타일로 배치합니다. 모드·카테고리 행의 체크박스는 해당 범위의 전체 / 일부 / 미선택 상태를 나타내며, 체크박스로 해당 그룹만 선택·해제하고 행 이름을 클릭하면 필터만 변경합니다. 상단 전체 선택·해제는 현재 검색·모드·카테고리 조건으로 표시된 항목에만 적용됩니다. 카테고리 필터는 ThingCategoryDef 상위 계층을 포함하며, 분류가 없는 항목은 별도 미분류 그룹으로 표시합니다.
 
