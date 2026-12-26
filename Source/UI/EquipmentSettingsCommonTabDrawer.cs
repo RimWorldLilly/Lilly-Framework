@@ -640,7 +640,6 @@ namespace Lilly.Framework.UI
                 PreparedSelectionTrees[key] = prepared;
             }
 
-            List<SelectionItem> safeAvailable = prepared.Items;
             List<ModCategoryTreeNode> categoryNodesForDraw = prepared.Categories;
             List<ModCategoryTreeItem<SelectionItem>> treeItemsForDraw = prepared.TreeItems;
             HashSet<string> availableKeys = prepared.AvailableKeys;
