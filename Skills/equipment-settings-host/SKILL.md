@@ -102,6 +102,20 @@ TargetPicker의 선택 상태는 Framework가 자동으로 세이브별 저장�
 
 GetTargets는 기본적으로 본인 모드 Def만 반환하도록 범위를 정합니다. 외부 모드 Def를 수정하는 경우 명시적인 opt-in 정책과 복원 전략이 필요합니다.
 
+### 탭별 독립 적용
+
+`EquipmentSettingsProfile.DisabledTabIds`는 일괄 적용에서 제외할 공통 탭 ID 목록입니다. 기본값은 빈 목록이므로 기존 프로필은 모든 지원 탭을 적용합니다. 탭별 복사 / 붙여넣기 및 템플릿은 각 탭의 설정값만 다루며, 적용 포함 여부는 프로필의 독립 상태로 유지됩니다.
+
+`EquipmentSettingsHostBase`는 `IEquipmentSettingsTabApplyHost`를 구현합니다.
+
+- `ApplyTargetsForTab(targets, tabId)`: 현재 탭의 기능만 추가 적용합니다. 해당 대상에 이전 적용 기록이 있으면 기존에 적용된 다른 탭의 기능도 합쳐 원본 스냅샷에서 다시 적용하므로 다른 탭의 변경이 사라지지 않습니다.
+- `ApplyTargetsForEnabledTabs(targets)`: 각 대상에 연결된 프로필의 적용 포함 탭을 다시 계산해 적용합니다. 제외된 탭은 원본 스냅샷으로 복원됩니다.
+- 기본 `ApplyTargets(targets)` 역시 프로필별 적용 포함 상태를 사용합니다. 세이브 로드 / 설정 복원 시에도 제외된 탭이 다시 적용되지 않습니다.
+
+`EquipmentSettingsWindow`는 각 공통 탭의 작업 줄에서 `적용 포함`을 독립적으로 저장하고, 하단에서 `현재 탭만 적용` 또는 `활성 탭 일괄 적용`을 실행합니다. 현재 탭 적용은 누적 방식이고, 활성 탭 일괄 적용은 체크 상태를 기준으로 하는 정확한 재계산 방식입니다. 따라서 일부 탭을 제외한 뒤 제외 상태를 실제 Def에 반영하려면 활성 탭 일괄 적용을 실행해야 합니다.
+
+`IEquipmentSettingsHost`를 직접 구현하고 `EquipmentSettingsHostBase`를 상속하지 않는 호스트는 `IEquipmentSettingsTabApplyHost`도 구현해야 독립 적용 UI를 제공합니다. 소비 모드가 `ApplyTargets`를 재정의하더라도 `base.ApplyTargets(targets)`를 호출하면 탭별 기능 마스크가 보존됩니다. `EquipmentSettingsHostBase`의 인터페이스 진입점은 기존 가상 `ApplyTargets` 호출을 통과하므로 소비 모드의 후처리 경로도 유지됩니다.
+
 ## 4. 공통 목록 탐색과 활성/비활성 필터
 
 공통 선택 탭의 검색 줄에는 각 목록별 상태 필터가 있습니다. 버튼을 누를 때마다 다음 순서로 전환됩니다.

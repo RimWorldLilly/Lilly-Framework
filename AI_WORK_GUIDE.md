@@ -10,8 +10,10 @@
 - 기본 브랜치: main
 - 지원 게임: RimWorld 1.7
 - 빌드: .NET SDK 10 이상 / Harmony 3.0 (필수 참조)
-- 목적: 장비·의류 공통 설정 모델, 편집 UI, Def 적용 및 선택적 호스트 탭 확장 제공
+- 목적: 장비·의류 공통 설정 모델, 탭별 독립 적용 UI, Def 적용 및 선택적 호스트 탭 확장 제공
 - 상태: 공통 프리셋 / 템플릿 / 백업, Modify / Clone 유틸리티 및 ApparelAppearance API 구현. RimWorld 실제 실행 및 EDP / Clothes 통합 미검증.
+
+공통 탭은 EquipmentSettingsProfile.DisabledTabIds로 일괄 적용 포함 여부를 저장한다. 현재 탭 적용은 이전에 적용된 탭의 기능 마스크와 현재 탭을 합쳐 복원하며, 활성 탭 일괄 적용은 각 대상 프로필의 포함 상태를 기준으로 다시 계산한다. 직접 IEquipmentSettingsHost를 구현하는 호스트는 IEquipmentSettingsTabApplyHost 지원 여부와 적용 후처리 경로를 함께 확인한다.
 
 작업 시작 시 루트 README.md 전체, 이 파일, [RimWorldModBase 공통 개발 지침](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)을 읽는다. Framework API를 소비 모드에 통합할 때는 [Skills/README.md](Skills/README.md)와 [소비 모드 통합 가이드](Skills/INTEGRATION_GUIDE.md)를 먼저 읽고, 해당 기능의 SKILL.md 및 실제 Source 구현을 확인한다.
 
@@ -39,7 +41,7 @@
 | Source/Bills/IBillDefaultsProvider.cs | 호스트가 제공하는 레시피·작업대별 Bill 기본값 규칙 |
 | Source/Bills/BillDefaultsService.cs | 공급자 등록, 규칙 우선순위, 신규 Bill pending 추적 및 적용 |
 | Source/Patches/BillDefaultsPatches.cs | BillUtility.MakeNewBill / BillStack.AddBill 신규 Bill 추적 패치 |
-| Source/Integration/EquipmentSettingsHost.cs | 호스트 계약과 기본 Modify 통합 |
+| Source/Integration/EquipmentSettingsHost.cs | 호스트 계약, 기본 Modify 통합, IEquipmentSettingsTabApplyHost 탭별 적용 진입점 |
 | Source/Integration/EquipmentSettingsPresetHost.cs | 대상별 PresetLibrary 적용 호스트 계약 및 기본 클래스 |
 | Source/Settings/EquipmentPresetLibrary.cs | 카테고리·프리셋·대상 연결·전역 템플릿 저장 모델 |
 | Source/UI/EquipmentSettingsTabRegistry.cs | 공통 탭 구성, 호스트 탭 위치 해석 및 Window별 선택기 상태 전달 |

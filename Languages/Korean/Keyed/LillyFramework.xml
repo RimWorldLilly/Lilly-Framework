@@ -11,6 +11,17 @@
   <LillyFramework_Paste>붙여넣기</LillyFramework_Paste>
   <LillyFramework_SaveTemplate>저장</LillyFramework_SaveTemplate>
   <LillyFramework_LoadTemplate>불러오기</LillyFramework_LoadTemplate>
+  <LillyFramework_TabApplyEnabled>적용 포함</LillyFramework_TabApplyEnabled>
+  <LillyFramework_TabApplyDisabled>적용 제외</LillyFramework_TabApplyDisabled>
+  <LillyFramework_TabApplyEnabledTooltip>활성 탭 일괄 적용에 이 탭의 설정을 포함합니다.</LillyFramework_TabApplyEnabledTooltip>
+  <LillyFramework_TabApplyDisabledTooltip>활성 탭 일괄 적용에서 이 탭의 설정을 제외합니다.</LillyFramework_TabApplyDisabledTooltip>
+  <LillyFramework_ApplyCurrentTab>현재 탭만 적용</LillyFramework_ApplyCurrentTab>
+  <LillyFramework_ApplyCurrentTabTooltip>현재 탭을 추가 적용합니다. 이전에 적용한 다른 탭의 변경 사항은 유지됩니다.</LillyFramework_ApplyCurrentTabTooltip>
+  <LillyFramework_ApplyEnabledTabs>활성 탭 일괄 적용</LillyFramework_ApplyEnabledTabs>
+  <LillyFramework_ApplyEnabledTabsTooltip>적용 포함으로 설정한 탭만 다시 적용합니다. 제외된 탭의 이전 변경 사항은 원본으로 복원됩니다.</LillyFramework_ApplyEnabledTabsTooltip>
+  <LillyFramework_ApplyStatus>선택 대상: {0}개 | 적용 포함 탭: {1}개</LillyFramework_ApplyStatus>
+  <LillyFramework_CurrentTabApplyComplete>{0} 탭을 {1}개 대상에 적용했습니다. 이전에 적용한 다른 탭은 유지됩니다.</LillyFramework_CurrentTabApplyComplete>
+  <LillyFramework_EnabledTabsApplyComplete>활성화된 탭 설정을 {0}개 대상에 적용했습니다.</LillyFramework_EnabledTabsApplyComplete>
   <LillyFramework_NoTemplates>저장된 템플릿이 없습니다.</LillyFramework_NoTemplates>
   <LillyFramework_SelectedTargetCount>선택된 적용 대상: {0}개</LillyFramework_SelectedTargetCount>
   <LillyFramework_Apply>저장 및 적용</LillyFramework_Apply>
