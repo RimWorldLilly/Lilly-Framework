@@ -194,3 +194,12 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - 공통 API를 바꾸면 README.ko/en, AI_WORK_GUIDE, plan 및 Base reuse catalog의 일관성을 갱신한다.
 - C# 프로젝트 파일 변경 후 Release 빌드와 생성 DLL 여부를 반드시 확인한다. GitHub Actions는 DLL이 변경된 경우 Assemblies/Lilly.Framework.dll을 커밋하고 같은 커밋에서 About patch 및 CHANGELOG를 다음 누적 커밋 번호로 갱신한다.
 - 빌드, 게임 로드, UI 테스트는 실제 수행 여부를 구분해 보고한다.
+
+
+## TargetPicker 선택 상태 저장 (2026-12-27)
+
+- 공통 `EquipmentSettingsWindow`의 적용 대상 선택 집합은 창 인스턴스에서만 관리하지 않는다. `EquipmentSettingsTargetSelectionStorage`를 통해 `SaveGameDataStorage`에 PackageId별 세이브 저장한다.
+- 최초 설정은 전체 선택이다. 사용자가 전체 해제하거나 일부를 선택하면 선택 목록과 이미 인식된 Def 키 목록을 함께 저장한다. 빈 선택도 유효한 저장 상태이며, 저장 후 재진입 시 전체 선택으로 초기화하지 않는다.
+- 최초 저장 이후 새로 추가된 Def는 기본 전체 선택 규칙을 따르되, 이미 인식된 기존 Def의 사용자가 해제한 상태는 보존한다.
+- 메인 메뉴에서 열린 경우는 활성 세이브가 없으므로 현재 애플리케이션 세션에서만 상태를 유지한다.
+- 이 기능은 Framework 공통 UI 책임이다. 소비 모드에 별도 TargetPicker 저장 코드를 중복 구현하지 않는다.

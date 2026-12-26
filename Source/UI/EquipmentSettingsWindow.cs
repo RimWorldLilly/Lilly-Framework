@@ -19,6 +19,7 @@ namespace Lilly.Framework.UI
         private readonly Dictionary<string, ModCategoryTreeState> selectionTreeStates =
             new Dictionary<string, ModCategoryTreeState>(StringComparer.Ordinal);
         private readonly HashSet<string> selectedTargetNames = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<string> knownTargetNames = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> targetSearchByWindow = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly string clipboardId = Guid.NewGuid().ToString("N");
         private List<ThingDef> cachedAllTargets;
@@ -46,6 +47,8 @@ namespace Lilly.Framework.UI
         private EquipmentSettingsProfile copiedTab;
         private string copiedTabId;
         private bool targetSelectionInitialized;
+        private bool targetSelectionDirty;
+        private EquipmentTargetSelectionSnapshot targetSelectionSnapshot;
 
         public EquipmentSettingsWindow(IEquipmentSettingsHost host)
         {
@@ -76,6 +79,7 @@ namespace Lilly.Framework.UI
 
         public override void PreClose()
         {
+            PersistTargetSelectionIfNeeded();
             host.WriteSettings();
             base.PreClose();
         }
@@ -150,6 +154,7 @@ namespace Lilly.Framework.UI
             DrawEditor(body, tabs, context, allTargets);
 
             DrawFooter(footer, selectedTargets);
+            PersistTargetSelectionIfNeeded();
         }
 
         private string TargetSelectionKey(ThingDef target)
@@ -164,9 +169,70 @@ namespace Lilly.Framework.UI
             if (targetSelectionInitialized)
                 return;
 
-            foreach (ThingDef target in allTargets)
-                selectedTargetNames.Add(TargetSelectionKey(target));
+            if (EquipmentSettingsTargetSelectionStorage.TryLoad(host,
+                out EquipmentTargetSelectionSnapshot savedSelection))
+            {
+                targetSelectionSnapshot = savedSelection;
+                foreach (string key in savedSelection.SelectedDefKeys)
+                    selectedTargetNames.Add(key);
+                foreach (string key in savedSelection.KnownDefKeys)
+                    knownTargetNames.Add(key);
+
+                // Defs added after this selection was last saved inherit the initial
+                // select-all behavior. Previously known, deliberately cleared Defs stay cleared.
+                foreach (ThingDef target in allTargets)
+                {
+                    string key = TargetSelectionKey(target);
+                    if (knownTargetNames.Add(key))
+                    {
+                        selectedTargetNames.Add(key);
+                        targetSelectionDirty = true;
+                    }
+                }
+            }
+            else
+            {
+                targetSelectionSnapshot = new EquipmentTargetSelectionSnapshot();
+                foreach (ThingDef target in allTargets)
+                {
+                    string key = TargetSelectionKey(target);
+                    if (!string.IsNullOrWhiteSpace(key))
+                    {
+                        selectedTargetNames.Add(key);
+                        knownTargetNames.Add(key);
+                    }
+                }
+            }
+
             targetSelectionInitialized = true;
+        }
+
+        private void PersistTargetSelectionIfNeeded()
+        {
+            if (!targetSelectionInitialized || !targetSelectionDirty)
+                return;
+
+            targetSelectionSnapshot ??= new EquipmentTargetSelectionSnapshot();
+            targetSelectionSnapshot.SelectedDefKeys = selectedTargetNames
+                .Where(key => !string.IsNullOrWhiteSpace(key))
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(key => key, StringComparer.Ordinal)
+                .ToList();
+            targetSelectionSnapshot.KnownDefKeys = knownTargetNames
+                .Where(key => !string.IsNullOrWhiteSpace(key))
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(key => key, StringComparer.Ordinal)
+                .ToList();
+
+            try
+            {
+                EquipmentSettingsTargetSelectionStorage.Save(host, targetSelectionSnapshot);
+                targetSelectionDirty = false;
+            }
+            catch (Exception exception)
+            {
+                Log.Warning("[Lilly Framework] Could not persist target-picker selection: " + exception);
+            }
         }
 
         private void DrawTargetPicker(Rect rect, List<ThingDef> allTargets)
@@ -210,6 +276,7 @@ namespace Lilly.Framework.UI
             {
                 DefSelectionUtility.SetSelectionForVisible(
                     allTargets, visibleTargets, selectedTargetNames, true);
+                targetSelectionDirty = true;
                 cachedSearchTargets = null;
             }
             if (Widgets.ButtonText(new Rect(inner.x + buttonWidth + buttonGap, y,
@@ -217,6 +284,7 @@ namespace Lilly.Framework.UI
             {
                 DefSelectionUtility.SetSelectionForVisible(
                     allTargets, visibleTargets, selectedTargetNames, false);
+                targetSelectionDirty = true;
                 cachedSearchTargets = null;
             }
             y += 29f;
@@ -479,6 +547,7 @@ namespace Lilly.Framework.UI
                 {
                     DefSelectionUtility.SetSelectionForVisible(
                         allTargets, groupTargets, selectedTargetNames, allSelected);
+                    targetSelectionDirty = true;
                     cachedSearchTargets = null;
                 }
             }
@@ -545,6 +614,7 @@ namespace Lilly.Framework.UI
                         else
                             selectedTargetNames.Add(targetKey);
                         selected = !selected;
+                        targetSelectionDirty = true;
                         cachedSearchTargets = null;
                     }
 
