@@ -144,19 +144,7 @@ namespace Lilly.Framework.UI
             Rect body = new Rect(content.x, bodyY, content.width, content.height - 32f - footerHeight);
             Rect footer = new Rect(content.x, body.yMax + 4f, content.width, footerHeight);
 
-            if (showTargetPicker)
-            {
-                float targetWidth = Mathf.Clamp(body.width * 0.48f, 460f, 1080f);
-                Rect targetRect = new Rect(body.x, body.y, targetWidth, body.height);
-                Rect editorRect = new Rect(targetRect.xMax + 7f, body.y,
-                    Mathf.Max(100f, body.width - targetWidth - 7f), body.height);
-                DrawTargetPicker(targetRect, allTargets);
-                DrawEditor(editorRect, tabs, context);
-            }
-            else
-            {
-                DrawEditor(body, tabs, context);
-            }
+            DrawEditor(body, tabs, context, allTargets);
 
             DrawFooter(footer, selectedTargets);
         }
@@ -655,7 +643,11 @@ namespace Lilly.Framework.UI
             return cachedSearchTargets;
         }
 
-        private void DrawEditor(Rect rect, List<EquipmentSettingsTab> tabs, EquipmentSettingsContext context)
+        private void DrawEditor(
+            Rect rect,
+            List<EquipmentSettingsTab> tabs,
+            EquipmentSettingsContext context,
+            List<ThingDef> allTargets)
         {
             Widgets.DrawMenuSection(rect);
             Rect inner = rect.ContractedBy(6f);
@@ -694,9 +686,20 @@ namespace Lilly.Framework.UI
                 Text.Anchor = oldAnchor;
             }
 
+            EquipmentSettingsTab selectedTab = tabs.FirstOrDefault(tab => tab.Id == selectedTabId);
+            if (selectedTab?.Id == EquipmentSettingsTabIds.TargetPicker)
+            {
+                // Target selection is a first-class Framework tab, not a permanently
+                // reserved side panel. Give the three-column picker the full editor width.
+                float targetPickerY = tabY + rows * tabHeight + (rows - 1) * tabGap + 5f;
+                Rect targetPickerRect = new Rect(inner.x, targetPickerY, inner.width,
+                    Mathf.Max(60f, inner.yMax - targetPickerY));
+                DrawTargetPicker(targetPickerRect, allTargets);
+                return;
+            }
+
             float actionY = tabY + rows * tabHeight + (rows - 1) * tabGap + 5f;
             Rect actionRect = new Rect(inner.x, actionY, inner.width, 25f);
-            EquipmentSettingsTab selectedTab = tabs.FirstOrDefault(tab => tab.Id == selectedTabId);
             DrawTabActions(actionRect, selectedTab);
 
             float contentY = actionRect.yMax + 5f;
@@ -714,7 +717,9 @@ namespace Lilly.Framework.UI
 
         private void DrawTabActions(Rect rect, EquipmentSettingsTab tab)
         {
-            if (tab == null || !EquipmentSettingsTabRegistry.CommonTabIds.Contains(tab.Id))
+            if (tab == null
+                || tab.Id == EquipmentSettingsTabIds.TargetPicker
+                || !EquipmentSettingsTabRegistry.CommonTabIds.Contains(tab.Id))
                 return;
 
             float gap = 4f;
