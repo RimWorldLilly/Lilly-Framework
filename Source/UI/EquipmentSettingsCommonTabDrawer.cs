@@ -89,7 +89,7 @@ namespace Lilly.Framework.UI
                     DrawWeapon(rect, profile);
                     break;
                 case EquipmentSettingsTabIds.ApparelAppearance:
-                    DrawApparelAppearance(rect, profile);
+                    DrawApparelAppearance(rect, profile, context);
                     break;
             }
         }
@@ -1030,21 +1030,36 @@ namespace Lilly.Framework.UI
             }
         }
 
-        private static void DrawApparelAppearance(Rect rect, EquipmentSettingsProfile profile)
+        private static void DrawApparelAppearance(
+            Rect rect, EquipmentSettingsProfile profile, EquipmentSettingsContext context)
         {
             float y = rect.y;
             DrawSection(rect.width, ref y, "LillyFramework_ApparelAppearanceSettings".Translate());
-            DrawCheck(rect.width, ref y, "LillyFramework_RemoveCompColorable".Translate(),
-                ref profile.RemoveCompColorable);
-            DrawCheck(rect.width, ref y, "LillyFramework_HideBaseBodyWhenWorn".Translate(),
-                ref profile.HideBaseBodyWhenWorn);
-            DrawCheck(rect.width, ref y, "LillyFramework_OverrideUseIngredientsForColor".Translate(),
-                ref profile.OverrideUseIngredientsForColor);
+            DrawAppearanceCheck(rect.width, ref y,
+                "LillyFramework_RemoveCompColorable".Translate(),
+                ref profile.RemoveCompColorable, context);
+            DrawAppearanceCheck(rect.width, ref y,
+                "LillyFramework_HideBaseBodyWhenWorn".Translate(),
+                ref profile.HideBaseBodyWhenWorn, context);
+            DrawAppearanceCheck(rect.width, ref y,
+                "LillyFramework_OverrideUseIngredientsForColor".Translate(),
+                ref profile.OverrideUseIngredientsForColor, context);
             if (profile.OverrideUseIngredientsForColor)
-                DrawCheck(rect.width, ref y, "LillyFramework_UseIngredientsForColor".Translate(),
-                    ref profile.UseIngredientsForColor);
+                DrawAppearanceCheck(rect.width, ref y,
+                    "LillyFramework_UseIngredientsForColor".Translate(),
+                    ref profile.UseIngredientsForColor, context);
             Widgets.Label(new Rect(rect.x, y + 4f, rect.width, 42f),
                 "LillyFramework_ApparelAppearanceDescription".Translate());
+        }
+
+        private static void DrawAppearanceCheck(
+            float width, ref float y, string label, ref bool value,
+            EquipmentSettingsContext context)
+        {
+            bool previous = value;
+            DrawCheck(width, ref y, label, ref value);
+            if (previous != value)
+                context?.Host?.WriteSettings();
         }
 
         private static void DrawWeapon(Rect rect, EquipmentSettingsProfile profile)
