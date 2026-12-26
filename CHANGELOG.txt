@@ -1,3 +1,6 @@
+v1.1.91
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.90
 - [수정/UI] ThingCategory 트리 제목 문자열 오버로드 모호성 및 공통 Def 목록 검색 호출 인자 수정
 
