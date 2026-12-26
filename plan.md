@@ -55,6 +55,7 @@
 | REQ-23 | RecipeMakerProperties 복제 | ThingFilter 및 RecipeMakerProperties 내부 변경 가능 컬렉션을 독립 복제하는 API | [x] |
 | REQ-24 | ThingCategoryDef 계층 유틸리티 | 조상 확장, 지역화된 경로, 하위 카테고리 판별 및 순환 참조 방지 | [x] |
 | REQ-25 | Storyteller 공통 설정 | StorytellerDef 복제·컴포넌트 레이아웃·스칼라 override·런타임 Def 등록 공통 API | [x] |
+| REQ-26 | 탭별 독립 적용 | 탭별 포함 상태 저장, 현재 탭 단독 적용 시 기존 적용 탭 보존, 활성 탭 일괄 적용 시 제외 탭 원본 복원 | [~] |
 
 ## 3. 초기 구현 산출물
 
@@ -168,6 +169,17 @@
 | TEST-32 | AI usage documentation | 기능별 SKILL.md의 클래스·메서드·책임 경계를 Source와 대조하고 README/AI_WORK_GUIDE 링크 및 Bill API 상태 확인 | 문서 링크와 API 사용 절차가 현재 main 구현과 일치 | [x] 2026-12-26, 문서 및 소스 대조 완료 |
 | TEST-34 | Reusable mod/category tree UI | 중첩 ThingCategoryDef와 사용자 정의 ParentKey, 다중 카테고리 항목, 모드 필터, 카테고리 검색 및 부모/자식 선택, All/Enabled/Disabled, 미분류/누락 항목, 표시 목록 전체 선택/해제, 카테고리 없는 2열 표시 | 각 창의 상태가 서로 간섭하지 않고 부모 선택은 모든 후손 항목을 포함하며 선택 변경은 전달받은 집합/콜백에만 반영 | [~] Release CI 및 실제 RimWorld UI 검증 대기 |
 | TEST-33 | Common list navigation and active-state filters | 각 공통 목록에서 All/Enabled/Disabled 전환, 모드 필터, 카테고리 계층(ThingCategoryDef / StatCategoryDef), 항목 체크, 제작 재료 수량, 태그 카테고리 병합, 누락 저장 항목 보존, TargetPicker 필터를 확인 | 목록별 필터 상태가 서로 독립적이고 보기 필터가 프로필 값에 영향을 주지 않으며, 선택·수량 편집 및 누락값 보존이 정상 | [~] GitHub Actions Release 빌드 성공(0 warning / 0 error); 실제 RimWorld UI·세이브 검증 대기 |
+### 탭별 독립 적용 검증 (2026-12-27)
+
+- [x] `EquipmentSettingsProfile.DisabledTabIds`: 이전 프로필은 빈 목록으로 처리해 모든 탭 적용 포함.
+- [x] 현재 탭 단독 적용: 대상별 이전 적용 기능 마스크와 현재 탭을 결합해 다른 탭의 적용 결과 보존.
+- [x] 활성 탭 일괄 적용: 대상별 프로필의 적용 포함 상태를 기준으로 원본 스냅샷에서 재계산하고 제외된 탭은 복원.
+- [x] 기존 소비 호스트의 가상 `ApplyTargets` 재정의 경로를 통해 새 기능을 호출.
+- [ ] Release CI 및 DLL 갱신 확인.
+- [ ] 게임 내 검증: 탭 A 적용 후 탭 B 단독 적용 시 A 유지.
+- [ ] 게임 내 검증: 탭 A 적용 포함 해제 후 활성 탭 일괄 적용 시 A만 원본으로 복원되고 B 유지.
+- [ ] 게임 내 검증: 프리셋별 서로 다른 적용 포함 상태와 대상 할당.
+
 ## 6. 빌드 검증 결과
 
 - GitHub Actions run `51782660304`에서 .NET SDK 10으로 Release 컴파일 성공.
