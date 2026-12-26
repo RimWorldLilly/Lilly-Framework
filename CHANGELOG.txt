@@ -1,3 +1,6 @@
+v1.1.116
+- [수정/저장] 의상 외형 체크박스 변경 시 호스트 ModSettings에 즉시 기록해 창 재진입 후에도 값 유지
+
 v1.1.115
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
