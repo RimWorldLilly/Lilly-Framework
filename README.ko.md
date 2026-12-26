@@ -191,6 +191,38 @@ if (Scribe.mode == LoadSaveMode.PostLoadInit)
 ~~~
 
 
+## 개별 프리셋 파일 저장 / 불러오기 API
+
+`Lilly.Framework.Application.PresetStorageUtility`는 호스트가 소유한 임의의 `IExposable` 모델을 이름이 있는 XML 프리셋 파일로 저장·불러옵니다. 대상 `ThingDef` 인자를 받지 않으므로 대상 Def가 아직 선택되지 않았거나 전혀 없는 탭 설정, 프리셋 편집기의 전역 선택값에도 사용할 수 있습니다.
+
+- `GetPresetNames(packageId, collectionName)`: 컬렉션의 저장된 프리셋 이름 목록.
+- `Exists(packageId, collectionName, presetName)`: 파일 존재 확인.
+- `Save<T>(packageId, collectionName, name, preset, overwrite)`: `IExposable` 설정 객체 저장. 기본값은 기존 파일 보호이며 덮어쓰기는 명시해야 합니다. 임시 파일을 먼저 기록한 뒤 완료 시 목적 파일로 이동합니다.
+- `Load<T>(packageId, collectionName, name)`: 새 객체로 불러옵니다. 모델의 `ExposeData` / `PostLoadInit`가 필드 기본값과 버전 마이그레이션을 처리해야 합니다.
+- `Rename` / `Delete`: 같은 컬렉션 안에서 이름 변경 및 삭제.
+
+저장 경로는 `Config/LillyFramework/<PackageId>/Presets/<CollectionName>/<PresetName>.xml`입니다. PackageId와 컬렉션을 분리해 소비 모드 간 파일이 섞이지 않게 하고, 컬렉션 이름으로 탭별 프리셋과 전체 프리셋을 구분할 수 있습니다. UI, 프리셋 목록 상태, 적용 대상 및 실제 적용 시점은 호스트 책임입니다. 호출은 RimWorld 메인 스레드의 Scribe 작업 흐름에서 수행해야 합니다.
+
+예시 — 대상 Def를 요구하지 않는 탭 선택값 저장:
+
+```csharp
+string packageId = mod.Content.PackageId;
+string collection = "Tab_" + tabId;
+
+// 탭 설정만 복제해 독립 프리셋 파일로 저장
+EquipmentSettingsProfile snapshot = profile.CreateTabSnapshot(tabId);
+PresetStorageUtility.Save(packageId, collection, presetName, snapshot);
+
+// 프리셋 편집기 등에서 대상 Def 없이 불러와 현재 프로필에 복원
+EquipmentSettingsProfile loaded =
+    PresetStorageUtility.Load<EquipmentSettingsProfile>(
+        packageId, collection, presetName);
+profile.CopyTabFrom(loaded, tabId);
+mod.WriteSettings();
+```
+
+`EquipmentSettingsBackupManager`는 전체 ModSettings / 프리셋 라이브러리 백업용이고, `PresetStorageUtility`는 개별 프리셋 파일용입니다. 두 API의 저장 범위는 서로 다릅니다.
+
 ## 프리셋 라이브러리와 공유 템플릿
 
 기존 단일 EquipmentSettingsProfile 호스트는 기존 API 그대로 사용할 수 있습니다. 대상별로 서로 다른 설정을 적용해야 하는 모드는 EquipmentSettingsPresetHostBase와 EquipmentPresetLibrary를 선택해 사용합니다.

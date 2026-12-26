@@ -94,6 +94,7 @@
 | TASK-32 | DefSelectionUtility에 실제 제작대 필터 및 최종 표시 목록 선택/해제 공통 API 추가 | [x] |
 | TASK-33 | DefSelectionUtility에 모드·카테고리별 전체/일부/미선택 상태 요약 API 추가 | [x] |
 | TASK-34 | RecipeProductCategoryUtility에 생산/수술/기타 유형 분류와 생산물 하위 카테고리 트리 추가 | [x] |
+| TASK-35 | 대상 ThingDef 독립형 IExposable 개별 프리셋 파일 저장/불러오기 API 추가 | [x] |
 
 ## 4. 설계
 
@@ -103,7 +104,8 @@
 - EquipmentSettingsHostBase: Modify용 구현. 원본 Def 캡처/복원 후 공통 적용기를 실행.
 - EquipmentSettingsTabRegistry: 공통 탭과 호스트 탭의 표시 순서를 구성.
 - EquipmentPresetLibrary: 분류·프리셋·기본값·PackageId+DefName 대상 연결·전역 템플릿.
-- EquipmentSettingsBackupManager: 호스트 PackageId별 generic IExposable XML backup.
+- EquipmentSettingsBackupManager: 호스트 PackageId별 전체 ModSettings / 프리셋 라이브러리 generic IExposable XML backup.
+- PresetStorageUtility: PackageId + collection별 named IExposable XML preset CRUD. 저장·불러오기는 target ThingDef에 의존하지 않으므로 전역·탭 설정에도 사용할 수 있다.
 - DefIdentity: PackageId|DefName 안정 키 생성, 레거시 defName 선택값 호환 및 중복 DefName별 키 마이그레이션.
 - DefSelectionUtility: Def 기본 검색 필드, 선택 상태 필터, 모드별 안정 정렬 및 PackageId 그룹화. 작업대 선택은 ThingDef.IsWorkTable을 필수로 확인하고 AllRecipes 요구 여부를 별도 지정한다. 표시 목록 일괄 선택/해제는 전체 Def 목록으로 레거시 키를 마이그레이션한 뒤 최종 UI 표시 목록만 변경한다. 모드·카테고리 선택 요약은 None/Partial/All 3상태 및 개수를 제공하며, 실제 상태 인디케이터 렌더링은 호스트 UI 책임이다.
 - SafeExecutionUtility: 선택적/독립 작업의 예외를 격리하고 fallback 및 중복 로그 정책을 제공한다. 호출자는 반환 bool을 확인해야 하며 필수 작업에는 무조건 적용하지 않는다.
@@ -158,6 +160,7 @@
 | TEST-28 | Def selection worktables / visible selection | 일반 ThingDef 중 IsWorkTable=false 및 AllRecipes가 있는 항목 제외, 레시피 보유 옵션 on/off, 전체 목록 중 검색·모드·선택 필터를 적용한 표시 목록만 선택/해제, 중복 DefName 레거시 키 마이그레이션 | 비작업대는 제외되고 표시된 Def만 변경되며 숨겨진 동명 Def 선택 상태는 유지 | [ ] |
 | TEST-29 | Def group selection summary | 선택 0개, 일부, 전체, 빈 그룹, PackageId 키 및 legacy DefName 입력으로 모드/카테고리 그룹 요약 확인 | None/Partial/All 상태 및 선택 수가 실제 그룹 구성원과 일치하고 입력 컬렉션은 변경되지 않음 | [ ] |
 | TEST-30 | Recipe type/category grouping | Pawn recipe users -> Surgery, products -> Production, specialProducts (Butchery/Smelted/StoneBlocks) -> Production, no outputs -> Other, products without ThingCategory -> Production > no-category, custom classifier override | Recipe types are separated and product category hierarchy appears only under Production without dropping special-output recipes | [ ] |
+| TEST-31 | Generic preset storage | Save/Load of profile and tab snapshot without target Def, package/collection isolation, duplicate save protection, explicit overwrite, list ordering, rename, delete, missing/invalid files, interrupted temp-save cleanup | Only the requested host collection changes; loaded snapshot restores tab values without a target Def dependency | [ ] |
 ## 6. 빌드 검증 결과
 
 - GitHub Actions run `51782660304`에서 .NET SDK 10으로 Release 컴파일 성공.

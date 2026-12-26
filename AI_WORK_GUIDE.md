@@ -47,6 +47,7 @@
 | Source/UI/EquipmentSettingsCommonTabDrawer.cs | 공통 설정 탭 UI |
 | Source/Application/EquipmentSettingsApplier.cs | 기존 ThingDef에 공통 설정 적용, implied RecipeDef 및 캐시 갱신 |
 | Source/Application/EquipmentSettingsBackupManager.cs | PackageId별 generic IExposable XML 백업 / 복원 |
+| Source/Application/PresetStorageUtility.cs | 대상 Def 독립형 IExposable 개별 프리셋 파일 CRUD 및 PackageId/컬렉션별 XML 저장 |
 | Source/Application/EquipmentRecipeUtilities.cs | implied / existing explicit RecipeDef 작업대 일괄 등록 |
 | Source/Application/EquipmentDefCloneService.cs | ThingDef Clone 생성 및 호스트 소유 generated Def 갱신 |
 | Source/UI/EquipmentPresetLibraryWindow.cs | 프리셋 분류, CRUD, 기본값, 대상 할당 및 전체 백업 UI |
@@ -65,6 +66,7 @@
 ## 3. 호스트 통합 정책
 
 - 호스트는 EquipmentSettingsProfile을 자체 ModSettings 또는 프리셋 안에 보관한다.
+- 개별 탭/전역 프리셋 파일은 PresetStorageUtility를 사용한다. 저장 모델은 IExposable이면 되며 대상 ThingDef 선택을 요구하지 않는다. 전체 ModSettings 백업은 EquipmentSettingsBackupManager를 사용한다.
 - 호스트는 IEquipmentSettingsHost를 구현하고 EquipmentSettingsWindow를 연다.
 - 기본 EquipmentSettingsHostBase는 Modify 전용 편의 구현이다. 대상 ThingDef의 원본을 런타임에 한 번 캡처하고 적용할 때마다 원본 복원 후 공통 설정을 적용한다.
 - 단일 프로필 호스트는 Profile을 직접 보관하며 현재 계약을 유지한다.

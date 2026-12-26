@@ -183,6 +183,38 @@ if (Scribe.mode == LoadSaveMode.PostLoadInit)
 ~~~
 
 
+## Individual preset file storage API
+
+`Lilly.Framework.Application.PresetStorageUtility` stores any host-owned `IExposable` model as a named XML preset. It does not accept or require a target `ThingDef`, so it can persist tab settings and global preset-editor selections even when no target Def is selected or the setting has no target Def at all.
+
+- `GetPresetNames(packageId, collectionName)`: list saved names in a collection.
+- `Exists(packageId, collectionName, presetName)`: check whether a preset file exists.
+- `Save<T>(packageId, collectionName, name, preset, overwrite)`: save an `IExposable` model. Existing files are protected by default; replacement must be explicit. Serialization is written to a temporary file before moving into place.
+- `Load<T>(packageId, collectionName, name)`: load into a new instance. The model's `ExposeData` / `PostLoadInit` remains responsible for defaults and schema migrations.
+- `Rename` / `Delete`: rename or remove a preset inside the same collection.
+
+Files are stored at `Config/LillyFramework/<PackageId>/Presets/<CollectionName>/<PresetName>.xml`. PackageId and collection paths isolate different host mods and allow tabs and global presets to use separate collections. The host retains ownership of UI, preset-list state, target selection, and when the loaded data is applied. Call the API from RimWorld's main-thread Scribe flow.
+
+Example — save tab selection data without a target Def:
+
+```csharp
+string packageId = mod.Content.PackageId;
+string collection = "Tab_" + tabId;
+
+// Capture only this tab into an independent snapshot.
+EquipmentSettingsProfile snapshot = profile.CreateTabSnapshot(tabId);
+PresetStorageUtility.Save(packageId, collection, presetName, snapshot);
+
+// Load from a preset editor with no target Def selected.
+EquipmentSettingsProfile loaded =
+    PresetStorageUtility.Load<EquipmentSettingsProfile>(
+        packageId, collection, presetName);
+profile.CopyTabFrom(loaded, tabId);
+mod.WriteSettings();
+```
+
+`EquipmentSettingsBackupManager` backs up the complete ModSettings / preset library, while `PresetStorageUtility` stores individual named presets. They serve different storage scopes.
+
 ## Preset libraries and shared templates
 
 Existing hosts that use a single EquipmentSettingsProfile can keep the original API. Hosts that need different settings per target can opt into EquipmentSettingsPresetHostBase and EquipmentPresetLibrary.
