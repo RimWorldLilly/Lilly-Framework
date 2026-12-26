@@ -11,6 +11,17 @@
   <LillyFramework_Paste>Paste</LillyFramework_Paste>
   <LillyFramework_SaveTemplate>Save</LillyFramework_SaveTemplate>
   <LillyFramework_LoadTemplate>Load</LillyFramework_LoadTemplate>
+  <LillyFramework_TabApplyEnabled>Include in apply</LillyFramework_TabApplyEnabled>
+  <LillyFramework_TabApplyDisabled>Exclude from apply</LillyFramework_TabApplyDisabled>
+  <LillyFramework_TabApplyEnabledTooltip>Include this tab when applying all enabled tabs.</LillyFramework_TabApplyEnabledTooltip>
+  <LillyFramework_TabApplyDisabledTooltip>Exclude this tab when applying all enabled tabs.</LillyFramework_TabApplyDisabledTooltip>
+  <LillyFramework_ApplyCurrentTab>Apply current tab</LillyFramework_ApplyCurrentTab>
+  <LillyFramework_ApplyCurrentTabTooltip>Apply only the current tab while preserving changes from tabs applied earlier.</LillyFramework_ApplyCurrentTabTooltip>
+  <LillyFramework_ApplyEnabledTabs>Apply enabled tabs</LillyFramework_ApplyEnabledTabs>
+  <LillyFramework_ApplyEnabledTabsTooltip>Reapply only tabs marked Include in apply. Changes from excluded tabs are restored to their original values.</LillyFramework_ApplyEnabledTabsTooltip>
+  <LillyFramework_ApplyStatus>Selected targets: {0} | Included tabs: {1}</LillyFramework_ApplyStatus>
+  <LillyFramework_CurrentTabApplyComplete>Applied {0} to {1} targets. Previously applied tabs were preserved.</LillyFramework_CurrentTabApplyComplete>
+  <LillyFramework_EnabledTabsApplyComplete>Applied enabled tab settings to {0} targets.</LillyFramework_EnabledTabsApplyComplete>
   <LillyFramework_NoTemplates>No saved templates.</LillyFramework_NoTemplates>
   <LillyFramework_SelectedTargetCount>Selected targets: {0}</LillyFramework_SelectedTargetCount>
   <LillyFramework_Apply>Save and apply</LillyFramework_Apply>
