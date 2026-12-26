@@ -164,7 +164,7 @@
 | TEST-30 | Recipe type/category grouping | Pawn recipe users -> Surgery, products -> Production, specialProducts (Butchery/Smelted/StoneBlocks) -> Production, no outputs -> Other, products without ThingCategory -> Production > no-category, custom classifier override | Recipe types are separated and product category hierarchy appears only under Production without dropping special-output recipes | [ ] |
 | TEST-31 | Generic preset storage | Save/Load of profile and tab snapshot without target Def, package/collection isolation, duplicate save protection, explicit overwrite, list ordering, rename, delete, missing/invalid files, interrupted temp-save cleanup | Only the requested host collection changes; loaded snapshot restores tab values without a target Def dependency | [ ] |
 | TEST-32 | AI usage documentation | 기능별 SKILL.md의 클래스·메서드·책임 경계를 Source와 대조하고 README/AI_WORK_GUIDE 링크 및 Bill API 상태 확인 | 문서 링크와 API 사용 절차가 현재 main 구현과 일치 | [x] 2026-12-26, 문서 및 소스 대조 완료 |
-| TEST-33 | Common list navigation and active-state filters | 각 공통 목록에서 All/Enabled/Disabled 전환, 모드 필터, 카테고리 계층(ThingCategoryDef / StatCategoryDef), 항목 체크, 제작 재료 수량, 태그 카테고리 병합, 누락 저장 항목 보존, TargetPicker 필터를 확인 | 목록별 필터 상태가 서로 독립적이고 보기 필터가 프로필 값에 영향을 주지 않으며, 선택·수량 편집 및 누락값 보존이 정상 | [~] CI Release 빌드 및 실제 게임 UI 검증 대기 |
+| TEST-33 | Common list navigation and active-state filters | 각 공통 목록에서 All/Enabled/Disabled 전환, 모드 필터, 카테고리 계층(ThingCategoryDef / StatCategoryDef), 항목 체크, 제작 재료 수량, 태그 카테고리 병합, 누락 저장 항목 보존, TargetPicker 필터를 확인 | 목록별 필터 상태가 서로 독립적이고 보기 필터가 프로필 값에 영향을 주지 않으며, 선택·수량 편집 및 누락값 보존이 정상 | [~] GitHub Actions Release 빌드 성공(0 warning / 0 error); 실제 RimWorld UI·세이브 검증 대기 |
 ## 6. 빌드 검증 결과
 
 - GitHub Actions run `51782660304`에서 .NET SDK 10으로 Release 컴파일 성공.

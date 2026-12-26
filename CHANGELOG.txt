@@ -1,3 +1,6 @@
+v1.1.88
+- [문서/검증] 공통 선택기 Release CI 성공 결과와 미완료 게임 내 검증 범위를 plan.md에 반영
+
 v1.1.87
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
