@@ -720,8 +720,15 @@ namespace Lilly.Framework.UI
                 else
                 {
                     bool next = active;
-                    Widgets.CheckboxLabeled(new Rect(row.x + 4f, row.y, row.width - 8f, row.height),
-                        item.Label + (item.IsMissing ? string.Empty : " [" + item.Key + "]"), ref next);
+                    const float checkboxSize = 24f;
+                    float checkboxY = row.y + Mathf.Max(0f, (row.height - checkboxSize) * 0.5f);
+                    Widgets.Checkbox(new Vector2(row.x + 4f, checkboxY), ref next);
+                    Rect labelRect = new Rect(
+                        row.x + checkboxSize + 8f, row.y + 2f,
+                        Mathf.Max(0f, row.width - checkboxSize - 16f), row.height - 4f);
+                    string label = item.Label
+                        + (item.IsMissing ? string.Empty : " [" + item.Key + "]");
+                    Widgets.Label(labelRect, Text.ClampTextWithEllipsis(labelRect, label));
                     if (next != active) change(next);
                 }
 
