@@ -120,3 +120,44 @@ EquipmentPresetLibrary는 EquipmentSettingsPresetHostBase와 함께 사용합니
 - [ ] 기존 파일 덮어쓰기는 명시적 사용자 동의 또는 정책 후에만 수행.
 - [ ] Scribe 작업을 메인 스레드에서 순차 수행.
 - [ ] 로드한 객체를 실제 설정에 반영하고 호스트 ModSettings를 저장.
+
+## 5. 현재 세이브 파일에 데이터 저장
+
+네임스페이스: **Lilly.Framework.Application**
+
+소스: `Source/Application/SaveGameDataStorage.cs`
+
+`SaveGameDataStorage`는 `GameComponent`를 통해 값을 현재 RimWorld 세이브 파일(`.rws`) 안에 저장합니다. 다른 세이브를 불러오면 해당 세이브에 저장된 데이터만 조회됩니다. `PresetStorageUtility`와 달리 `Config` 폴더에 파일을 만들지 않습니다.
+
+~~~csharp
+SaveGameDataStorage.Save(mod.Content.PackageId, "EquipmentProfiles", "CurrentProfile", profileSnapshot);
+
+if (SaveGameDataStorage.TryLoad<EquipmentSettingsProfile>(
+    mod.Content.PackageId, "EquipmentProfiles", "CurrentProfile",
+    out EquipmentSettingsProfile loaded))
+{
+    currentProfile.CopyAllFrom(loaded);
+    mod.WriteSettings();
+}
+~~~
+
+주요 메서드:
+- `HasActiveGame`: 현재 게임 실행 여부.
+- `Save<T>(packageId, collectionName, key, data)`: 현재 세이브에 값을 추가하거나 같은 키를 교체.
+- `TryLoad<T>(packageId, collectionName, key, out data)`: 키가 없으면 false.
+- `Load<T>(packageId, collectionName, key)`: 필수 데이터가 없으면 예외.
+- `GetKeys(packageId, collectionName)`: 컬렉션의 키 목록.
+- `Delete(packageId, collectionName, key)`: 한 항목 삭제.
+
+주의:
+- `Save`는 GameComponent의 메모리 상태를 갱신합니다. 실제 `.rws` 반영은 일반 저장 또는 자동 저장 시점입니다.
+- 객체 참조를 보관하므로 원본 변경과 분리하려면 별도 스냅샷을 전달합니다.
+- 저장 타입은 `IExposable` 및 공개 기본 생성자가 필요합니다. 타입을 선언한 모드가 빠지면 복원할 수 없으므로 프레임워크 또는 필수 호스트 어셈블리의 모델을 권장합니다.
+- 현재 게임이 없으면 저장소 API는 예외를 던집니다. 사용자 전체 설정에는 `PresetStorageUtility`를 사용합니다.
+- Scribe 작업은 메인 스레드에서 실행하고 중첩하거나 병렬 실행하지 않습니다.
+
+### 공통 장비 설정 창의 템플릿 동작
+
+공통 탭, 제작 재료 목록, 일반 목록 및 공통 스탯 저장 / 불러오기 버튼은 게임 진행 중 `EquipmentSettingsSaveTemplateStorage`를 사용합니다. 템플릿은 PackageId별로 GameComponent에 보관되므로 세이브마다 독립됩니다. 각 세이브에서 처음 창을 열 때 기존 호스트 ModSettings 템플릿을 한 번 가져옵니다. 활성 게임이 없는 메인 메뉴에서는 기존 ModSettings 저장소를 사용합니다.
+
+`EquipmentPresetLibrary`와 호스트의 활성 프로필 자체는 여전히 소비 모드의 ModSettings 데이터입니다. 이 API가 소비 모드의 프로필 저장 방식을 자동 변경하지는 않습니다.

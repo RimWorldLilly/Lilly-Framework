@@ -154,7 +154,8 @@ namespace Lilly.Framework.UI
                 profile.ComparisonDefPackageId = string.Empty;
             }
 
-            if (context.Host is IEquipmentSettingsPresetLibraryHost presetHost)
+            EquipmentSharedTemplateLibrary commonTemplates = GetTemplateLibrary(context);
+            if (commonTemplates != null)
             {
                 float templateX = rect.x + compareWidth + 68f;
                 float nameWidth = Mathf.Clamp(rect.width - (templateX - rect.x) - 150f, 95f, 160f);
@@ -164,7 +165,7 @@ namespace Lilly.Framework.UI
                 if (Widgets.ButtonText(new Rect(buttonX, toolY, 65f, 24f),
                     "LillyFramework_SaveCommonStats".Translate()))
                 {
-                    presetHost.PresetLibrary.SharedTemplates.SaveCommonStats(profile, commonStatTemplateNameBuffer);
+                    commonTemplates.SaveCommonStats(profile, commonStatTemplateNameBuffer);
                     hostWriteSettings(context);
                     commonStatTemplateNameBuffer = string.Empty;
                 }
@@ -172,10 +173,10 @@ namespace Lilly.Framework.UI
                 if (Widgets.ButtonText(new Rect(buttonX, toolY, 66f, 24f),
                     "LillyFramework_LoadCommonStats".Translate()))
                 {
-                    List<FloatMenuOption> options = presetHost.PresetLibrary.SharedTemplates.CommonStatTemplates
+                    List<FloatMenuOption> options = commonTemplates.CommonStatTemplates
                         .Select(item => new FloatMenuOption(item.Name, () =>
                         {
-                            presetHost.PresetLibrary.SharedTemplates.ApplyCommonStats(profile, item.Id);
+                            commonTemplates.ApplyCommonStats(profile, item.Id);
                             hostWriteSettings(context);
                         })).ToList();
                     if (options.Count == 0)
@@ -334,6 +335,22 @@ namespace Lilly.Framework.UI
             context?.Host?.WriteSettings();
         }
 
+        private static EquipmentSharedTemplateLibrary GetTemplateLibrary(EquipmentSettingsContext context)
+        {
+            if (context?.Host == null)
+                return null;
+            if (EquipmentSettingsSaveTemplateStorage.TryGetForCurrentGame(
+                context.Host, out EquipmentSharedTemplateLibrary saveTemplates))
+                return saveTemplates;
+            if (context.Host is IEquipmentSettingsPresetLibraryHost presetHost
+                && presetHost.PresetLibrary != null)
+            {
+                presetHost.PresetLibrary.EnsureDefaults();
+                return presetHost.PresetLibrary.SharedTemplates;
+            }
+            return null;
+        }
+
         private static string ModeLabel(EquipmentStatMode mode)
         {
             switch (mode)
@@ -416,39 +433,34 @@ namespace Lilly.Framework.UI
         }
 
         private static void DrawListTemplateToolbar(
-            Rect rect,
-            string listType,
-            List<string> values,
-            EquipmentSettingsContext context)
+            Rect rect, string listType, List<string> values, EquipmentSettingsContext context)
         {
-            if (!(context?.Host is IEquipmentSettingsPresetLibraryHost host))
+            EquipmentSharedTemplateLibrary templates = GetTemplateLibrary(context);
+            if (templates == null)
                 return;
-
             if (!ListTemplateNameBuffers.TryGetValue(listType, out string name))
                 ListTemplateNameBuffers[listType] = name = string.Empty;
             float nameWidth = Mathf.Clamp(rect.width * 0.42f, 100f, 180f);
             name = Widgets.TextField(new Rect(rect.x, rect.y, nameWidth, rect.height), name);
             ListTemplateNameBuffers[listType] = name;
             float x = rect.x + nameWidth + 5f;
-            if (Widgets.ButtonText(new Rect(x, rect.y, 68f, rect.height),
-                "LillyFramework_SaveTemplate".Translate()))
+            if (Widgets.ButtonText(new Rect(x, rect.y, 68f, rect.height), "LillyFramework_SaveTemplate".Translate()))
             {
-                host.PresetLibrary.SharedTemplates.SaveListTemplate(listType, name, values);
-                host.WriteSettings();
+                templates.SaveListTemplate(listType, name, values);
+                hostWriteSettings(context);
                 ListTemplateNameBuffers[listType] = string.Empty;
             }
             x += 72f;
-            if (Widgets.ButtonText(new Rect(x, rect.y, 74f, rect.height),
-                "LillyFramework_LoadTemplate".Translate()))
+            if (Widgets.ButtonText(new Rect(x, rect.y, 74f, rect.height), "LillyFramework_LoadTemplate".Translate()))
             {
-                List<EquipmentNamedListTemplate> templates = host.PresetLibrary.SharedTemplates.ListTemplates
+                List<EquipmentNamedListTemplate> templateItems = templates.ListTemplates
                     .Where(item => item.ListType == listType).ToList();
-                List<FloatMenuOption> options = templates.Select(item =>
+                List<FloatMenuOption> options = templateItems.Select(item =>
                     new FloatMenuOption(item.Name, () =>
                     {
                         values.Clear();
                         values.AddRange(item.Values ?? new List<string>());
-                        host.WriteSettings();
+                        hostWriteSettings(context);
                     })).ToList();
                 if (options.Count == 0)
                     options.Add(new FloatMenuOption("LillyFramework_NoTemplates".Translate(), null));
@@ -457,13 +469,11 @@ namespace Lilly.Framework.UI
         }
 
         private static void DrawCraftingCostTemplateToolbar(
-            Rect rect,
-            EquipmentSettingsProfile profile,
-            EquipmentSettingsContext context)
+            Rect rect, EquipmentSettingsProfile profile, EquipmentSettingsContext context)
         {
-            if (!(context?.Host is IEquipmentSettingsPresetLibraryHost host))
+            EquipmentSharedTemplateLibrary templates = GetTemplateLibrary(context);
+            if (templates == null)
                 return;
-
             const string listType = "CraftingMaterials";
             if (!ListTemplateNameBuffers.TryGetValue(listType, out string name))
                 ListTemplateNameBuffers[listType] = name = string.Empty;
@@ -471,26 +481,24 @@ namespace Lilly.Framework.UI
             name = Widgets.TextField(new Rect(rect.x, rect.y, nameWidth, rect.height), name);
             ListTemplateNameBuffers[listType] = name;
             float x = rect.x + nameWidth + 5f;
-            if (Widgets.ButtonText(new Rect(x, rect.y, 68f, rect.height),
-                "LillyFramework_SaveTemplate".Translate()))
+            if (Widgets.ButtonText(new Rect(x, rect.y, 68f, rect.height), "LillyFramework_SaveTemplate".Translate()))
             {
-                host.PresetLibrary.SharedTemplates.SaveCraftingCostTemplate(name, profile.CraftingCosts);
-                host.WriteSettings();
+                templates.SaveCraftingCostTemplate(name, profile.CraftingCosts);
+                hostWriteSettings(context);
                 ListTemplateNameBuffers[listType] = string.Empty;
             }
             x += 72f;
-            if (Widgets.ButtonText(new Rect(x, rect.y, 74f, rect.height),
-                "LillyFramework_LoadTemplate".Translate()))
+            if (Widgets.ButtonText(new Rect(x, rect.y, 74f, rect.height), "LillyFramework_LoadTemplate".Translate()))
             {
-                List<EquipmentNamedListTemplate> templates = host.PresetLibrary.SharedTemplates.ListTemplates
+                List<EquipmentNamedListTemplate> templateItems = templates.ListTemplates
                     .Where(item => item.ListType == listType).ToList();
-                List<FloatMenuOption> options = templates.Select(item =>
+                List<FloatMenuOption> options = templateItems.Select(item =>
                     new FloatMenuOption(item.Name, () =>
                     {
                         profile.CraftingCosts = (item.CraftingCosts ?? new List<EquipmentCraftingCost>())
                             .Where(cost => cost != null)
                             .Select(cost => new EquipmentCraftingCost(cost.ThingDefName, cost.Count)).ToList();
-                        host.WriteSettings();
+                        hostWriteSettings(context);
                     })).ToList();
                 if (options.Count == 0)
                     options.Add(new FloatMenuOption("LillyFramework_NoTemplates".Translate(), null));
@@ -598,7 +606,7 @@ namespace Lilly.Framework.UI
             Func<string, string> missingItemLabel = null,
             bool showBulkActions = true)
         {
-            if (useListTemplateToolbar && context != null && context.Host is IEquipmentSettingsPresetLibraryHost)
+            if (useListTemplateToolbar && GetTemplateLibrary(context) != null)
             {
                 DrawListTemplateToolbar(new Rect(rect.x, topY, rect.width, 24f),
                     templateListType ?? key, selected ?? new List<string>(), context);
@@ -730,7 +738,7 @@ namespace Lilly.Framework.UI
                 return;
             }
             DrawSearchRow(rect, ref y, "Materials", context, out string search);
-            if (context.Host is IEquipmentSettingsPresetLibraryHost)
+            if (GetTemplateLibrary(context) != null)
             {
                 DrawCraftingCostTemplateToolbar(new Rect(rect.x, y, rect.width, 24f), profile, context);
                 y += 28f;
@@ -905,7 +913,7 @@ namespace Lilly.Framework.UI
             DrawModeRow(rect.width, ref y, "ApparelLayerDef", () => profile.ApparelLayerMode,
                 value => profile.ApparelLayerMode = value);
             DrawSearchRow(rect, ref y, "ApparelLayers", context, out string search);
-            if (context.Host is IEquipmentSettingsPresetLibraryHost)
+            if (GetTemplateLibrary(context) != null)
             {
                 DrawListTemplateToolbar(new Rect(rect.x, y, rect.width, 24f),
                     "ApparelLayerDef", profile.ApparelLayerDefNames, context);

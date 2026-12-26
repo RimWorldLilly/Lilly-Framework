@@ -16,7 +16,7 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 선택적 커스텀 ApparelLayerDef 등록 및 Def별 drawOrder.
 - 공통 선택 목록마다 전체 / 활성화됨 / 비활성화됨 상태 필터 제공. 공개 ModCategoryTreeDrawer로 모드 열, 계층을 들여쓴 카테고리 트리, 항목 열을 한 번에 렌더링합니다. 부모 카테고리 선택 시 모든 하위 항목을 표시하며, 모드별 필터와 선택 수 요약을 공통 처리합니다. 카테고리가 없는 목록은 카테고리 열을 생략하고, 누락된 저장 항목도 기본 보기에서 보존·표시합니다.
 - 공통 대상 선택기의 모드·카테고리·항목 3열 탐색, 부분 선택 표시 및 가상화된 의류 타일 그리드.
-- 탭별 복사 / 붙여넣기와 프리셋 전체에서 공유하는 탭·목록·공통 스탯 템플릿.
+- 탭별 복사 / 붙여넣기와 세이브별 탭·목록·제작 재료·공통 스탯 템플릿 저장 / 불러오기. 활성 게임의 템플릿은 GameComponent를 통해 해당 .rws 세이브에 저장하며, 기존 ModSettings 템플릿은 세이브 최초 접근 시 한 번 가져옵니다.
 - 카테고리·프리셋 라이브러리, 대상 Def별 프리셋 연결 및 기본 프리셋.
 - PackageId별 XML 전체 설정 백업 / 복원.
 - 비교 Def의 Base / Factor / Offset 값 미리보기.
@@ -284,6 +284,12 @@ mod.WriteSettings();
 ```
 
 `EquipmentSettingsBackupManager`는 전체 ModSettings / 프리셋 라이브러리 백업용이고, `PresetStorageUtility`는 개별 프리셋 파일용입니다. 두 API의 저장 범위는 서로 다릅니다.
+
+## 세이브별 데이터 저장
+
+`Lilly.Framework.Application.SaveGameDataStorage`는 `GameComponent` 기반으로 `IExposable` 데이터를 현재 게임 세이브에 저장합니다. 각 세이브가 자체 데이터를 가지므로 다른 세이브를 불러오면 그 세이브의 값이 복원됩니다. 이 API는 Config 파일을 만드는 `PresetStorageUtility`와 다릅니다.
+
+공통 장비 설정 창의 탭 / 재료 / 목록 / 공통 스탯 템플릿 저장·불러오기는 활성 게임 중 PackageId별 세이브 저장소를 사용합니다. 첫 접근 때 기존 ModSettings 템플릿을 한 번 가져옵니다. 실제 세이브 파일 반영은 일반 저장 또는 자동 저장 시점에 이뤄집니다. 활성 프로필과 EquipmentPresetLibrary 자체의 저장 위치는 계속 호스트 ModSettings이며, 소비 모드가 원한다면 별도로 SaveGameDataStorage와 연결해야 합니다.
 
 ## 프리셋 라이브러리와 공유 템플릿
 

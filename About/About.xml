@@ -21,10 +21,10 @@
   </loadAfter>
   <description><![CDATA[
 [한국어]
-Lilly Framework는 RimWorld 1.7 공통 모드 기능 프레임워크입니다. 장비·의류 설정, PackageId 기반 Def 식별·해석·선택, 실패 격리, 레시피 생산·수술·기타 유형 분류 및 제품 카테고리 계층, GraphicData·RecipeMakerProperties·ThingFilter 복제, ThingCategoryDef 계층, StorytellerDef 설정, 신규 Bill 반복 기본값 및 수송 적재 선택 유틸리티, 대상 Def 독립형 개별 프리셋 파일 저장·불러오기, 프리셋·백업, Modify/Clone 및 AI 소비 모드 통합용 기능별 API 스킬 문서를 제공합니다. 공통 설정 선택 목록은 목록별 전체·활성화·비활성화 필터를 제공하며, 공개 ModCategoryTreeDrawer로 모드·들여쓰기 계층 카테고리·항목 3열 UI를 다른 창에서도 재사용할 수 있습니다. 부모 카테고리를 선택하면 하위 카테고리의 항목까지 표시합니다. 적용 대상 선택기도 좌우 분할 패널이 아닌 공통 설정 탭으로 제공되며, ThingCategory 계층별 3열 탐색과 Def 아이콘 타일 그리드, 그룹별 부분 선택 상태 및 현재 표시 항목 일괄 선택을 지원합니다.
+Lilly Framework는 RimWorld 1.7 공통 모드 기능 프레임워크입니다. 장비·의류 설정, PackageId 기반 Def 식별·해석·선택, 실패 격리, 레시피 생산·수술·기타 유형 분류 및 제품 카테고리 계층, GraphicData·RecipeMakerProperties·ThingFilter 복제, ThingCategoryDef 계층, StorytellerDef 설정, 신규 Bill 반복 기본값 및 수송 적재 선택 유틸리티, 대상 Def 독립형 개별 프리셋 파일 저장·불러오기, 현재 세이브별 GameComponent 데이터 및 템플릿 저장·불러오기, 프리셋·백업, Modify/Clone 및 AI 소비 모드 통합용 기능별 API 스킬 문서를 제공합니다. 공통 설정 선택 목록은 목록별 전체·활성화·비활성화 필터를 제공하며, 공개 ModCategoryTreeDrawer로 모드·들여쓰기 계층 카테고리·항목 3열 UI를 다른 창에서도 재사용할 수 있습니다. 부모 카테고리를 선택하면 하위 카테고리의 항목까지 표시합니다. 적용 대상 선택기도 좌우 분할 패널이 아닌 공통 설정 탭으로 제공되며, ThingCategory 계층별 3열 탐색과 Def 아이콘 타일 그리드, 그룹별 부분 선택 상태 및 현재 표시 항목 일괄 선택을 지원합니다.
 
 [English]
-Lilly Framework is a shared common-feature framework for RimWorld 1.7 mods. It provides equipment and apparel settings, PackageId-based Def identity, resolution and selection, failure-isolated execution, recipe production/surgery/other classification and product category hierarchy, GraphicData, RecipeMakerProperties and ThingFilter cloning, ThingCategoryDef hierarchy, StorytellerDef configuration, new Bill repeat defaults, transport cargo selection utilities, target-Def-independent individual preset file storage, presets, backups, Modify/Clone helpers, and feature-specific API skill guides for AI integrations. Common selection lists provide per-list All / Enabled / Disabled filters. The public ModCategoryTreeDrawer exposes reusable three-column mod / indented hierarchical category / item navigation, including descendant-item filtering when a parent category is selected. The target picker is a shared settings tab with hierarchical category navigation, a Def-icon tile grid, tri-state group selection, and bulk actions scoped to visible targets.
+Lilly Framework is a shared common-feature framework for RimWorld 1.7 mods. It provides equipment and apparel settings, PackageId-based Def identity, resolution and selection, failure-isolated execution, recipe production/surgery/other classification and product category hierarchy, GraphicData, RecipeMakerProperties and ThingFilter cloning, ThingCategoryDef hierarchy, StorytellerDef configuration, new Bill repeat defaults, transport cargo selection utilities, target-Def-independent individual preset file storage, per-save GameComponent data and template storage, presets, backups, Modify/Clone helpers, and feature-specific API skill guides for AI integrations. Common selection lists provide per-list All / Enabled / Disabled filters. The public ModCategoryTreeDrawer exposes reusable three-column mod / indented hierarchical category / item navigation, including descendant-item filtering when a parent category is selected. The target picker is a shared settings tab with hierarchical category navigation, a Def-icon tile grid, tri-state group selection, and bulk actions scoped to visible targets.
 
 More details:
 한국어: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/README.ko.md
@@ -38,10 +38,10 @@ https://github.com/RimWorldLilly/Lilly-Framework
 라이선스: GNU General Public License v3.0 only (GPL-3.0-only)
 라이선스 전문: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/LICENSE
 
-[Copyright & License]
+[Copyright and License]
 Copyright holder: Copyright (C) 2026 Lilly
 License: GNU General Public License v3.0 only (GPL-3.0-only)
 Full license text: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/LICENSE
 ]]></description>
-  <modVersion IgnoreIfNoMatchingField="True">1.1.106</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">1.1.107</modVersion>
 </ModMetaData>

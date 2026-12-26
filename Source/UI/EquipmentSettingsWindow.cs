@@ -797,18 +797,26 @@ namespace Lilly.Framework.UI
                 string name = (templateNameBuffer ?? string.Empty).Trim();
                 if (name.Length == 0)
                     name = tab.Label + " " + DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
-                List<EquipmentSettingsTemplate> templateStore =
-                    host is IEquipmentSettingsPresetLibraryHost presetHost
-                        ? presetHost.PresetLibrary.SharedTemplates.TabTemplates
-                        : host.Profile.Templates;
-                templateStore.RemoveAll(item => item.TabId == tab.Id
-                    && string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
-                templateStore.Add(new EquipmentSettingsTemplate
+                if (EquipmentSettingsSaveTemplateStorage.TryGetForCurrentGame(
+                    host, out EquipmentSharedTemplateLibrary saveTemplates))
                 {
-                    Name = name,
-                    TabId = tab.Id,
-                    Snapshot = host.Profile.CreateTabSnapshot(tab.Id)
-                });
+                    saveTemplates.SaveTabTemplate(host.Profile, tab.Id, name);
+                }
+                else
+                {
+                    List<EquipmentSettingsTemplate> templateStore =
+                        host is IEquipmentSettingsPresetLibraryHost presetHost
+                            ? presetHost.PresetLibrary.SharedTemplates.TabTemplates
+                            : host.Profile.Templates;
+                    templateStore.RemoveAll(item => item.TabId == tab.Id
+                        && string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
+                    templateStore.Add(new EquipmentSettingsTemplate
+                    {
+                        Name = name,
+                        TabId = tab.Id,
+                        Snapshot = host.Profile.CreateTabSnapshot(tab.Id)
+                    });
+                }
                 templateNameBuffer = string.Empty;
                 host.WriteSettings();
             }
@@ -817,10 +825,18 @@ namespace Lilly.Framework.UI
             if (Widgets.ButtonText(new Rect(x, rect.y, buttonWidth, rect.height),
                 "LillyFramework_LoadTemplate".Translate()))
             {
-                List<EquipmentSettingsTemplate> templateStore =
-                    host is IEquipmentSettingsPresetLibraryHost presetHost
+                List<EquipmentSettingsTemplate> templateStore;
+                if (EquipmentSettingsSaveTemplateStorage.TryGetForCurrentGame(
+                    host, out EquipmentSharedTemplateLibrary saveTemplates))
+                {
+                    templateStore = saveTemplates.TabTemplates;
+                }
+                else
+                {
+                    templateStore = host is IEquipmentSettingsPresetLibraryHost presetHost
                         ? presetHost.PresetLibrary.SharedTemplates.TabTemplates
                         : host.Profile.Templates;
+                }
                 List<EquipmentSettingsTemplate> templates = templateStore
                     .Where(item => item.TabId == tab.Id).ToList();
                 List<FloatMenuOption> options = templates.Select(item =>
