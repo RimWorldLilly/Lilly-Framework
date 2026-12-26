@@ -125,4 +125,5 @@
   <LillyFramework_TargetPickerAllCategoriesTooltip>선택한 모드와 현재 검색 결과에서 사용할 수 있는 모든 카테고리입니다.</LillyFramework_TargetPickerAllCategoriesTooltip>
   <LillyFramework_TargetPickerUncategorizedTooltip>ThingCategoryDef가 지정되지 않은 항목입니다.</LillyFramework_TargetPickerUncategorizedTooltip>
   <LillyFramework_TargetPickerSelectionTooltip>선택: {0} / {1}</LillyFramework_TargetPickerSelectionTooltip>
+  <LillyFramework_TabTargets>적용 대상</LillyFramework_TabTargets>
 </LanguageData>
