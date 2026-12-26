@@ -335,10 +335,10 @@ namespace Lilly.Framework.UI
 
                 List<ModCategoryTreeItem<TValue>> normalItems = filtered
                     .Where(item => !item.IsMissing).ToList();
-                List<ModCategoryTreeItem<TValue>> missingItems = filtered
+                List<ModCategoryTreeItem<TValue>> preparedMissingItems = filtered
                     .Where(item => item.IsMissing).ToList();
 
-                List<KeyValuePair<string, List<ModCategoryTreeItem<TValue>>>> modGroups = normalItems
+                List<KeyValuePair<string, List<ModCategoryTreeItem<TValue>>>> preparedModGroups = normalItems
                     .GroupBy(item => item.ModKey, StringComparer.Ordinal)
                     .Select(group => new KeyValuePair<string, List<ModCategoryTreeItem<TValue>>>(
                         group.Key, group.GroupBy(item => item.Key, StringComparer.Ordinal)
@@ -348,34 +348,34 @@ namespace Lilly.Framework.UI
                     .ToList();
 
                 if (state.SelectedModKey != ModCategoryTreeState.AllModsKey
-                    && !modGroups.Any(group => group.Key == state.SelectedModKey))
+                    && !preparedModGroups.Any(group => group.Key == state.SelectedModKey))
                     state.SelectedModKey = ModCategoryTreeState.AllModsKey;
 
-                List<ModCategoryTreeItem<TValue>> modScoped = state.SelectedModKey == ModCategoryTreeState.AllModsKey
+                List<ModCategoryTreeItem<TValue>> preparedModScoped = state.SelectedModKey == ModCategoryTreeState.AllModsKey
                     ? normalItems
                     : normalItems.Where(item => item.ModKey == state.SelectedModKey).ToList();
 
-                HashSet<string> includedCategoryKeys = CollectVisibleCategoryKeys(modScoped, nodes);
-                List<CategoryRow> categoryRows = BuildCategoryRows(
-                    includedCategoryKeys, nodes, modScoped);
-                bool hasUncategorized = modScoped.Any(item => item.CategoryKeys.Count == 0);
-                if (hasUncategorized && includedCategoryKeys.Count > 0)
-                    categoryRows.Add(new CategoryRow
+                HashSet<string> preparedCategoryKeys = CollectVisibleCategoryKeys(preparedModScoped, nodes);
+                List<CategoryRow> preparedCategoryRows = BuildCategoryRows(
+                    preparedCategoryKeys, nodes, preparedModScoped);
+                bool hasUncategorized = preparedModScoped.Any(item => item.CategoryKeys.Count == 0);
+                if (hasUncategorized && preparedCategoryKeys.Count > 0)
+                    preparedCategoryRows.Add(new CategoryRow
                     {
                         Key = ModCategoryTreeState.UncategorizedKey,
                         Label = "LillyFramework_Uncategorized".Translate(),
                         Depth = 0,
-                        ItemKeys = modScoped.Where(item => item.CategoryKeys.Count == 0)
+                        ItemKeys = preparedModScoped.Where(item => item.CategoryKeys.Count == 0)
                             .Select(item => item.Key).Distinct(StringComparer.Ordinal).ToList()
                     });
 
                 navigation = new PreparedNavigation<TValue>
                 {
-                    MissingItems = missingItems,
-                    ModGroups = modGroups,
-                    ModScopedItems = modScoped,
-                    IncludedCategoryKeys = includedCategoryKeys,
-                    CategoryRows = categoryRows
+                    MissingItems = preparedMissingItems,
+                    ModGroups = preparedModGroups,
+                    ModScopedItems = preparedModScoped,
+                    IncludedCategoryKeys = preparedCategoryKeys,
+                    CategoryRows = preparedCategoryRows
                 };
 
                 if (canCacheNavigation)
