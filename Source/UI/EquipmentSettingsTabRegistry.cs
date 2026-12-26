@@ -84,6 +84,7 @@ namespace Lilly.Framework.UI
 
         private static readonly List<CommonTabDefinition> CommonTabs = new List<CommonTabDefinition>
         {
+            new CommonTabDefinition { Id = EquipmentSettingsTabIds.TargetPicker, LabelKey = "LillyFramework_TabTargets", Feature = EquipmentSettingsFeatures.TargetPicker },
             new CommonTabDefinition { Id = EquipmentSettingsTabIds.General, LabelKey = "LillyFramework_TabGeneral", Feature = EquipmentSettingsFeatures.General },
             new CommonTabDefinition { Id = EquipmentSettingsTabIds.Stats, LabelKey = "LillyFramework_TabStats", Feature = EquipmentSettingsFeatures.Stats },
             new CommonTabDefinition { Id = EquipmentSettingsTabIds.ThingCategories, LabelKey = "LillyFramework_TabThingCategories", Feature = EquipmentSettingsFeatures.ThingCategories },
