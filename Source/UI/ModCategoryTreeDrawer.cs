@@ -97,6 +97,11 @@ namespace Lilly.Framework.UI
         internal object CachedSortedItems;
         internal object CachedCategorySource;
         internal object CachedCategoryLookup;
+        internal object CachedNavigationItemSource;
+        internal object CachedNavigationCategorySource;
+        internal string CachedNavigationModKey;
+        internal string CachedNavigationSearch;
+        internal object CachedNavigationData;
 
         /// <summary>
         /// Invalidates prepared item ordering and category lookup data after the caller
@@ -108,6 +113,11 @@ namespace Lilly.Framework.UI
             CachedSortedItems = null;
             CachedCategorySource = null;
             CachedCategoryLookup = null;
+            CachedNavigationItemSource = null;
+            CachedNavigationCategorySource = null;
+            CachedNavigationModKey = null;
+            CachedNavigationSearch = null;
+            CachedNavigationData = null;
         }
 
         /// <summary>
@@ -217,6 +227,17 @@ namespace Lilly.Framework.UI
             public List<string> ItemKeys;
         }
 
+        private sealed class PreparedNavigation<TValue>
+        {
+            public List<ModCategoryTreeItem<TValue>> NormalItems;
+            public List<ModCategoryTreeItem<TValue>> MissingItems;
+            public List<KeyValuePair<string, List<ModCategoryTreeItem<TValue>>>> ModGroups;
+            public List<ModCategoryTreeItem<TValue>> ModScopedItems;
+            public HashSet<string> IncludedCategoryKeys;
+            public List<CategoryRow> CategoryRows;
+            public bool HasUncategorized;
+        }
+
         /// <summary>
         /// Draws mod filtering, an indented category tree, and the items under the selected
         /// category. Selecting a parent category includes all descendant categories.
@@ -293,85 +314,141 @@ namespace Lilly.Framework.UI
             }
 
             string search = (searchText ?? state.SearchText ?? string.Empty).Trim();
-            List<ModCategoryTreeItem<TValue>> filtered = orderedItems
-                .Where(item => MatchesItem(item, search, nodes))
-                .Where(item => MatchesStatus(item, selectedKeys, state.StatusFilter, isItemSelected))
-                .ToList();
+            bool canCacheNavigation = state.StatusFilter == DefSelectionFilter.All
+                && sourceItems is List<ModCategoryTreeItem<TValue>>
+                && sourceCategories is List<ModCategoryTreeNode>;
 
-            List<ModCategoryTreeItem<TValue>> normalItems = filtered
-                .Where(item => !item.IsMissing).ToList();
+            PreparedNavigation<TValue> navigation = null;
+            if (canCacheNavigation
+                && ReferenceEquals(state.CachedNavigationItemSource, sourceItems)
+                && ReferenceEquals(state.CachedNavigationCategorySource, sourceCategories)
+                && string.Equals(state.CachedNavigationModKey, state.SelectedModKey, StringComparison.Ordinal)
+                && string.Equals(state.CachedNavigationSearch, search, StringComparison.Ordinal))
+            {
+                navigation = state.CachedNavigationData as PreparedNavigation<TValue>;
+            }
+
+            if (navigation == null)
+            {
+                List<ModCategoryTreeItem<TValue>> filtered = orderedItems
+                    .Where(item => MatchesItem(item, search, nodes))
+                    .Where(item => MatchesStatus(item, selectedKeys, state.StatusFilter, isItemSelected))
+                    .ToList();
+
+                List<ModCategoryTreeItem<TValue>> normalItems = filtered
+                    .Where(item => !item.IsMissing).ToList();
+                List<ModCategoryTreeItem<TValue>> missingItems = filtered
+                    .Where(item => item.IsMissing).ToList();
+
+                List<KeyValuePair<string, List<ModCategoryTreeItem<TValue>>>> modGroups = normalItems
+                    .GroupBy(item => item.ModKey, StringComparer.Ordinal)
+                    .Select(group => new KeyValuePair<string, List<ModCategoryTreeItem<TValue>>>(
+                        group.Key, group.GroupBy(item => item.Key, StringComparer.Ordinal)
+                            .Select(items => items.First()).ToList()))
+                    .OrderBy(group => group.Value.First().ModLabel, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(group => group.Key, StringComparer.Ordinal)
+                    .ToList();
+
+                if (state.SelectedModKey != ModCategoryTreeState.AllModsKey
+                    && !modGroups.Any(group => group.Key == state.SelectedModKey))
+                    state.SelectedModKey = ModCategoryTreeState.AllModsKey;
+
+                List<ModCategoryTreeItem<TValue>> modScoped = state.SelectedModKey == ModCategoryTreeState.AllModsKey
+                    ? normalItems
+                    : normalItems.Where(item => item.ModKey == state.SelectedModKey).ToList();
+
+                HashSet<string> includedCategoryKeys = CollectVisibleCategoryKeys(modScoped, nodes);
+                List<CategoryRow> categoryRows = BuildCategoryRows(
+                    includedCategoryKeys, nodes, modScoped);
+                bool hasUncategorized = modScoped.Any(item => item.CategoryKeys.Count == 0);
+                if (hasUncategorized && includedCategoryKeys.Count > 0)
+                    categoryRows.Add(new CategoryRow
+                    {
+                        Key = ModCategoryTreeState.UncategorizedKey,
+                        Label = "LillyFramework_Uncategorized".Translate(),
+                        Depth = 0,
+                        ItemKeys = modScoped.Where(item => item.CategoryKeys.Count == 0)
+                            .Select(item => item.Key).Distinct(StringComparer.Ordinal).ToList()
+                    });
+
+                navigation = new PreparedNavigation<TValue>
+                {
+                    NormalItems = normalItems,
+                    MissingItems = missingItems,
+                    ModGroups = modGroups,
+                    ModScopedItems = modScoped,
+                    IncludedCategoryKeys = includedCategoryKeys,
+                    CategoryRows = categoryRows,
+                    HasUncategorized = hasUncategorized
+                };
+
+                if (canCacheNavigation)
+                {
+                    state.CachedNavigationItemSource = sourceItems;
+                    state.CachedNavigationCategorySource = sourceCategories;
+                    state.CachedNavigationModKey = state.SelectedModKey;
+                    state.CachedNavigationSearch = search;
+                    state.CachedNavigationData = navigation;
+                }
+            }
+
+            List<ModCategoryTreeItem<TValue>> normalItemsFromNavigation = navigation.NormalItems;
             List<ModCategoryTreeItem<TValue>> missingItems = showMissingItems
                 && state.StatusFilter != DefSelectionFilter.Unselected
-                ? filtered.Where(item => item.IsMissing).ToList()
+                ? navigation.MissingItems
                 : new List<ModCategoryTreeItem<TValue>>();
-
-            List<ModCategoryTreeItem<TValue>> modItems = normalItems;
-            List<KeyValuePair<string, List<ModCategoryTreeItem<TValue>>>> modGroups = modItems
-                .GroupBy(item => item.ModKey, StringComparer.Ordinal)
-                .Select(group => new KeyValuePair<string, List<ModCategoryTreeItem<TValue>>>(
-                    group.Key, group.GroupBy(item => item.Key, StringComparer.Ordinal)
-                        .Select(items => items.First()).ToList()))
-                .OrderBy(group => group.Value.First().ModLabel, StringComparer.OrdinalIgnoreCase)
-                .ThenBy(group => group.Key, StringComparer.Ordinal)
-                .ToList();
-
-            if (state.SelectedModKey != ModCategoryTreeState.AllModsKey
-                && !modGroups.Any(group => group.Key == state.SelectedModKey))
-                state.SelectedModKey = ModCategoryTreeState.AllModsKey;
-
-            List<ModCategoryTreeItem<TValue>> modScoped = state.SelectedModKey == ModCategoryTreeState.AllModsKey
-                ? normalItems
-                : normalItems.Where(item => item.ModKey == state.SelectedModKey).ToList();
-
-            HashSet<string> includedCategoryKeys = CollectVisibleCategoryKeys(modScoped, nodes);
-            List<CategoryRow> categoryRows = BuildCategoryRows(
-                includedCategoryKeys, nodes, modScoped);
+            List<KeyValuePair<string, List<ModCategoryTreeItem<TValue>>>> modGroups = navigation.ModGroups;
+            List<ModCategoryTreeItem<TValue>> modScoped = navigation.ModScopedItems;
+            HashSet<string> includedCategoryKeys = navigation.IncludedCategoryKeys;
             bool hasCategoryHierarchy = includedCategoryKeys.Count > 0;
-            bool hasUncategorized = modScoped.Any(item => item.CategoryKeys.Count == 0);
-            if (hasUncategorized && hasCategoryHierarchy)
-                categoryRows.Add(new CategoryRow
-                {
-                    Key = ModCategoryTreeState.UncategorizedKey,
-                    Label = "LillyFramework_Uncategorized".Translate(),
-                    Depth = 0,
-                    ItemKeys = modScoped.Where(item => item.CategoryKeys.Count == 0)
-                        .Select(item => item.Key).Distinct(StringComparer.Ordinal).ToList()
-                });
-            if (missingItems.Count > 0 && state.SelectedModKey == ModCategoryTreeState.AllModsKey
+            List<CategoryRow> categoryRows = navigation.CategoryRows;
+            bool hasUncategorized = navigation.HasUncategorized;
+
+            if (missingItems.Count > 0
+                && state.SelectedModKey == ModCategoryTreeState.AllModsKey
                 && hasCategoryHierarchy)
-                categoryRows.Add(new CategoryRow
+            {
+                categoryRows = new List<CategoryRow>(categoryRows)
                 {
-                    Key = ModCategoryTreeState.MissingKey,
-                    Label = "LillyFramework_MissingDef".Translate(),
-                    Depth = 0,
-                    ItemKeys = missingItems.Select(item => item.Key).Distinct(StringComparer.Ordinal).ToList()
-                });
+                    new CategoryRow
+                    {
+                        Key = ModCategoryTreeState.MissingKey,
+                        Label = "LillyFramework_MissingDef".Translate(),
+                        Depth = 0,
+                        ItemKeys = missingItems.Select(item => item.Key)
+                            .Distinct(StringComparer.Ordinal).ToList()
+                    }
+                };
+            }
 
             if (state.SelectedCategoryKey != ModCategoryTreeState.AllCategoriesKey
                 && !categoryRows.Any(row => row.Key == state.SelectedCategoryKey))
                 state.SelectedCategoryKey = ModCategoryTreeState.AllCategoriesKey;
 
+            List<ModCategoryTreeItem<TValue>> navigationItems = modScoped;
+            if (state.SelectedModKey == ModCategoryTreeState.AllModsKey && missingItems.Count > 0)
+            {
+                navigationItems = new List<ModCategoryTreeItem<TValue>>(modScoped);
+                navigationItems.AddRange(missingItems);
+            }
+
             List<ModCategoryTreeItem<TValue>> visibleItems;
             if (state.SelectedCategoryKey == ModCategoryTreeState.AllCategoriesKey)
             {
-                visibleItems = modScoped.Concat(
-                    state.SelectedModKey == ModCategoryTreeState.AllModsKey ? missingItems : Enumerable.Empty<ModCategoryTreeItem<TValue>>())
-                    .ToList();
+                visibleItems = navigationItems;
             }
             else
             {
                 CategoryRow selectedRow = categoryRows.FirstOrDefault(row => row.Key == state.SelectedCategoryKey);
                 HashSet<string> visibleKeys = new HashSet<string>(
                     selectedRow?.ItemKeys ?? new List<string>(), StringComparer.Ordinal);
-                visibleItems = modScoped.Concat(
-                    state.SelectedModKey == ModCategoryTreeState.AllModsKey ? missingItems : Enumerable.Empty<ModCategoryTreeItem<TValue>>())
+                visibleItems = navigationItems
                     .Where(item => visibleKeys.Contains(item.Key)).ToList();
             }
 
             DrawColumns(
                 rect, modGroups, categoryRows,
-                modScoped.Concat(state.SelectedModKey == ModCategoryTreeState.AllModsKey
-                    ? missingItems : Enumerable.Empty<ModCategoryTreeItem<TValue>>()).ToList(),
+                navigationItems,
                 visibleItems, selectedKeys, state, isItemSelected, setItemSelected,
                 drawItem, itemRowHeight, drawItemHeader, showModColumn,
                 showBulkActions, modColumnTitle, categoryColumnTitle);
