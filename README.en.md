@@ -23,7 +23,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - Comparison Def values for Base / Factor / Offset.
 - Hierarchical ThingCategory filtering for crafting materials.
 - Bulk worktable registration for implied recipes and existing explicit RecipeDefs.
-- Label suffix and optional ApparelAppearance settings.
+- Label suffix and optional ApparelAppearance settings. Apparel appearance checkbox changes are written to the host ModSettings immediately.
 - In-place Modify applier with runtime original-state snapshots.
 - Optional ThingDef Clone create/update service.
 - Shared StatFactor, apparel layer sorting, and base-body visibility Harmony patches.
