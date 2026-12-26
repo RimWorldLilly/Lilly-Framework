@@ -1,3 +1,6 @@
+v1.1.80
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.79
 - [추가/Application] 대상 Def 독립형 PresetStorageUtility 추가: IExposable 프리셋 목록/저장/불러오기/이름변경/삭제
 - [개선] PackageId 및 컬렉션별 저장 경로 분리, 기본 덮어쓰기 방지 및 임시 파일 기반 저장
