@@ -1,3 +1,6 @@
+v1.1.111
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.110
 - [수정/TargetPicker] 적용 대상 선택 상태를 GameComponent 기반 세이브 저장소에 기록해 창을 닫고 다시 열어도 선택/해제 상태 유지
 - [개선/TargetPicker] 빈 선택도 유효한 저장 상태로 보존하고, 최초 저장 이후 새로 추가된 Def만 기본 전체 선택으로 포함
