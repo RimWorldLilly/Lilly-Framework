@@ -962,7 +962,8 @@ namespace Lilly.Framework.UI
             const float enabledApplyWidth = 148f;
             const float legacyApplyWidth = 145f;
             float assignWidth = host is IEquipmentSettingsPresetLibraryHost ? 190f : 0f;
-            bool supportsTabApply = host is IEquipmentSettingsTabApplyHost tabApplyHost;
+            IEquipmentSettingsTabApplyHost tabApplyHost = host as IEquipmentSettingsTabApplyHost;
+            bool supportsTabApply = tabApplyHost != null;
             EquipmentSettingsFeatures currentFeature =
                 EquipmentSettingsFeatureUtility.GetFeatureForTab(selectedTabId);
             bool canApplyCurrentTab = supportsTabApply
@@ -991,7 +992,6 @@ namespace Lilly.Framework.UI
                 }
             }
 
-            float applyButtonWidth;
             if (supportsTabApply)
             {
                 Rect enabledApplyRect = new Rect(
@@ -1044,7 +1044,6 @@ namespace Lilly.Framework.UI
                     Messages.Message("LillyFramework_ApplyComplete".Translate(targetCount),
                         MessageTypeDefOf.PositiveEvent, false);
                 }
-                applyButtonWidth = legacyApplyWidth;
             }
 
             int enabledTabCount = EquipmentSettingsFeatureUtility.CountEnabledTabs(
