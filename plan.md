@@ -199,3 +199,13 @@
 ## Storyteller API scope
 - Shared: StorytellerDef clone, StorytellerCompProperties discovery/creation, component layout editing, scalar field overrides, and runtime DefDatabase registration.
 - Host-only: editor UI, profile storage, custom naming, extra storyteller ticking, incident scheduling, and world/difficulty runtime switching.
+
+
+## TargetPicker 전체 선택 / 해제 범위
+
+- [x] 상단 전체 선택 / 해제는 검색·모드·카테고리 필터와 무관하게 전체 GetTargets에 적용.
+- [x] 그룹 행 및 아이템 타일은 기존처럼 해당 범위에 한정.
+- [x] 한글·영문 버튼명과 툴팁으로 전체 범위를 명확히 표시.
+- [ ] Release CI 컴파일 및 DLL 갱신 확인.
+- [ ] 게임 내 확인: 모드 또는 카테고리 필터를 지정한 상태에서 전체 해제 후 필터를 바꿔도 선택된 대상이 남지 않는지 확인.
+- [ ] 게임 내 확인: 전체 선택 후 필터를 바꿔도 모든 호스트 대상이 선택되어 있는지 확인.

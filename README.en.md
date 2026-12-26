@@ -15,7 +15,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - Melee and ranged weapon setting controls.
 - Optional custom ApparelLayerDef registration and per-Def draw-order overrides.
 - Per-list All / Enabled / Disabled filters and mod-grouped search. The public ModCategoryTreeDrawer renders a mod list, an indented hierarchical category tree, and the item list. Selecting a parent includes all descendant categories. Lists without category metadata automatically omit the category column; unavailable saved entries remain visible in the unfiltered view.
-- The shared target picker saves selection state per game save. Reopening the window restores cleared and selected Defs; newly added Defs inherit the initial select-all behavior.
+- The shared target picker saves selection state per game save. Its top-level Select All and Clear All actions always affect every host target regardless of search, mod, or category filters; group and tile controls remain scoped. Reopening the window restores cleared and selected Defs; newly added Defs inherit the initial select-all behavior.
 - Per-tab copy/paste and per-save tab, list, material-cost, common-stat, and target-selection storage.
 - Preset categories, multiple presets, default preset, and per-Def assignments.
 - PackageId-scoped XML backup and restore.

@@ -271,22 +271,34 @@ namespace Lilly.Framework.UI
 
             float buttonGap = 4f;
             float buttonWidth = (inner.width - buttonGap) * 0.5f;
-            if (Widgets.ButtonText(new Rect(inner.x, y, buttonWidth, 24f),
-                "LillyFramework_SelectAll".Translate()))
+            Rect selectAllRect = new Rect(inner.x, y, buttonWidth, 24f);
+            if (Widgets.ButtonText(selectAllRect,
+                "LillyFramework_SelectAllTargets".Translate()))
             {
-                DefSelectionUtility.SetSelectionForVisible(
-                    allTargets, visibleTargets, selectedTargetNames, true);
+                selectedTargetNames.Clear();
+                foreach (ThingDef target in allTargets)
+                {
+                    string key = TargetSelectionKey(target);
+                    if (!string.IsNullOrWhiteSpace(key))
+                        selectedTargetNames.Add(key);
+                }
                 targetSelectionDirty = true;
                 cachedSearchTargets = null;
             }
-            if (Widgets.ButtonText(new Rect(inner.x + buttonWidth + buttonGap, y,
-                buttonWidth, 24f), "LillyFramework_Clear".Translate()))
+            TooltipHandler.TipRegion(selectAllRect,
+                "LillyFramework_SelectAllTargetsTooltip".Translate());
+
+            Rect clearAllRect = new Rect(inner.x + buttonWidth + buttonGap, y,
+                buttonWidth, 24f);
+            if (Widgets.ButtonText(clearAllRect,
+                "LillyFramework_ClearAllTargets".Translate()))
             {
-                DefSelectionUtility.SetSelectionForVisible(
-                    allTargets, visibleTargets, selectedTargetNames, false);
+                selectedTargetNames.Clear();
                 targetSelectionDirty = true;
                 cachedSearchTargets = null;
             }
+            TooltipHandler.TipRegion(clearAllRect,
+                "LillyFramework_ClearAllTargetsTooltip".Translate());
             y += 29f;
 
             const float columnGap = 5f;

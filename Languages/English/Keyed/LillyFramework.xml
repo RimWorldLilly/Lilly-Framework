@@ -133,4 +133,8 @@
   <LillyFramework_SelectionCategories>Categories</LillyFramework_SelectionCategories>
   <LillyFramework_SelectionItems>Items ({0})</LillyFramework_SelectionItems>
   <LillyFramework_SelectionSummary>Selected {0} / {1}</LillyFramework_SelectionSummary>
+  <LillyFramework_SelectAllTargets>Select all targets</LillyFramework_SelectAllTargets>
+  <LillyFramework_ClearAllTargets>Clear all targets</LillyFramework_ClearAllTargets>
+  <LillyFramework_SelectAllTargetsTooltip>Select every target owned by this host, regardless of search, mod, or category filters.</LillyFramework_SelectAllTargetsTooltip>
+  <LillyFramework_ClearAllTargetsTooltip>Clear every selected target owned by this host, regardless of search, mod, or category filters.</LillyFramework_ClearAllTargetsTooltip>
 </LanguageData>

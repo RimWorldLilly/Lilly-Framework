@@ -133,4 +133,8 @@
   <LillyFramework_SelectionCategories>카테고리</LillyFramework_SelectionCategories>
   <LillyFramework_SelectionItems>항목 ({0})</LillyFramework_SelectionItems>
   <LillyFramework_SelectionSummary>선택 {0} / {1}</LillyFramework_SelectionSummary>
+  <LillyFramework_SelectAllTargets>전체 대상 선택</LillyFramework_SelectAllTargets>
+  <LillyFramework_ClearAllTargets>전체 대상 해제</LillyFramework_ClearAllTargets>
+  <LillyFramework_SelectAllTargetsTooltip>검색·모드·카테고리 필터와 관계없이 이 호스트의 모든 대상을 선택합니다.</LillyFramework_SelectAllTargetsTooltip>
+  <LillyFramework_ClearAllTargetsTooltip>검색·모드·카테고리 필터와 관계없이 이 호스트의 모든 선택을 해제합니다.</LillyFramework_ClearAllTargetsTooltip>
 </LanguageData>
