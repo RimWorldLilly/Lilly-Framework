@@ -17,6 +17,8 @@ description: RimWorld 1.7 장비·의류 모드에 Lilly Framework 공통 설정
 - Lilly.Framework.UI
 
 주요 소스:
+- Source/UI/EquipmentSettingsCommonTabDrawer.cs
+- Source/UI/EquipmentSettingsWindow.cs
 - Source/Integration/EquipmentSettingsHost.cs
 - Source/Integration/EquipmentSettingsPresetHost.cs
 - Source/Settings/EquipmentSettingsModels.cs
@@ -98,7 +100,51 @@ TargetPicker를 활성화하면 적용 대상은 별도 좌측 패널이 아니�
 
 GetTargets는 기본적으로 본인 모드 Def만 반환하도록 범위를 정합니다. 외부 모드 Def를 수정하는 경우 명시적인 opt-in 정책과 복원 전략이 필요합니다.
 
-## 4. 자체 탭 삽입
+## 4. 공통 목록 탐색과 활성/비활성 필터
+
+공통 선택 탭의 검색 줄에는 각 목록별 상태 필터가 있습니다. 버튼을 누를 때마다 다음 순서로 전환됩니다.
+
+1. **전체**: 활성 항목과 비활성 항목을 모두 표시.
+2. **활성화됨**: 현재 프로필에서 선택/설정된 항목만 표시.
+3. **비활성화됨**: 현재 프로필에서 선택/설정되지 않은 항목만 표시.
+
+이 필터는 보기만 변경하며 프로필 값을 바꾸지 않습니다. 실제 설정 변경은 오른쪽 항목 열의 체크박스나 스탯 모드 컨트롤로 수행합니다. 각 공통 목록은 서로 독립적인 필터 상태를 가집니다.
+
+### 모드 / 카테고리 / 항목 열
+
+분류 데이터가 있는 목록에는 3열 탐색기를 사용합니다.
+
+| 탭 / 목록 | 모드 열 | 카테고리 열 |
+|---|---|---|
+| 제작 재료 | ThingDef 소유 모드 | ThingCategoryDef 및 상위 카테고리 |
+| 스탯 | StatDef 소유 모드 | StatCategoryDef |
+| ThingCategoryDef | 카테고리 Def 소유 모드 | ThingCategoryDef 상위 계층 |
+| 레시피 작업대 | 작업대 ThingDef 소유 모드 | 작업대 ThingCategoryDef 및 상위 카테고리 |
+| Trade Tags / Apparel Tags | 해당 태그를 사용하는 ThingDef의 모드 | 태그를 사용하는 ThingDef들의 ThingCategoryDef 합집합 |
+
+모드 열이나 카테고리 열의 행은 오른쪽 목록을 좁히는 탐색 필터입니다. 각 행의 선택 개수 요약은 해당 그룹 안에서 현재 설정된 항목 수를 보여줍니다. All 행을 선택하면 해당 열의 제한을 해제합니다.
+
+자체 카테고리 계층이 없는 목록에는 임의의 카테고리를 만들지 않고 2열을 사용합니다.
+
+| 탭 / 목록 | 탐색 구조 | 활성 상태 판정 |
+|---|---|---|
+| StuffCategory | 모드 / 항목 | StuffCategoryDefName이 프로필 목록에 존재 |
+| BodyPartGroup | 모드 / 항목 | BodyPartGroupDefName이 프로필 목록에 존재 |
+| ApparelLayer | 모드 / 항목 | ApparelLayerDefName이 프로필 목록에 존재 |
+| Trade / Apparel Tags | 모드 / 항목 또는 ThingCategory가 있는 경우 3열 | 해당 태그 문자열이 프로필 목록에 존재 |
+| Stats | 모드 / StatCategory / 항목 | Base, Factor, Offset 중 하나라도 KeepOriginal 이외의 모드 |
+
+스탯의 활성화됨은 개별 StatDef에 명시적 설정이 존재한다는 뜻입니다. 전역 ClearOriginalStats 옵션 자체가 모든 StatDef를 활성화 상태로 바꾸지는 않습니다.
+
+검색은 표시 이름, DefName/키, 모드 이름 및 사용 가능한 카테고리 경로를 대상으로 합니다. 모드와 카테고리 필터는 현재 검색 및 활성/비활성 결과 안에서만 선택지를 보여줍니다.
+
+### 누락된 저장 항목
+
+저장된 Def나 재료가 현재 로드된 모드 목록에서 사라진 경우, 기본 전체 목록 또는 활성화됨 보기에서 누락 항목으로 계속 표시합니다. 좁은 모드/카테고리 필터나 비활성화됨 필터를 적용하면 누락 항목은 그 범위에 해당하지 않으므로 숨깁니다. 누락 항목 체크를 해제하면 호스트 프로필에서 해당 저장값을 제거합니다.
+
+이 공통 UI 동작은 EquipmentSettingsCommonTabDrawer가 렌더링하는 Framework 탭에 적용됩니다. GetCustomTabs()로 등록한 호스트 전용 탭에는 자동 적용되지 않으며, 그 UI와 상태 필터는 호스트가 소유합니다.
+
+## 5. 자체 탭 삽입
 
 ~~~csharp
 public override IEnumerable<EquipmentSettingsTab> GetCustomTabs()
@@ -116,7 +162,7 @@ public override IEnumerable<EquipmentSettingsTab> GetCustomTabs()
 
 DrawContent는 UnityEngine.Rect와 EquipmentSettingsContext를 받습니다. 렌더 콜백은 UI 호출 중 RimWorld GUI API만 사용하고 다른 창이나 스크롤 상태는 호스트가 관리합니다.
 
-## 5. Clone 방식 호스트
+## 6. Clone 방식 호스트
 
 Clone 방식은 원본 Def를 직접 수정하지 않고 새 generated ThingDef를 만드는 모드에 사용합니다. 이 경우 기본 Modify ApplyTargets를 그대로 사용하지 말고 clone lifecycle을 호스트가 소유합니다.
 
@@ -145,7 +191,7 @@ Clone service 제약:
 
 EquipmentSettingsApplier.Apply는 이미 등록된 ThingDef에 공통 설정만 적용합니다. Def 복제나 등록은 수행하지 않습니다.
 
-## 6. 레시피와 작업대 연결
+## 7. 레시피와 작업대 연결
 
 EquipmentRecipeUtilities.RegisterImpliedRecipes는 ThingDef.recipeMaker로부터 생성되는 기존 implied RecipeDef의 작업대 연결을 추가하거나 교체합니다.
 

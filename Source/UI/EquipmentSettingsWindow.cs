@@ -27,6 +27,7 @@ namespace Lilly.Framework.UI
 
         private string targetSearch = string.Empty;
         private string cachedTargetSearchText;
+        private DefSelectionFilter targetSelectionFilter = DefSelectionFilter.All;
         private string selectedTargetModKey = AllTargetModsKey;
         private string selectedTargetCategoryKey = AllTargetCategoriesKey;
         private Vector2 targetModScroll;
@@ -176,7 +177,9 @@ namespace Lilly.Framework.UI
 
             float y = inner.y + 26f;
             Widgets.Label(new Rect(inner.x, y, 45f, 24f), "LillyFramework_Search".Translate());
-            Rect searchRect = new Rect(inner.x + 48f, y, inner.width - 48f, 24f);
+            const float filterWidth = 128f;
+            Rect searchRect = new Rect(inner.x + 48f, y,
+                Mathf.Max(70f, inner.width - 48f - filterWidth - 5f), 24f);
             string previousSearch = targetSearch;
             targetSearch = Widgets.TextField(searchRect, targetSearch ?? string.Empty);
             if (!string.Equals(previousSearch, targetSearch, StringComparison.Ordinal))
@@ -186,6 +189,8 @@ namespace Lilly.Framework.UI
                 targetCategoryScroll = Vector2.zero;
                 targetItemScroll = Vector2.zero;
             }
+            DrawTargetSelectionFilterButton(
+                new Rect(inner.xMax - filterWidth, y, filterWidth, 24f));
             y += 28f;
 
             List<ThingDef> searchTargets = FilterTargets(allTargets);
@@ -201,12 +206,14 @@ namespace Lilly.Framework.UI
             {
                 DefSelectionUtility.SetSelectionForVisible(
                     allTargets, visibleTargets, selectedTargetNames, true);
+                cachedSearchTargets = null;
             }
             if (Widgets.ButtonText(new Rect(inner.x + buttonWidth + buttonGap, y,
                 buttonWidth, 24f), "LillyFramework_Clear".Translate()))
             {
                 DefSelectionUtility.SetSelectionForVisible(
                     allTargets, visibleTargets, selectedTargetNames, false);
+                cachedSearchTargets = null;
             }
             y += 29f;
 
@@ -236,6 +243,35 @@ namespace Lilly.Framework.UI
             DrawTargetModColumn(modRect, searchTargets, allTargets);
             DrawTargetCategoryColumn(categoryRect, modScopedTargets, allTargets);
             DrawTargetItemGrid(itemsRect, visibleTargets);
+        }
+
+        private string TargetSelectionFilterLabel()
+        {
+            switch (targetSelectionFilter)
+            {
+                case DefSelectionFilter.Selected:
+                    return "LillyFramework_FilterActive".Translate();
+                case DefSelectionFilter.Unselected:
+                    return "LillyFramework_FilterInactive".Translate();
+                default:
+                    return "LillyFramework_FilterAll".Translate();
+            }
+        }
+
+        private void DrawTargetSelectionFilterButton(Rect rect)
+        {
+            if (!Widgets.ButtonText(rect, TargetSelectionFilterLabel()))
+                return;
+
+            targetSelectionFilter = targetSelectionFilter == DefSelectionFilter.All
+                ? DefSelectionFilter.Selected
+                : targetSelectionFilter == DefSelectionFilter.Selected
+                    ? DefSelectionFilter.Unselected
+                    : DefSelectionFilter.All;
+            cachedSearchTargets = null;
+            targetModScroll = Vector2.zero;
+            targetCategoryScroll = Vector2.zero;
+            targetItemScroll = Vector2.zero;
         }
 
         private void DrawTargetModColumn(
@@ -437,6 +473,7 @@ namespace Lilly.Framework.UI
                 {
                     DefSelectionUtility.SetSelectionForVisible(
                         allTargets, groupTargets, selectedTargetNames, allSelected);
+                    cachedSearchTargets = null;
                 }
             }
 
@@ -502,6 +539,7 @@ namespace Lilly.Framework.UI
                         else
                             selectedTargetNames.Add(targetKey);
                         selected = !selected;
+                        cachedSearchTargets = null;
                     }
 
                     if (selected)
@@ -639,7 +677,7 @@ namespace Lilly.Framework.UI
 
             cachedTargetSearchText = search;
             cachedSearchTargets = DefSelectionUtility.FilterAndSort(
-                definitions, search, null, DefSelectionFilter.All, GetTargetSearchValues);
+                definitions, search, selectedTargetNames, targetSelectionFilter, GetTargetSearchValues);
             return cachedSearchTargets;
         }
 

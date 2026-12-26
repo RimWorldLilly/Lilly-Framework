@@ -96,6 +96,7 @@
 | TASK-34 | RecipeProductCategoryUtility에 생산/수술/기타 유형 분류와 생산물 하위 카테고리 트리 추가 | [x] |
 | TASK-35 | 대상 ThingDef 독립형 IExposable 개별 프리셋 파일 저장/불러오기 API 추가 | [x] |
 | TASK-36 | 소비 모드 AI를 위한 기능별 SKILL.md, API 색인 및 통합 가이드 작성; 오래된 Bill API 미구현 안내 교정 | [x] |
+| TASK-37 | 공통 선택 탭의 목록별 활성/비활성 필터와 모드·카테고리·항목 열 통합 | [x] |
 
 ## 4. 설계
 
@@ -163,6 +164,7 @@
 | TEST-30 | Recipe type/category grouping | Pawn recipe users -> Surgery, products -> Production, specialProducts (Butchery/Smelted/StoneBlocks) -> Production, no outputs -> Other, products without ThingCategory -> Production > no-category, custom classifier override | Recipe types are separated and product category hierarchy appears only under Production without dropping special-output recipes | [ ] |
 | TEST-31 | Generic preset storage | Save/Load of profile and tab snapshot without target Def, package/collection isolation, duplicate save protection, explicit overwrite, list ordering, rename, delete, missing/invalid files, interrupted temp-save cleanup | Only the requested host collection changes; loaded snapshot restores tab values without a target Def dependency | [ ] |
 | TEST-32 | AI usage documentation | 기능별 SKILL.md의 클래스·메서드·책임 경계를 Source와 대조하고 README/AI_WORK_GUIDE 링크 및 Bill API 상태 확인 | 문서 링크와 API 사용 절차가 현재 main 구현과 일치 | [x] 2026-12-26, 문서 및 소스 대조 완료 |
+| TEST-33 | Common list navigation and active-state filters | 각 공통 목록에서 All/Enabled/Disabled 전환, 모드 필터, 카테고리 계층(ThingCategoryDef / StatCategoryDef), 항목 체크, 제작 재료 수량, 태그 카테고리 병합, 누락 저장 항목 보존, TargetPicker 필터를 확인 | 목록별 필터 상태가 서로 독립적이고 보기 필터가 프로필 값에 영향을 주지 않으며, 선택·수량 편집 및 누락값 보존이 정상 | [~] CI Release 빌드 및 실제 게임 UI 검증 대기 |
 ## 6. 빌드 검증 결과
 
 - GitHub Actions run `51782660304`에서 .NET SDK 10으로 Release 컴파일 성공.

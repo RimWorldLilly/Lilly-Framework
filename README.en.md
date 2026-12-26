@@ -14,7 +14,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - Recipe worktable modes: Keep Original, Add, Replace, and None.
 - Melee and ranged weapon setting controls.
 - Optional custom ApparelLayerDef registration and per-Def draw-order overrides.
-- Mod-grouped Def lists, search, selection-state filters, mod-level and visible-list bulk select/deselect, and preservation of unavailable saved entries.
+- Per-list All / Enabled / Disabled filters and mod-grouped search. Lists with category metadata use mod / category / item columns; lists without a category hierarchy use mod / item columns. Unavailable saved entries remain visible in the unfiltered view.
 - Per-tab copy/paste and shared tab, list, material-cost, and common-stat templates.
 - Preset categories, multiple presets, default preset, and per-Def assignments.
 - PackageId-scoped XML backup and restore.
@@ -96,6 +96,16 @@ Hosts choose common tabs through the EquipmentSettingsFeatures flags. A feature 
 When enabled, TargetPicker adds a dedicated **Targets** tab to the shared settings window. The host-provided target list remains fully visible to the editor when the feature is disabled.
 
 The shared `EquipmentSettingsWindow` target picker uses three columns: **mods / ThingCategoryDef categories / target item grid**. The first two columns have independent scroll areas; target Defs appear as clickable icon tiles in the grid. Mod and category checkboxes show None / Partial / All selection state and bulk-select only that group, while clicking the row label changes the active filter. The top Select all / Clear actions affect only items visible under the current search, mod, and category filters. Category filtering includes ancestor categories, and targets without a category appear in a separate Uncategorized group.
+
+## Shared list navigation and selection-state filters
+
+In addition to the TargetPicker, common settings tabs use per-list selection-state filters. The button beside each list's search field cycles through **All → Enabled → Disabled**. Changing this view filter does not modify the profile; the item controls remain responsible for changing saved values.
+
+Crafting materials, Stats, ThingCategoryDefs, recipe worktables, Trade Tags, and Apparel Tags use mod / category / item columns when category metadata is available. Trade Tag and Apparel Tag category groups are formed from the union of ThingCategory hierarchies belonging to ThingDefs that carry the tag.
+
+Lists without a corresponding ThingCategory hierarchy, such as StuffCategoryDefs, BodyPartGroups, and ApparelLayers, use mod / item columns. A StatDef is considered Enabled when at least one of its Base / Factor / Offset entries uses a mode other than KeepOriginal. Other selectable lists are considered Enabled when their key is present in the profile.
+
+Mod and category rows narrow the item list and show the selected count for that group. Host-owned custom tabs are not rewritten automatically; their UI and filters remain the host's responsibility.
 
 ## Inserting host-owned tabs
 

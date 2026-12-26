@@ -18,7 +18,7 @@
 | 수송 적재 Transferable 일괄 선택·폰 수 제한·질량 자동 채우기 | [Transferable selection](transferable-selection/SKILL.md) | TransferableSelectionUtility |
 | 새 생산 Bill의 반복 모드 기본값 | [Bill defaults](bill-defaults/SKILL.md) | IBillDefaultsProvider, BillDefaultRule, BillDefaultsService |
 | StorytellerDef 복제, 컴포넌트 레이아웃·스칼라 필드 편집, 런타임 등록 | [Storyteller customization](storyteller-customization/SKILL.md) | Lilly.Framework.Storytellers |
-| 공통 장비/의류 설정 창, Modify/Clone 호스트, 탭 확장, 레시피 작업대 연결 | [Equipment settings host](equipment-settings-host/SKILL.md) | IEquipmentSettingsHost, EquipmentSettingsHostBase, EquipmentDefCloneService |
+| 공통 장비/의류 설정 창, 모드·카테고리·항목 열, 목록별 전체/활성/비활성 필터, Modify/Clone 호스트 | [Equipment settings host](equipment-settings-host/SKILL.md) | IEquipmentSettingsHost, EquipmentSettingsHostBase, EquipmentDefCloneService |
 | 대상 Def가 없는 탭·전역 프리셋 저장, 전체 설정 백업, 대상별 프리셋 | [Preset storage](preset-storage/SKILL.md) | PresetStorageUtility, EquipmentSettingsBackupManager, EquipmentPresetLibrary |
 
 ## 공통 통합 규칙

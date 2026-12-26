@@ -44,7 +44,7 @@
 | Source/Settings/EquipmentPresetLibrary.cs | 카테고리·프리셋·대상 연결·전역 템플릿 저장 모델 |
 | Source/UI/EquipmentSettingsTabRegistry.cs | 공통 탭 구성 및 호스트 탭 위치 해석 |
 | Source/UI/EquipmentSettingsWindow.cs | 적용 대상 공통 탭의 모드 / ThingCategoryDef / 타깃 아이콘 그리드 3열 선택기, 공통 탭 렌더링, 템플릿 조작, 적용 UI |
-| Source/UI/EquipmentSettingsCommonTabDrawer.cs | 공통 설정 탭 UI |
+| Source/UI/EquipmentSettingsCommonTabDrawer.cs | 공통 설정 탭의 모드·카테고리·항목 목록 열, 검색과 목록별 전체/활성/비활성 필터, Stats/재료/태그/작업대 선택 렌더링 |
 | Source/Application/EquipmentSettingsApplier.cs | 기존 ThingDef에 공통 설정 적용, implied RecipeDef 및 캐시 갱신 |
 | Source/Application/EquipmentSettingsBackupManager.cs | PackageId별 generic IExposable XML 백업 / 복원 |
 | Source/Application/PresetStorageUtility.cs | 대상 Def 독립형 IExposable 개별 프리셋 파일 CRUD 및 PackageId/컬렉션별 XML 저장 |
@@ -75,7 +75,10 @@
 - 대상별 프리셋이 필요한 호스트는 EquipmentSettingsPresetHostBase와 EquipmentPresetLibrary를 사용한다. 대상 연결 키는 DefIdentity.GetKey(def)의 PackageId|DefName 형식이며 미할당 Def에는 기본 프리셋이 적용된다.
 - 여러 모드의 Def를 저장 목록으로 참조하는 호스트는 DefIdentity.GetKey / Matches / Resolve / ResolveAll / MigrateLegacyKeys를 우선 사용한다. Resolve는 키가 정확히 하나의 Def를 가리킬 때만 반환하며, 중복 DefName-only 값은 null로 처리한다. ResolveAll은 중복된 구형 DefName에 해당하는 모든 로드 Def를 반환한다. 레거시 키 마이그레이션은 동일 이름 Def가 여러 개면 모두 고유 키로 확장하며, 현재 로드되지 않은 Def의 레거시 값은 삭제하지 않는다.
 - Def 선택 UI의 공통 검색 / 정렬 / 선택 필터 / 모드 그룹에는 DefSelectionUtility를 우선 사용한다. 선택 필터는 canonical key와 레거시 DefName을 모두 인식한다. 도메인 전용 검색 필드는 additionalSearchValues 콜백으로 전달하고, 게임 UI(Window/Rect/스크롤/체크박스)는 호스트가 소유한다.
-- 공통 `EquipmentSettingsWindow`의 TargetPicker는 **적용 대상 공통 탭**으로 제공한다. 별도 좌우 분할 패널을 만들지 않고 다른 설정 탭과 같은 전체 너비 편집 영역에서 렌더링한다. 탭 콘텐츠는 모드 / ThingCategoryDef / 대상 아이콘 그리드의 3열 UI를 제공한다. ThingCategoryHierarchyUtility로 상위 카테고리를 포함해 분류하고, DefSelectionUtility.GetSelectionSummary로 모드·카테고리 그룹의 None / Partial / All 상태를 실제 선택 상태와 별도로 표시한다. 그룹 체크박스와 현재 필터 행 클릭의 역할을 분리하며, SetSelectionForVisible에는 전체 Def 목록과 최종 표시 목록을 각각 전달한다. 타일 그리드는 현재 스크롤 영역의 행만 그려 대량 Def 미리보기 비용을 제한한다.
+- 공통 설정 목록은 각 탭 / 목록별로 **전체 / 활성화됨 / 비활성화됨** 보기 필터를 유지한다. 필터는 저장값을 변경하지 않는다. 스탯은 Base / Factor / Offset 중 하나라도 KeepOriginal이 아닌 StatDef를 활성으로 판정하고, 다른 선택 목록은 프로필에 해당 키가 존재하는지를 기준으로 판정한다.
+- 공통 선택기에서 카테고리 정보가 있는 목록은 모드 / 카테고리 / 항목 3열로, 카테고리 계층이 없는 목록은 모드 / 항목 2열로 렌더링한다. 제작 재료와 레시피 작업대는 ThingCategoryHierarchyUtility 경로를 사용하고, Stats는 StatCategoryDef를 사용한다. Trade Tags와 Apparel Tags의 카테고리는 태그를 사용하는 ThingDef들의 ThingCategory 합집합이다. 누락 저장 항목은 기본 전체 보기에서 표시하고 프로필 값을 임의로 버리지 않는다.
+- EquipmentSettingsCommonTabDrawer의 공통 목록 상태 필터와 탐색은 Framework UI 책임이다. GetCustomTabs()에 등록한 호스트 전용 UI에는 자동 적용되지 않는다.
+- 공통 EquipmentSettingsWindow의 TargetPicker는 **적용 대상 공통 탭**으로 제공한다. 별도 좌우 분할 패널을 만들지 않고 다른 설정 탭과 같은 전체 너비 편집 영역에서 렌더링한다. 탭 콘텐츠는 모드 / ThingCategoryDef / 대상 아이콘 그리드의 3열 UI를 제공한다. ThingCategoryHierarchyUtility로 상위 카테고리를 포함해 분류하고, DefSelectionUtility.GetSelectionSummary로 모드·카테고리 그룹의 None / Partial / All 상태를 실제 선택 상태와 별도로 표시한다. 그룹 체크박스와 현재 필터 행 클릭의 역할을 분리하며, SetSelectionForVisible에는 전체 Def 목록과 최종 표시 목록을 각각 전달한다. 타일 그리드는 현재 스크롤 영역의 행만 그려 대량 Def 미리보기 비용을 제한한다.
 - 선택적 호환성 코드, 독립 UI 섹션, 확장 콜백처럼 실패를 격리해도 나머지 작업을 계속할 수 있는 경계에는 SafeExecutionUtility.TryRun을 사용한다. 반환 bool을 확인하고 fallback을 명시한다. 필수 작업이나 상태를 부분 변경할 수 있는 작업을 성공처럼 무조건 무시하도록 감싸지 않는다.
 - 레시피 선택 UI의 제품 카테고리 트리는 RecipeProductCategoryUtility.BuildGroups를 우선 사용한다. 레시피 포함 조건과 미분류 그룹 표시명·키는 호스트가 제공하고, 카테고리별 UI 및 실제 선택 상태는 호스트가 소유한다.
 - 일반 ThingCategoryDef 계층 탐색, 경로, 하위 카테고리 일치에는 ThingCategoryHierarchyUtility를 사용한다. 검색 UI, 체크 상태, 선택 집계는 호스트가 소유한다. 순환 부모 참조가 있는 모드 Def도 cycle-safe API를 통해 탐색한다.
