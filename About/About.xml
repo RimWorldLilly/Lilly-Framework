@@ -21,10 +21,10 @@
   </loadAfter>
   <description><![CDATA[
 [한국어]
-Lilly Framework는 RimWorld 1.7 공통 모드 기능 프레임워크입니다. 장비·의류 설정, PackageId 기반 Def 식별·해석·선택, 실패 격리, 레시피 생산·수술·기타 유형 분류 및 제품 카테고리 계층, GraphicData·RecipeMakerProperties·ThingFilter 복제, ThingCategoryDef 계층, StorytellerDef 설정, 신규 Bill 반복 기본값 및 수송 적재 선택 유틸리티, 프리셋·백업, Modify/Clone을 제공합니다.
+Lilly Framework는 RimWorld 1.7 공통 모드 기능 프레임워크입니다. 장비·의류 설정, PackageId 기반 Def 식별·해석·선택, 실패 격리, 레시피 생산·수술·기타 유형 분류 및 제품 카테고리 계층, GraphicData·RecipeMakerProperties·ThingFilter 복제, ThingCategoryDef 계층, StorytellerDef 설정, 신규 Bill 반복 기본값 및 수송 적재 선택 유틸리티, 프리셋·백업, Modify/Clone을 제공합니다. 대상 선택기는 모드·ThingCategory 계층별 3열 탐색과 Def 아이콘 타일 그리드, 그룹별 부분 선택 상태 및 현재 표시 항목 일괄 선택을 지원합니다.
 
 [English]
-Lilly Framework is a shared common-feature framework for RimWorld 1.7 mods. It provides equipment and apparel settings, PackageId-based Def identity, resolution and selection, failure-isolated execution, recipe production/surgery/other classification and product category hierarchy, GraphicData, RecipeMakerProperties and ThingFilter cloning, ThingCategoryDef hierarchy, StorytellerDef configuration, new Bill repeat defaults, transport cargo selection utilities, presets, backups, and Modify/Clone helpers.
+Lilly Framework is a shared common-feature framework for RimWorld 1.7 mods. It provides equipment and apparel settings, PackageId-based Def identity, resolution and selection, failure-isolated execution, recipe production/surgery/other classification and product category hierarchy, GraphicData, RecipeMakerProperties and ThingFilter cloning, ThingCategoryDef hierarchy, StorytellerDef configuration, new Bill repeat defaults, transport cargo selection utilities, presets, backups, and Modify/Clone helpers. The target picker provides three-column mod/category navigation, a Def-icon tile grid, tri-state group selection, and bulk actions scoped to visible targets.
 
 More details:
 한국어: https://github.com/RimWorldLilly/Lilly-Framework/blob/main/README.ko.md

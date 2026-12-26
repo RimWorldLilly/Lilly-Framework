@@ -15,6 +15,7 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 무기 근접·원거리 속성.
 - 선택적 커스텀 ApparelLayerDef 등록 및 Def별 drawOrder.
 - 모드별 Def 그룹, 검색, 선택 상태 필터, 모드별·현재 표시 목록 전체 선택/해제, 현재 목록에 없는 저장 항목 보존.
+- 공통 대상 선택기의 모드·카테고리·항목 3열 탐색, 부분 선택 표시 및 가상화된 의류 타일 그리드.
 - 탭별 복사 / 붙여넣기와 프리셋 전체에서 공유하는 탭·목록·공통 스탯 템플릿.
 - 카테고리·프리셋 라이브러리, 대상 Def별 프리셋 연결 및 기본 프리셋.
 - PackageId별 XML 전체 설정 백업 / 복원.
@@ -101,6 +102,8 @@ DefSelectionSummary categoryState =
 - 무기 모드: Stats, CraftingMaterials, CraftingOptions, RecipeWorktables, Weapon, TradeTags.
 
 TargetPicker를 끄면 호스트가 제공한 대상 전체에 공통 설정을 적용합니다. 켜면 창 왼쪽에 대상 선택기가 표시됩니다.
+
+공통 `EquipmentSettingsWindow`의 대상 선택기는 **모드 / ThingCategoryDef / 대상 항목 그리드** 3열로 표시됩니다. 모드 열과 카테고리 열은 각각 별도 스크롤을 사용하고, 오른쪽 항목 열은 Def 아이콘 타일로 배치합니다. 모드·카테고리 행의 체크박스는 해당 범위의 전체 / 일부 / 미선택 상태를 나타내며, 체크박스로 해당 그룹만 선택·해제하고 행 이름을 클릭하면 필터만 변경합니다. 상단 전체 선택·해제는 현재 검색·모드·카테고리 조건으로 표시된 항목에만 적용됩니다. 카테고리 필터는 ThingCategoryDef 상위 계층을 포함하며, 분류가 없는 항목은 별도 미분류 그룹으로 표시합니다.
 
 ## 자체 탭 삽입
 

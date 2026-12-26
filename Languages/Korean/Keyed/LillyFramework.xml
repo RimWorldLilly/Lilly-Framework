@@ -115,4 +115,10 @@
   <LillyFramework_BackupFailed>설정 백업 작업에 실패했습니다. 로그를 확인하세요.</LillyFramework_BackupFailed>
   <LillyFramework_AssignTargetsToActivePreset>선택 대상을 현재 프리셋에 연결</LillyFramework_AssignTargetsToActivePreset>
   <LillyFramework_TargetsAssigned>{0}개 대상을 프리셋 '{1}'에 연결했습니다.</LillyFramework_TargetsAssigned>
+  <LillyFramework_TargetPickerMods>모드</LillyFramework_TargetPickerMods>
+  <LillyFramework_TargetPickerCategories>카테고리</LillyFramework_TargetPickerCategories>
+  <LillyFramework_TargetPickerItems>의류 항목 ({0})</LillyFramework_TargetPickerItems>
+  <LillyFramework_TargetPickerAllMods>모든 모드</LillyFramework_TargetPickerAllMods>
+  <LillyFramework_TargetPickerAllCategories>모든 카테고리</LillyFramework_TargetPickerAllCategories>
+  <LillyFramework_TargetPickerUncategorized>미분류</LillyFramework_TargetPickerUncategorized>
 </LanguageData>

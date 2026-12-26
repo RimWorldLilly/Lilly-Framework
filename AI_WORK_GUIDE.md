@@ -43,7 +43,7 @@
 | Source/Integration/EquipmentSettingsPresetHost.cs | 대상별 PresetLibrary 적용 호스트 계약 및 기본 클래스 |
 | Source/Settings/EquipmentPresetLibrary.cs | 카테고리·프리셋·대상 연결·전역 템플릿 저장 모델 |
 | Source/UI/EquipmentSettingsTabRegistry.cs | 공통 탭 구성 및 호스트 탭 위치 해석 |
-| Source/UI/EquipmentSettingsWindow.cs | 적용 대상 선택, 탭 렌더링, 공통 템플릿 조작, 적용 UI |
+| Source/UI/EquipmentSettingsWindow.cs | 모드 / ThingCategoryDef / 타깃 아이콘 그리드 3열 선택기, 탭 렌더링, 공통 템플릿 조작, 적용 UI |
 | Source/UI/EquipmentSettingsCommonTabDrawer.cs | 공통 설정 탭 UI |
 | Source/Application/EquipmentSettingsApplier.cs | 기존 ThingDef에 공통 설정 적용, implied RecipeDef 및 캐시 갱신 |
 | Source/Application/EquipmentSettingsBackupManager.cs | PackageId별 generic IExposable XML 백업 / 복원 |
@@ -71,6 +71,7 @@
 - 대상별 프리셋이 필요한 호스트는 EquipmentSettingsPresetHostBase와 EquipmentPresetLibrary를 사용한다. 대상 연결 키는 DefIdentity.GetKey(def)의 PackageId|DefName 형식이며 미할당 Def에는 기본 프리셋이 적용된다.
 - 여러 모드의 Def를 저장 목록으로 참조하는 호스트는 DefIdentity.GetKey / Matches / Resolve / ResolveAll / MigrateLegacyKeys를 우선 사용한다. Resolve는 키가 정확히 하나의 Def를 가리킬 때만 반환하며, 중복 DefName-only 값은 null로 처리한다. ResolveAll은 중복된 구형 DefName에 해당하는 모든 로드 Def를 반환한다. 레거시 키 마이그레이션은 동일 이름 Def가 여러 개면 모두 고유 키로 확장하며, 현재 로드되지 않은 Def의 레거시 값은 삭제하지 않는다.
 - Def 선택 UI의 공통 검색 / 정렬 / 선택 필터 / 모드 그룹에는 DefSelectionUtility를 우선 사용한다. 선택 필터는 canonical key와 레거시 DefName을 모두 인식한다. 도메인 전용 검색 필드는 additionalSearchValues 콜백으로 전달하고, 게임 UI(Window/Rect/스크롤/체크박스)는 호스트가 소유한다.
+- 공통 `EquipmentSettingsWindow`의 TargetPicker는 모드 / ThingCategoryDef / 대상 아이콘 그리드의 3열 UI를 제공한다. ThingCategoryHierarchyUtility로 상위 카테고리를 포함해 분류하고, DefSelectionUtility.GetSelectionSummary로 모드·카테고리 그룹의 None / Partial / All 상태를 실제 선택 상태와 별도로 표시한다. 그룹 체크박스와 현재 필터 행 클릭의 역할을 분리하며, SetSelectionForVisible에는 전체 Def 목록과 최종 표시 목록을 각각 전달한다. 타일 그리드는 현재 스크롤 영역의 행만 그려 대량 Def 미리보기 비용을 제한한다.
 - 선택적 호환성 코드, 독립 UI 섹션, 확장 콜백처럼 실패를 격리해도 나머지 작업을 계속할 수 있는 경계에는 SafeExecutionUtility.TryRun을 사용한다. 반환 bool을 확인하고 fallback을 명시한다. 필수 작업이나 상태를 부분 변경할 수 있는 작업을 성공처럼 무조건 무시하도록 감싸지 않는다.
 - 레시피 선택 UI의 제품 카테고리 트리는 RecipeProductCategoryUtility.BuildGroups를 우선 사용한다. 레시피 포함 조건과 미분류 그룹 표시명·키는 호스트가 제공하고, 카테고리별 UI 및 실제 선택 상태는 호스트가 소유한다.
 - 일반 ThingCategoryDef 계층 탐색, 경로, 하위 카테고리 일치에는 ThingCategoryHierarchyUtility를 사용한다. 검색 UI, 체크 상태, 선택 집계는 호스트가 소유한다. 순환 부모 참조가 있는 모드 Def도 cycle-safe API를 통해 탐색한다.

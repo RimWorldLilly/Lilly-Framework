@@ -95,6 +95,8 @@ Hosts choose common tabs through the EquipmentSettingsFeatures flags. A feature 
 
 TargetPicker shows a source selector on the left. Without it, the entire host-provided target list is used.
 
+The shared `EquipmentSettingsWindow` target picker uses three columns: **mods / ThingCategoryDef categories / target item grid**. The first two columns have independent scroll areas; target Defs appear as clickable icon tiles in the grid. Mod and category checkboxes show None / Partial / All selection state and bulk-select only that group, while clicking the row label changes the active filter. The top Select all / Clear actions affect only items visible under the current search, mod, and category filters. Category filtering includes ancestor categories, and targets without a category appear in a separate Uncategorized group.
+
 ## Inserting host-owned tabs
 
 A host may return multiple EquipmentSettingsTab objects.
