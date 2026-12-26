@@ -125,4 +125,5 @@
   <LillyFramework_TargetPickerAllCategoriesTooltip>All categories available within the selected mod and current search.</LillyFramework_TargetPickerAllCategoriesTooltip>
   <LillyFramework_TargetPickerUncategorizedTooltip>Targets without a ThingCategoryDef assignment.</LillyFramework_TargetPickerUncategorizedTooltip>
   <LillyFramework_TargetPickerSelectionTooltip>Selected: {0} / {1}</LillyFramework_TargetPickerSelectionTooltip>
+  <LillyFramework_TabTargets>Targets</LillyFramework_TabTargets>
 </LanguageData>
