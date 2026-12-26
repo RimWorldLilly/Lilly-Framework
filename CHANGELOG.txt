@@ -1,3 +1,9 @@
+v1.1.89
+- [추가/UI] 공개 ModCategoryTreeDrawer와 ModCategoryTreeState 추가: 모드 / 들여쓰기 계층 카테고리 / 항목 3열 재사용 UI
+- [추가/UI] ThingCategoryDef 계층 노드 생성 어댑터, 검색·활성 상태 필터, 그룹별 선택 수 및 현재 표시 항목 일괄 선택/해제 제공
+- [개선/UI] 공통 설정 탭의 모드·카테고리 선택 목록을 새 공통 드로어로 교체하고 창별 상태 저장
+- [문서] EDP 제작 재료 탭 방식의 재사용 API 예시와 책임 경계를 README / SKILL / AI 작업 가이드에 기록
+
 v1.1.88
 - [문서/검증] 공통 선택기 Release CI 성공 결과와 미완료 게임 내 검증 범위를 plan.md에 반영
 

@@ -20,15 +20,19 @@ namespace Lilly.Framework.UI
         public IEquipmentSettingsHost Host { get; }
         public EquipmentSettingsProfile Profile { get; }
         public IReadOnlyList<ThingDef> SelectedTargets { get; }
+        public IDictionary<string, ModCategoryTreeState> SelectionTreeStates { get; }
 
         public EquipmentSettingsContext(
             IEquipmentSettingsHost host,
             EquipmentSettingsProfile profile,
-            IReadOnlyList<ThingDef> selectedTargets)
+            IReadOnlyList<ThingDef> selectedTargets,
+            IDictionary<string, ModCategoryTreeState> selectionTreeStates = null)
         {
             Host = host;
             Profile = profile;
             SelectedTargets = selectedTargets ?? Array.Empty<ThingDef>();
+            SelectionTreeStates = selectionTreeStates
+                ?? new Dictionary<string, ModCategoryTreeState>(StringComparer.Ordinal);
         }
     }
 

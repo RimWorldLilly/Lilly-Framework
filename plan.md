@@ -5,7 +5,7 @@
 | 항목 | 값 |
 |---|---|
 | 계획 상태 | [~] 프레임워크 공통 기능 구현 및 CI 검증 대기, 실제 게임·호스트 통합 미검증 |
-| 최종 갱신일 | 2026-12-26 |
+| 최종 갱신일 | 2026-12-27 |
 | 모드 이름 | Lilly Framework |
 | GitHub 저장소 | https://github.com/RimWorldLilly/Lilly-Framework |
 | PackageId | Lilly.Framework |
@@ -97,6 +97,7 @@
 | TASK-35 | 대상 ThingDef 독립형 IExposable 개별 프리셋 파일 저장/불러오기 API 추가 | [x] |
 | TASK-36 | 소비 모드 AI를 위한 기능별 SKILL.md, API 색인 및 통합 가이드 작성; 오래된 Bill API 미구현 안내 교정 | [x] |
 | TASK-37 | 공통 선택 탭의 목록별 활성/비활성 필터와 모드·카테고리·항목 열 통합 | [x] |
+| TASK-38 | EDP 제작 재료 탭의 카테고리 계층 UI를 공통 ModCategoryTreeDrawer API로 분리하고 Framework 공통 탭에서 재사용 | [~] |
 
 ## 4. 설계
 
@@ -110,6 +111,7 @@
 - PresetStorageUtility: PackageId + collection별 named IExposable XML preset CRUD. 저장·불러오기는 target ThingDef에 의존하지 않으므로 전역·탭 설정에도 사용할 수 있다.
 - DefIdentity: PackageId|DefName 안정 키 생성, 레거시 defName 선택값 호환 및 중복 DefName별 키 마이그레이션.
 - DefSelectionUtility: Def 기본 검색 필드, 선택 상태 필터, 모드별 안정 정렬 및 PackageId 그룹화. 작업대 선택은 ThingDef.IsWorkTable을 필수로 확인하고 AllRecipes 요구 여부를 별도 지정한다. 표시 목록 일괄 선택/해제는 전체 Def 목록으로 레거시 키를 마이그레이션한 뒤 최종 UI 표시 목록만 변경한다. 모드·카테고리 선택 요약은 None/Partial/All 3상태 및 개수를 제공하며, 실제 상태 인디케이터 렌더링은 호스트 UI 책임이다.
+- ModCategoryTreeDrawer: 창별 상태 객체를 입력받아 모드 / 들여쓰기 계층 카테고리 / 항목 3열 UI를 렌더링한다. ThingCategoryDef 부모 경로 자동 생성, 부모 선택 시 후손 항목 포함, 검색·활성 상태 필터, 그룹별 선택 수 및 표시 항목만 일괄 선택/해제를 공통 처리한다.
 - SafeExecutionUtility: 선택적/독립 작업의 예외를 격리하고 fallback 및 중복 로그 정책을 제공한다. 호출자는 반환 bool을 확인해야 하며 필수 작업에는 무조건 적용하지 않는다.
 - RecipeProductCategoryUtility: BuildGroups는 기존 생산물 ThingCategoryDef 계층을 유지한다. BuildGroupsByType는 RecipeDef.IsSurgery를 우선 판정하고 products 또는 specialProducts가 있는 레시피를 생산으로 분류하며 그 외 레시피를 기타로 분류한다. 생산 루트 아래에 직접/상위 ThingCategoryDef 계층과 생산물 카테고리 없음 그룹을 중첩한다. 커스텀 RecipeWorker 분류는 classifyRecipe callback으로 재정의한다.
 - TransferableSelectionUtility: 정렬된 Transferable 목록에서 폰/비폰 선택 수량을 조정하며, 질량 사용량 콜백을 통해 예약 질량을 제외한 용량까지 비폰 적재량을 증가시킨다.
@@ -164,6 +166,7 @@
 | TEST-30 | Recipe type/category grouping | Pawn recipe users -> Surgery, products -> Production, specialProducts (Butchery/Smelted/StoneBlocks) -> Production, no outputs -> Other, products without ThingCategory -> Production > no-category, custom classifier override | Recipe types are separated and product category hierarchy appears only under Production without dropping special-output recipes | [ ] |
 | TEST-31 | Generic preset storage | Save/Load of profile and tab snapshot without target Def, package/collection isolation, duplicate save protection, explicit overwrite, list ordering, rename, delete, missing/invalid files, interrupted temp-save cleanup | Only the requested host collection changes; loaded snapshot restores tab values without a target Def dependency | [ ] |
 | TEST-32 | AI usage documentation | 기능별 SKILL.md의 클래스·메서드·책임 경계를 Source와 대조하고 README/AI_WORK_GUIDE 링크 및 Bill API 상태 확인 | 문서 링크와 API 사용 절차가 현재 main 구현과 일치 | [x] 2026-12-26, 문서 및 소스 대조 완료 |
+| TEST-34 | Reusable mod/category tree UI | 중첩 ThingCategoryDef와 사용자 정의 ParentKey, 다중 카테고리 항목, 모드 필터, 카테고리 검색 및 부모/자식 선택, All/Enabled/Disabled, 미분류/누락 항목, 표시 목록 전체 선택/해제, 카테고리 없는 2열 표시 | 각 창의 상태가 서로 간섭하지 않고 부모 선택은 모든 후손 항목을 포함하며 선택 변경은 전달받은 집합/콜백에만 반영 | [~] Release CI 및 실제 RimWorld UI 검증 대기 |
 | TEST-33 | Common list navigation and active-state filters | 각 공통 목록에서 All/Enabled/Disabled 전환, 모드 필터, 카테고리 계층(ThingCategoryDef / StatCategoryDef), 항목 체크, 제작 재료 수량, 태그 카테고리 병합, 누락 저장 항목 보존, TargetPicker 필터를 확인 | 목록별 필터 상태가 서로 독립적이고 보기 필터가 프로필 값에 영향을 주지 않으며, 선택·수량 편집 및 누락값 보존이 정상 | [~] GitHub Actions Release 빌드 성공(0 warning / 0 error); 실제 RimWorld UI·세이브 검증 대기 |
 ## 6. 빌드 검증 결과
 

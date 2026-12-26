@@ -42,9 +42,11 @@
 | Source/Integration/EquipmentSettingsHost.cs | 호스트 계약과 기본 Modify 통합 |
 | Source/Integration/EquipmentSettingsPresetHost.cs | 대상별 PresetLibrary 적용 호스트 계약 및 기본 클래스 |
 | Source/Settings/EquipmentPresetLibrary.cs | 카테고리·프리셋·대상 연결·전역 템플릿 저장 모델 |
-| Source/UI/EquipmentSettingsTabRegistry.cs | 공통 탭 구성 및 호스트 탭 위치 해석 |
+| Source/UI/EquipmentSettingsTabRegistry.cs | 공통 탭 구성, 호스트 탭 위치 해석 및 Window별 선택기 상태 전달 |
+| Source/UI/ModCategoryTreeDrawer.cs | 모드 목록 / 들여쓰기 계층 카테고리 트리 / 항목 목록 공통 UI, ThingCategory 어댑터, 검색 및 상태 필터 |
+
 | Source/UI/EquipmentSettingsWindow.cs | 적용 대상 공통 탭의 모드 / ThingCategoryDef / 타깃 아이콘 그리드 3열 선택기, 공통 탭 렌더링, 템플릿 조작, 적용 UI |
-| Source/UI/EquipmentSettingsCommonTabDrawer.cs | 공통 설정 탭의 모드·카테고리·항목 목록 열, 검색과 목록별 전체/활성/비활성 필터, Stats/재료/태그/작업대 선택 렌더링 |
+| Source/UI/EquipmentSettingsCommonTabDrawer.cs | 공통 설정 탭에서 ModCategoryTreeDrawer를 사용하는 Stats/재료/태그/작업대 선택 렌더링 및 프로필별 편집 콜백 |
 | Source/Application/EquipmentSettingsApplier.cs | 기존 ThingDef에 공통 설정 적용, implied RecipeDef 및 캐시 갱신 |
 | Source/Application/EquipmentSettingsBackupManager.cs | PackageId별 generic IExposable XML 백업 / 복원 |
 | Source/Application/PresetStorageUtility.cs | 대상 Def 독립형 IExposable 개별 프리셋 파일 CRUD 및 PackageId/컬렉션별 XML 저장 |
@@ -64,6 +66,20 @@
 | Skills/README.md 및 기능별 SKILL.md | AI 소비 모드 개발자가 공통 API를 검색·통합하기 위한 사용법, 예제, 책임 경계 및 검증 절차 |
 | Skills/INTEGRATION_GUIDE.md | 소비 모드 통합 순서, 참조·의존성 설정, 데이터·UI·적용 책임 및 결과 보고 기준 |
 | About/About.xml | PackageId, 모드 메타데이터 및 의존성 |
+
+
+### ModCategoryTreeDrawer 사용 경계
+
+공통 모드 / 카테고리 / 항목 탐색 UI는 `Source/UI/ModCategoryTreeDrawer.cs`에서 단일 구현합니다. 새 창에서 계층 선택기를 만들 때 모드별 버튼을 하나씩 만들거나, 카테고리 단계마다 다음 화면을 여는 버튼 구조를 작성하지 않습니다.
+
+- 창별 상태는 `ModCategoryTreeState` 필드에 저장합니다. 정적 전역 상태를 사용하지 않습니다.
+- `ModCategoryTreeItem<T>`에 키, 라벨, 모드 정보, Value, 카테고리 키를 전달합니다.
+- `ModCategoryTreeNode`의 ParentKey가 계층을 정의합니다. 부모 카테고리 선택은 모든 후손 노드의 항목을 포함합니다.
+- 검색, 전체/활성/비활성 상태 필터, 모드별 제한, 카테고리별 개수, 현재 표시 항목 전체 선택/해제는 공통 드로어가 처리합니다.
+- 값 변경과 저장은 호출자가 소유합니다. 사용자 지정 항목 UI는 drawItem 콜백을 사용하고, 실제 선택 변경은 전달된 setSelected 콜백으로 반영합니다.
+- 카테고리가 없는 항목 집합은 자동으로 2열(모드 / 항목)로 표시됩니다.
+
+소비 모드의 구체적인 사용 예와 제약은 [Equipment settings host SKILL](Skills/equipment-settings-host/SKILL.md)의 재사용 선택기 절을 확인합니다.
 
 ## 3. 호스트 통합 정책
 

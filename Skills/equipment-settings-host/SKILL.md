@@ -144,6 +144,75 @@ GetTargets는 기본적으로 본인 모드 Def만 반환하도록 범위를 정
 
 이 공통 UI 동작은 EquipmentSettingsCommonTabDrawer가 렌더링하는 Framework 탭에 적용됩니다. GetCustomTabs()로 등록한 호스트 전용 탭에는 자동 적용되지 않으며, 그 UI와 상태 필터는 호스트가 소유합니다.
 
+
+### 다른 창에서 재사용하는 모드 / 카테고리 계층 선택기
+
+공통 선택 목록의 모드·카테고리 탐색은 독립 공개 UI 컴포넌트인 `Lilly.Framework.UI.ModCategoryTreeDrawer`를 사용합니다. EDP 제작 재료 탭처럼 왼쪽 카테고리 창에 계층을 들여쓰기하여 표시하고, 선택한 부모 카테고리의 모든 하위 항목을 오른쪽 목록에 표시합니다. 모드 열은 별도 탐색 열로 앞에 배치됩니다. 카테고리를 여러 단계로 전환하는 버튼을 만들거나 소비 모드마다 계단식 UI를 다시 구현하지 않습니다.
+
+주요 API:
+- `ModCategoryTreeNode(key, label, parentKey)`: 임의의 카테고리 트리 노드. 부모는 `parentKey`로 연결합니다.
+- `ModCategoryTreeItem<TValue>`: 항목의 안정 키, 표시 이름, 모드 키/이름, 값, 카테고리 키, 검색용 문자열을 전달합니다.
+- `ModCategoryTreeState`: 검색문, 활성 상태 필터, 선택된 모드/카테고리 및 각 열의 스크롤을 보관합니다. 반드시 창별 필드로 하나씩 생성합니다.
+- `ModCategoryTreeFactory.FromThingCategories`: ThingCategoryDef 목록과 조상으로 계층 노드를 자동 생성합니다. Vanilla Root는 탐색 트리에서 제외합니다.
+- `ModCategoryTreeFactory.GetThingCategoryKeys`: 항목에 직접 연결된 ThingCategoryDef의 안정 키를 반환합니다.
+- `ModCategoryTreeDrawer.DrawSearchAndFilter`: 검색과 전체 / 활성화됨 / 비활성화됨 필터 UI를 그립니다.
+- `ModCategoryTreeDrawer.Draw`: 모드 / 계층 카테고리 / 항목의 3열 UI를 렌더링합니다. 항목 선택, 그룹 선택 개수, 현재 표시 결과 전체 선택/해제, 사용자 지정 항목 행을 지원합니다.
+
+예시:
+
+~~~csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Lilly.Framework.Core;
+using Lilly.Framework.UI;
+using RimWorld;
+using Verse;
+
+// Window의 필드로 보관합니다. 매 프레임 새로 만들지 않습니다.
+private readonly ModCategoryTreeState materialPickerState =
+    new ModCategoryTreeState();
+private readonly HashSet<string> selectedDefKeys =
+    new HashSet<string>(StringComparer.Ordinal);
+private List<ThingDef> cachedMaterials;
+private List<ModCategoryTreeNode> cachedCategoryNodes;
+private List<ModCategoryTreeItem<ThingDef>> cachedMaterialItems;
+
+private void DrawMaterialPicker(Rect searchRect, Rect pickerRect)
+{
+    cachedMaterials ??= DefDatabase<ThingDef>.AllDefsListForReading
+        .Where(def => def != null && def.category == ThingCategory.Item
+            && def.apparel == null && def.equipmentType == EquipmentType.None)
+        .ToList();
+
+    cachedCategoryNodes ??= ModCategoryTreeFactory.FromThingCategories(
+        DefDatabase<ThingCategoryDef>.AllDefsListForReading);
+
+    cachedMaterialItems ??= cachedMaterials.Select(def =>
+        new ModCategoryTreeItem<ThingDef>(
+            DefIdentity.GetKey(def),
+            def.LabelCap.ToString(),
+            DefSelectionUtility.GetModGroupKey(def),
+            DefSelectionUtility.GetModGroupLabel(def),
+            def,
+            ModCategoryTreeFactory.GetThingCategoryKeys(def.thingCategories),
+            new[] { def.defName }))
+        .ToList();
+
+    // HashSet은 Window/Settings가 소유하고, 선택 변경 후 저장 시점도 호스트가 결정합니다.
+    ModCategoryTreeDrawer.DrawSearchAndFilter(searchRect, materialPickerState);
+    ModCategoryTreeDrawer.Draw(
+        pickerRect, cachedMaterialItems, cachedCategoryNodes,
+        selectedDefKeys, materialPickerState);
+}
+~~~
+
+커스텀 행에서 재료 수량 등 추가 필드를 편집하려면 `drawItem` 콜백을 전달합니다. 콜백의 `setSelected(bool)`를 호출하면 선택 집합과 `setItemSelected` 콜백이 함께 갱신됩니다. 기본 행은 체크박스이며, `drawItemHeader`와 `itemRowHeight`로 열 머리글과 행 높이를 지정할 수 있습니다.
+
+카테고리 노드는 ThingCategoryDef에 한정되지 않습니다. StatCategoryDef 등 다른 계층은 `ModCategoryTreeNode`를 직접 만들어 전달할 수 있습니다. 항목에 여러 카테고리 키를 부여하면 여러 카테고리 아래에 나타나며, 부모 행에는 자손 항목 전체가 집계됩니다. 카테고리 없는 목록에는 카테고리 열이 자동으로 생략됩니다.
+
+`ModCategoryTreeDrawer`는 UI 표시와 임시 탐색 상태만 소유합니다. Def 목록 구성, 선택 키 저장, 값 편집, 설정 저장, 게임별 유효성 검사는 호스트 모드 책임입니다.
+
 ## 5. 자체 탭 삽입
 
 ~~~csharp

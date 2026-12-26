@@ -15,23 +15,12 @@ namespace Lilly.Framework.UI
 {
     internal static class EquipmentSettingsCommonTabDrawer
     {
-        private static readonly Dictionary<string, string> SearchBuffers =
-            new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> NumberBuffers =
             new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> ListTemplateNameBuffers =
             new Dictionary<string, string>(StringComparer.Ordinal);
         private static Vector2 layerOptionsScroll;
         private static string commonStatTemplateNameBuffer = string.Empty;
-        private const string AllSelectionModsKey = "__ALL_SELECTION_MODS__";
-        private const string AllSelectionCategoriesKey = "__ALL_SELECTION_CATEGORIES__";
-        private const string UncategorizedSelectionCategoryKey = "__UNCATEGORIZED_SELECTION_CATEGORY__";
-        private static readonly Dictionary<string, DefSelectionFilter> SelectionFilters = new Dictionary<string, DefSelectionFilter>(StringComparer.Ordinal);
-        private static readonly Dictionary<string, string> SelectedModByList = new Dictionary<string, string>(StringComparer.Ordinal);
-        private static readonly Dictionary<string, string> SelectedCategoryByList = new Dictionary<string, string>(StringComparer.Ordinal);
-        private static readonly Dictionary<string, Vector2> ModScrollByList = new Dictionary<string, Vector2>(StringComparer.Ordinal);
-        private static readonly Dictionary<string, Vector2> CategoryScrollByList = new Dictionary<string, Vector2>(StringComparer.Ordinal);
-        private static readonly Dictionary<string, Vector2> ItemScrollByList = new Dictionary<string, Vector2>(StringComparer.Ordinal);
         private static List<StatDef> cachedStats;
         private static List<ThingDef> cachedMaterials;
         private static List<ThingDef> cachedWorktables;
@@ -142,7 +131,7 @@ namespace Lilly.Framework.UI
         {
             float y = rect.y;
             DrawCheck(rect.width, ref y, "LillyFramework_ClearOriginalStats".Translate(), ref profile.ClearOriginalStats);
-            DrawSearchRow(rect, ref y, "Stats", out string search);
+            DrawSearchRow(rect, ref y, "Stats", context, out string search);
 
             StatBasesForCurrentProfile = profile.StatBases;
             StatFactorsForCurrentProfile = profile.StatFactors;
@@ -206,7 +195,7 @@ namespace Lilly.Framework.UI
 
             DrawSelectionRows(
                 new Rect(rect.x, y, rect.width, Mathf.Max(0f, rect.height - (y - rect.y))),
-                y, "Stats", activeStats, items, search, null,
+                y, "Stats", activeStats, items, search, context,
                 isItemSelected: item => IsStatConfigured((StatDef)item.Source),
                 drawItem: (itemRect, item, active, setActive) =>
                 {
@@ -235,7 +224,8 @@ namespace Lilly.Framework.UI
                     Widgets.Label(new Rect(header.x + labelWidth + cellWidth, header.y, cellWidth, 22f), "Factor");
                     Widgets.Label(new Rect(header.x + labelWidth + cellWidth * 2f, header.y, cellWidth, 22f), "Offset");
                 },
-                useListTemplateToolbar: false);
+                useListTemplateToolbar: false,
+                showBulkActions: false);
         }
 
         private static ThingDef ResolveComparisonDef(EquipmentSettingsProfile profile)
@@ -395,7 +385,7 @@ namespace Lilly.Framework.UI
         {
             float y = rect.y;
             DrawModeRow(rect.width, ref y, listName, getMode, setMode);
-            DrawSearchRow(rect, ref y, listName, out string search);
+            DrawSearchRow(rect, ref y, listName, context, out string search);
             DrawSelectionRows(rect, y, listName, selected, available, search, context);
         }
 
@@ -509,10 +499,12 @@ namespace Lilly.Framework.UI
         {
             public string Key;
             public string Label;
-            public SelectionCategory(string key, string label)
+            public string ParentKey;
+            public SelectionCategory(string key, string label, string parentKey = null)
             {
                 Key = key ?? string.Empty;
                 Label = label ?? string.Empty;
+                ParentKey = parentKey ?? string.Empty;
             }
         }
 
@@ -538,13 +530,6 @@ namespace Lilly.Framework.UI
             }
         }
 
-        private sealed class SelectionGroup
-        {
-            public string Key;
-            public string Label;
-            public List<SelectionItem> Items;
-        }
-
         private static List<SelectionCategory> BuildThingCategoryEntries(IEnumerable<ThingCategoryDef> categories)
         {
             var result = new Dictionary<string, SelectionCategory>(StringComparer.Ordinal);
@@ -555,7 +540,11 @@ namespace Lilly.Framework.UI
                     if (ancestor == null || ancestor == ThingCategoryDefOf.Root) continue;
                     string key = DefIdentity.GetKey(ancestor);
                     if (!string.IsNullOrWhiteSpace(key) && !result.ContainsKey(key))
-                        result.Add(key, new SelectionCategory(key, ThingCategoryHierarchyUtility.GetPath(ancestor)));
+                        result.Add(key, new SelectionCategory(
+                            key,
+                            ancestor.LabelCap.ToString(),
+                            ancestor.parent == null || ancestor.parent == ThingCategoryDefOf.Root
+                                ? null : DefIdentity.GetKey(ancestor.parent)));
                 }
             }
             return result.Values.OrderBy(item => item.Label, StringComparer.OrdinalIgnoreCase)
@@ -568,87 +557,21 @@ namespace Lilly.Framework.UI
                 : new List<SelectionCategory> { new SelectionCategory(DefIdentity.GetKey(category), category.LabelCap.ToString()) };
         }
 
-        private static DefSelectionFilter GetSelectionFilter(string key)
+        private static ModCategoryTreeState GetSelectionTreeState(
+            string key, EquipmentSettingsContext context)
         {
-            return SelectionFilters.TryGetValue(key, out DefSelectionFilter filter)
-                ? filter : DefSelectionFilter.All;
-        }
+            if (context == null)
+                throw new ArgumentNullException(nameof(context));
 
-        private static string SelectionFilterLabel(DefSelectionFilter filter)
-        {
-            switch (filter)
-            {
-                case DefSelectionFilter.Selected: return "LillyFramework_FilterActive".Translate();
-                case DefSelectionFilter.Unselected: return "LillyFramework_FilterInactive".Translate();
-                default: return "LillyFramework_FilterAll".Translate();
-            }
-        }
-
-        private static void DrawSelectionFilterButton(Rect rect, string key)
-        {
-            DefSelectionFilter filter = GetSelectionFilter(key);
-            if (!Widgets.ButtonText(rect, SelectionFilterLabel(filter))) return;
-            SelectionFilters[key] = filter == DefSelectionFilter.All
-                ? DefSelectionFilter.Selected
-                : filter == DefSelectionFilter.Selected
-                    ? DefSelectionFilter.Unselected : DefSelectionFilter.All;
-            SelectedModByList[key] = AllSelectionModsKey;
-            SelectedCategoryByList[key] = AllSelectionCategoriesKey;
-            ModScrollByList[key] = Vector2.zero;
-            CategoryScrollByList[key] = Vector2.zero;
-            ItemScrollByList[key] = Vector2.zero;
+            if (!context.SelectionTreeStates.TryGetValue(key, out ModCategoryTreeState state))
+                context.SelectionTreeStates[key] = state = new ModCategoryTreeState();
+            return state;
         }
 
         private static bool IsItemSelected(
             SelectionItem item, HashSet<string> selected, Func<SelectionItem, bool> isItemSelected)
         {
             return isItemSelected != null ? isItemSelected(item) : selected.Contains(item.Key);
-        }
-
-        private static void DrawSelectionGroupColumn(
-            Rect rect, string title, string allLabel, List<SelectionGroup> groups,
-            string selectedKey, Action<string> selectKey, Func<SelectionItem, bool> isSelected,
-            ref Vector2 scroll)
-        {
-            Widgets.DrawMenuSection(rect);
-            Rect inner = rect.ContractedBy(4f);
-            Widgets.Label(new Rect(inner.x, inner.y, inner.width, 22f), title);
-            Rect listRect = new Rect(inner.x, inner.y + 24f, inner.width, Mathf.Max(0f, inner.height - 24f));
-            const float rowHeight = 27f;
-            Rect viewRect = new Rect(0f, 0f, Mathf.Max(0f, listRect.width - 16f),
-                Mathf.Max(listRect.height, (groups.Count + 1) * rowHeight + 4f));
-            Widgets.BeginScrollView(listRect, ref scroll, viewRect);
-            DrawSelectionGroupRow(new Rect(0f, 0f, viewRect.width, rowHeight),
-                allLabel, groups.SelectMany(group => group.Items).ToList(),
-                selectedKey == AllSelectionModsKey || selectedKey == AllSelectionCategoriesKey,
-                selectKey, AllSelectionModsKey, isSelected);
-            int firstRow = Mathf.Max(0, Mathf.FloorToInt(scroll.y / rowHeight) - 1);
-            int lastRow = Mathf.Min(groups.Count, Mathf.CeilToInt((scroll.y + listRect.height) / rowHeight));
-            for (int i = firstRow; i < lastRow; i++)
-            {
-                SelectionGroup group = groups[i];
-                DrawSelectionGroupRow(new Rect(0f, (i + 1) * rowHeight, viewRect.width, rowHeight),
-                    group.Label, group.Items, selectedKey == group.Key, selectKey, group.Key, isSelected);
-            }
-            if (groups.Count == 0)
-                Widgets.Label(new Rect(4f, rowHeight + 2f, viewRect.width - 8f, 24f),
-                    "LillyFramework_NoResults".Translate());
-            Widgets.EndScrollView();
-        }
-
-        private static void DrawSelectionGroupRow(
-            Rect rect, string label, List<SelectionItem> items, bool active,
-            Action<string> selectKey, string key, Func<SelectionItem, bool> isSelected)
-        {
-            if (active) Widgets.DrawHighlight(rect);
-            int total = items.Select(item => item.Key).Distinct(StringComparer.Ordinal).Count();
-            int selectedCount = items.GroupBy(item => item.Key, StringComparer.Ordinal).Count(group => group.Any(isSelected));
-            Rect labelRect = new Rect(rect.x + 4f, rect.y + 1f,
-                Mathf.Max(0f, rect.width - 8f), rect.height - 2f);
-            string text = label + " (" + selectedCount + "/" + total + ")";
-            Widgets.Label(labelRect, Text.ClampTextWithEllipsis(labelRect, text));
-            if (Widgets.ButtonInvisible(rect)) selectKey?.Invoke(key);
-            TooltipHandler.TipRegion(rect, text);
         }
 
         private static void DrawSelectionRows(
@@ -660,7 +583,8 @@ namespace Lilly.Framework.UI
             float itemRowHeight = 25f, Action<Rect> drawItemHeader = null,
             bool useListTemplateToolbar = true, string templateListType = null,
             Action<string, bool> setMissingSelection = null,
-            Func<string, string> missingItemLabel = null)
+            Func<string, string> missingItemLabel = null,
+            bool showBulkActions = true)
         {
             if (useListTemplateToolbar && context != null && context.Host is IEquipmentSettingsPresetLibraryHost)
             {
@@ -668,223 +592,99 @@ namespace Lilly.Framework.UI
                     templateListType ?? key, selected ?? new List<string>(), context);
                 topY += 28f;
             }
+
             selected ??= new List<string>();
             var current = new HashSet<string>(selected, StringComparer.Ordinal);
-            DefSelectionFilter statusFilter = GetSelectionFilter(key);
-            List<SelectionItem> searchFiltered = (available ?? new List<SelectionItem>())
-                .Where(item => item != null
-                    && Matches(search, item.Key, item.Label, item.ModName, item.ModKey,
-                        string.Join(" ", item.Categories.Select(category => category.Label))))
-                .Where(item =>
-                {
-                    bool active = IsItemSelected(item, current, isItemSelected);
-                    return statusFilter == DefSelectionFilter.All
-                        || (statusFilter == DefSelectionFilter.Selected && active)
-                        || (statusFilter == DefSelectionFilter.Unselected && !active);
-                })
-                .OrderBy(item => item.ModName, StringComparer.OrdinalIgnoreCase)
-                .ThenBy(item => item.ModKey, StringComparer.Ordinal)
-                .ThenBy(item => item.Label, StringComparer.OrdinalIgnoreCase)
-                .ThenBy(item => item.Key, StringComparer.Ordinal).ToList();
+            List<SelectionItem> safeAvailable = (available ?? new List<SelectionItem>())
+                .Where(item => item != null).ToList();
 
-            if (!SelectedModByList.TryGetValue(key, out string selectedModKey))
-                SelectedModByList[key] = selectedModKey = AllSelectionModsKey;
-            List<SelectionGroup> modGroups = searchFiltered.GroupBy(item => item.ModKey, StringComparer.Ordinal)
-                .Select(group => new SelectionGroup
-                {
-                    Key = group.Key, Label = group.First().ModName,
-                    Items = group.GroupBy(item => item.Key, StringComparer.Ordinal)
-                        .Select(groupItems => groupItems.First()).ToList()
-                })
-                .OrderBy(group => group.Label, StringComparer.OrdinalIgnoreCase)
-                .ThenBy(group => group.Key, StringComparer.Ordinal).ToList();
-            if (selectedModKey != AllSelectionModsKey && !modGroups.Any(group => group.Key == selectedModKey))
-            {
-                selectedModKey = AllSelectionModsKey;
-                SelectedModByList[key] = selectedModKey;
-            }
-            List<SelectionItem> modScoped = selectedModKey == AllSelectionModsKey
-                ? searchFiltered : searchFiltered.Where(item => item.ModKey == selectedModKey).ToList();
-            bool hasCategories = searchFiltered.Any(item => item.Categories.Count > 0);
+            List<ModCategoryTreeNode> categoryNodes = safeAvailable
+                .SelectMany(item => item.Categories)
+                .GroupBy(category => category.Key, StringComparer.Ordinal)
+                .Select(group => group.First())
+                .Select(category => new ModCategoryTreeNode(
+                    category.Key, category.Label, category.ParentKey))
+                .ToList();
 
-            if (!SelectedCategoryByList.TryGetValue(key, out string selectedCategoryKey))
-                SelectedCategoryByList[key] = selectedCategoryKey = AllSelectionCategoriesKey;
-            var categoriesByKey = new Dictionary<string, SelectionGroup>(StringComparer.Ordinal);
-            bool hasUncategorized = false;
-            foreach (SelectionItem item in modScoped)
+            List<ModCategoryTreeItem<SelectionItem>> treeItems = safeAvailable
+                .Select(item => new ModCategoryTreeItem<SelectionItem>(
+                    item.Key, item.Label, item.ModKey, item.ModName, item,
+                    item.Categories.Select(category => category.Key),
+                    item.Categories.Select(category => category.Label)))
+                .ToList();
+
+            var availableKeys = new HashSet<string>(
+                safeAvailable.Select(item => item.Key), StringComparer.Ordinal);
+            ModCategoryTreeState treeState = GetSelectionTreeState(key, context);
+            if (treeState.StatusFilter != DefSelectionFilter.Unselected)
             {
-                if (item.Categories.Count == 0) { hasUncategorized = true; continue; }
-                foreach (SelectionCategory category in item.Categories)
+                List<string> missing = selected
+                    .Where(name => !string.IsNullOrWhiteSpace(name) && !availableKeys.Contains(name))
+                    .Where(name => Matches(search, name, "LillyFramework_MissingDef".Translate().ToString()))
+                    .Distinct(StringComparer.Ordinal).ToList();
+                foreach (string name in missing)
                 {
-                    if (!categoriesByKey.TryGetValue(category.Key, out SelectionGroup group))
-                    {
-                        group = new SelectionGroup
-                        {
-                            Key = category.Key, Label = category.Label, Items = new List<SelectionItem>()
-                        };
-                        categoriesByKey.Add(category.Key, group);
-                    }
-                    if (!group.Items.Any(existing => existing.Key == item.Key)) group.Items.Add(item);
+                    treeItems.Add(new ModCategoryTreeItem<SelectionItem>(
+                        name,
+                        missingItemLabel != null
+                            ? missingItemLabel(name)
+                            : "LillyFramework_MissingDef".Translate(name).ToString(),
+                        "__MISSING__", "Missing",
+                        null,
+                        searchValues: new[] { name },
+                        isMissing: true));
                 }
             }
-            List<SelectionGroup> categoryGroups = categoriesByKey.Values
-                .OrderBy(group => group.Label, StringComparer.OrdinalIgnoreCase)
-                .ThenBy(group => group.Key, StringComparer.Ordinal).ToList();
-            if (hasUncategorized)
-                categoryGroups.Add(new SelectionGroup
+
+            Func<ModCategoryTreeItem<SelectionItem>, bool> isTreeItemSelected = item =>
+                item.IsMissing
+                    ? current.Contains(item.Key)
+                    : IsItemSelected(item.Value, current, isItemSelected);
+            Action<ModCategoryTreeItem<SelectionItem>, bool> setTreeItemSelected = (item, active) =>
+            {
+                if (item.IsMissing)
+                    setMissingSelection?.Invoke(item.Key, active);
+                else
+                    setItemSelected?.Invoke(item.Value, active);
+            };
+            Action<Rect, ModCategoryTreeItem<SelectionItem>, bool, Action<bool>> drawTreeItem = null;
+            if (drawItem != null)
+            {
+                drawTreeItem = (itemRect, item, active, setActive) =>
                 {
-                    Key = UncategorizedSelectionCategoryKey,
-                    Label = "LillyFramework_Uncategorized".Translate(),
-                    Items = modScoped.Where(item => item.Categories.Count == 0)
-                        .GroupBy(item => item.Key, StringComparer.Ordinal).Select(group => group.First()).ToList()
-                });
-            if (selectedCategoryKey != AllSelectionCategoriesKey
-                && !categoryGroups.Any(group => group.Key == selectedCategoryKey))
-            {
-                selectedCategoryKey = AllSelectionCategoriesKey;
-                SelectedCategoryByList[key] = selectedCategoryKey;
-            }
-            List<SelectionItem> itemVisible = selectedCategoryKey == AllSelectionCategoriesKey
-                ? modScoped : categoryGroups.FirstOrDefault(group => group.Key == selectedCategoryKey)?.Items
-                    ?? new List<SelectionItem>();
-
-            var availableKeys = new HashSet<string>((available ?? new List<SelectionItem>())
-                .Where(item => item != null).Select(item => item.Key), StringComparer.Ordinal);
-            List<string> missing = selected
-                .Where(name => !string.IsNullOrWhiteSpace(name) && !availableKeys.Contains(name))
-                .Where(name => Matches(search, name, "LillyFramework_MissingDef".Translate().ToString()))
-                .Distinct(StringComparer.Ordinal).ToList();
-            if (statusFilter == DefSelectionFilter.Unselected
-                || selectedModKey != AllSelectionModsKey
-                || selectedCategoryKey != AllSelectionCategoriesKey)
-                missing.Clear();
-
-            Rect listRect = new Rect(rect.x, topY, rect.width, Mathf.Max(0f, rect.height - (topY - rect.y)));
-            const float gap = 5f;
-            float modWidth = Mathf.Clamp(listRect.width * 0.22f, 112f, 220f);
-            float categoryWidth = hasCategories ? Mathf.Clamp(listRect.width * 0.26f, 130f, 250f) : 0f;
-            float navWidth = modWidth + categoryWidth + (hasCategories ? gap * 2f : gap);
-            if (navWidth + 180f > listRect.width)
-            {
-                float scale = Mathf.Max(0f, listRect.width - 180f) / Mathf.Max(1f, navWidth);
-                modWidth *= scale;
-                categoryWidth *= scale;
-            }
-            float itemX = listRect.x + modWidth + gap + (hasCategories ? categoryWidth + gap : 0f);
-            float itemWidth = Mathf.Max(0f, listRect.xMax - itemX);
-            Rect modRect = new Rect(listRect.x, listRect.y, modWidth, listRect.height);
-            Rect categoryRect = new Rect(modRect.xMax + gap, listRect.y, categoryWidth, listRect.height);
-            Rect itemRect = new Rect(itemX, listRect.y, itemWidth, listRect.height);
-            Func<SelectionItem, bool> selectedCheck = item => IsItemSelected(item, current, isItemSelected);
-
-            Vector2 modScroll = ModScrollByList.TryGetValue(key, out Vector2 ms) ? ms : Vector2.zero;
-            DrawSelectionGroupColumn(modRect, "LillyFramework_SelectionMods".Translate(),
-                "LillyFramework_FilterAll".Translate(), modGroups, selectedModKey,
-                value =>
-                {
-                    SelectedModByList[key] = value;
-                    SelectedCategoryByList[key] = AllSelectionCategoriesKey;
-                    ItemScrollByList[key] = Vector2.zero;
-                }, selectedCheck, ref modScroll);
-            ModScrollByList[key] = modScroll;
-
-            if (hasCategories)
-            {
-                Vector2 categoryScroll = CategoryScrollByList.TryGetValue(key, out Vector2 cs) ? cs : Vector2.zero;
-                DrawSelectionGroupColumn(categoryRect, "LillyFramework_SelectionCategories".Translate(),
-                    "LillyFramework_FilterAll".Translate(), categoryGroups, selectedCategoryKey,
-                    value =>
-                    {
-                        SelectedCategoryByList[key] = value == AllSelectionModsKey
-                            ? AllSelectionCategoriesKey : value;
-                        ItemScrollByList[key] = Vector2.zero;
-                    }, selectedCheck, ref categoryScroll);
-                CategoryScrollByList[key] = categoryScroll;
-            }
-
-            Vector2 itemScroll = ItemScrollByList.TryGetValue(key, out Vector2 itemScrollValue)
-                ? itemScrollValue : Vector2.zero;
-            DrawSelectionItemColumn(itemRect,
-                "LillyFramework_SelectionItems".Translate(itemVisible.Count),
-                itemVisible, missing, selected, current, selectedCheck, setItemSelected,
-                drawItem, setMissingSelection, missingItemLabel,
-                itemRowHeight, drawItemHeader, ref itemScroll);
-            ItemScrollByList[key] = itemScroll;
-        }
-
-        private static void DrawSelectionItemColumn(
-            Rect rect, string title, List<SelectionItem> visible, List<string> missing,
-            List<string> selected, HashSet<string> current, Func<SelectionItem, bool> isSelected,
-            Action<SelectionItem, bool> setItemSelected,
-            Action<Rect, SelectionItem, bool, Action<bool>> drawItem,
-            Action<string, bool> setMissingSelection, Func<string, string> missingItemLabel,
-            float rowHeight, Action<Rect> drawHeader, ref Vector2 scroll)
-        {
-            Widgets.DrawMenuSection(rect);
-            Rect inner = rect.ContractedBy(4f);
-            Widgets.Label(new Rect(inner.x, inner.y, inner.width, 22f), title);
-            float extraHeader = drawHeader == null ? 0f : 24f;
-            if (drawHeader != null) drawHeader(new Rect(inner.x, inner.y + 23f, inner.width, 22f));
-            Rect listRect = new Rect(inner.x, inner.y + 24f + extraHeader,
-                inner.width, Mathf.Max(0f, inner.height - 24f - extraHeader));
-            int total = visible.Count + missing.Count;
-            float viewHeight = Mathf.Max(listRect.height, total * rowHeight + 8f);
-            Rect viewRect = new Rect(0f, 0f, Mathf.Max(0f, listRect.width - 16f), viewHeight);
-            Widgets.BeginScrollView(listRect, ref scroll, viewRect);
-            int first = Mathf.Max(0, Mathf.FloorToInt(scroll.y / rowHeight) - 1);
-            int last = Mathf.Min(total, Mathf.CeilToInt((scroll.y + listRect.height) / rowHeight) + 1);
-            for (int i = first; i < last; i++)
-            {
-                Rect row = new Rect(0f, i * rowHeight, viewRect.width, rowHeight - 1f);
-                if (i < visible.Count)
-                {
-                    SelectionItem item = visible[i];
-                    bool active = isSelected(item);
-                    Action<bool> setActive = value =>
-                    {
-                        if (setItemSelected != null) setItemSelected(item, value);
-                        else
-                        {
-                            if (value && !current.Contains(item.Key)) selected.Add(item.Key);
-                            else if (!value && current.Contains(item.Key)) selected.RemoveAll(name => name == item.Key);
-                            if (value) current.Add(item.Key); else current.Remove(item.Key);
-                        }
-                    };
-                    if (drawItem != null) drawItem(row, item, active, setActive);
-                    else
+                    if (item.IsMissing)
                     {
                         bool next = active;
-                        Widgets.CheckboxLabeled(new Rect(row.x + 4f, row.y, row.width - 8f, row.height),
-                            item.Label + " [" + item.Key + "]", ref next);
+                        Widgets.CheckboxLabeled(itemRect, item.Label, ref next);
                         if (next != active) setActive(next);
                     }
-                    TooltipHandler.TipRegion(row, item.Label + "\n" + item.Key + "\n" + item.ModName
-                        + (item.Categories.Count > 0
-                            ? "\n" + string.Join("\n", item.Categories.Select(category => category.Label))
-                            : string.Empty));
-                }
-                else
-                {
-                    string missingName = missing[i - visible.Count];
-                    GUI.color = new Color(1f, 0.72f, 0.55f, 1f);
-                    bool active = current.Contains(missingName);
-                    bool next = active;
-                    Widgets.CheckboxLabeled(new Rect(row.x + 4f, row.y, row.width - 8f, row.height),
-                        missingItemLabel != null
-                            ? missingItemLabel(missingName)
-                            : "LillyFramework_MissingDef".Translate(missingName),
-                        ref next);
-                    GUI.color = Color.white;
-                    if (next != active)
+                    else
                     {
-                        if (setMissingSelection != null) setMissingSelection(missingName, next);
-                        else if (!next) selected.RemoveAll(name => name == missingName);
+                        drawItem(itemRect, item.Value, active, setActive);
                     }
-                }
+                };
             }
-            if (total == 0)
-                Widgets.Label(new Rect(4f, 4f, viewRect.width - 8f, 24f), "LillyFramework_NoResults".Translate());
-            Widgets.EndScrollView();
+
+            ModCategoryTreeDrawer.Draw(
+                new Rect(rect.x, topY, rect.width, Mathf.Max(0f, rect.height - (topY - rect.y))),
+                treeItems,
+                categoryNodes,
+                current,
+                treeState,
+                search,
+                isTreeItemSelected,
+                setTreeItemSelected,
+                drawTreeItem,
+                itemRowHeight,
+                drawItemHeader,
+                showModColumn: true,
+                showBulkActions: showBulkActions,
+                showMissingItems: true);
+
+            selected.RemoveAll(name => !current.Contains(name));
+            foreach (string name in current)
+                if (!selected.Contains(name))
+                    selected.Add(name);
         }
 
         private static void DrawCraftingMaterials(
@@ -899,7 +699,7 @@ namespace Lilly.Framework.UI
                     "LillyFramework_KeepOriginalMaterials".Translate());
                 return;
             }
-            DrawSearchRow(rect, ref y, "Materials", out string search);
+            DrawSearchRow(rect, ref y, "Materials", context, out string search);
             if (context.Host is IEquipmentSettingsPresetLibraryHost)
             {
                 DrawCraftingCostTemplateToolbar(new Rect(rect.x, y, rect.width, 24f), profile, context);
@@ -918,7 +718,7 @@ namespace Lilly.Framework.UI
 
             DrawSelectionRows(
                 new Rect(rect.x, y, rect.width, Mathf.Max(0f, rect.height - (y - rect.y))),
-                y, "Materials", selectedKeys, items, search, null,
+                y, "Materials", selectedKeys, items, search, context,
                 isItemSelected: item => profile.CraftingCosts.Any(cost => cost != null && cost.ThingDefName == item.Key),
                 setItemSelected: (item, active) =>
                 {
@@ -996,7 +796,7 @@ namespace Lilly.Framework.UI
                 ref profile.OverrideStuffCategories);
             if (profile.OverrideStuffCategories)
             {
-                DrawSearchRow(rect, ref y, "StuffCategories", out string search);
+                DrawSearchRow(rect, ref y, "StuffCategories", context, out string search);
                 cachedStuffCategories ??= DefDatabase<StuffCategoryDef>.AllDefsListForReading
                     .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
                     .ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase).ToList();
@@ -1016,7 +816,7 @@ namespace Lilly.Framework.UI
         {
             float y = rect.y;
             DrawRecipeModeRow(rect.width, ref y, profile);
-            DrawSearchRow(rect, ref y, "RecipeWorktables", out string search);
+            DrawSearchRow(rect, ref y, "RecipeWorktables", context, out string search);
             cachedWorktables ??= DefDatabase<ThingDef>.AllDefsListForReading
                 .Where(def => def != null && def.IsWorkTable)
                 .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
@@ -1055,7 +855,7 @@ namespace Lilly.Framework.UI
             float y = rect.y;
             DrawModeRow(rect.width, ref y, "ApparelLayerDef", () => profile.ApparelLayerMode,
                 value => profile.ApparelLayerMode = value);
-            DrawSearchRow(rect, ref y, "ApparelLayers", out string search);
+            DrawSearchRow(rect, ref y, "ApparelLayers", context, out string search);
             if (context.Host is IEquipmentSettingsPresetLibraryHost)
             {
                 DrawListTemplateToolbar(new Rect(rect.x, y, rect.width, 24f),
@@ -1074,7 +874,7 @@ namespace Lilly.Framework.UI
             float listHeight = Mathf.Clamp(rect.height * 0.58f, 180f, 440f);
             Rect listRect = new Rect(rect.x, y, rect.width, Mathf.Min(listHeight, rect.yMax - y));
             DrawSelectionRows(listRect, y, "ApparelLayers", profile.ApparelLayerDefNames, items, search,
-                null, useListTemplateToolbar: false);
+                context, useListTemplateToolbar: false);
 
             float optionsY = listRect.yMax + 6f;
             Rect optionsRect = new Rect(rect.x, optionsY, rect.width, Mathf.Max(0f, rect.yMax - optionsY));
@@ -1237,23 +1037,14 @@ namespace Lilly.Framework.UI
             }
         }
 
-        private static void DrawSearchRow(Rect rect, ref float y, string key, out string search)
+        private static void DrawSearchRow(
+            Rect rect, ref float y, string key, EquipmentSettingsContext context, out string search)
         {
-            const float filterWidth = 126f;
-            const float labelWidth = 55f;
-            float searchX = rect.x + labelWidth + 3f;
-            float searchWidth = Mathf.Max(70f, rect.width - labelWidth - filterWidth - 14f);
-            Widgets.Label(new Rect(rect.x, y, labelWidth, 24f), "LillyFramework_Search".Translate());
-            search = GetSearch(key);
-            search = Widgets.TextField(new Rect(searchX, y, searchWidth, 24f), search);
-            SearchBuffers[key] = search;
-            DrawSelectionFilterButton(new Rect(rect.xMax - filterWidth, y, filterWidth, 24f), key);
+            ModCategoryTreeState state = GetSelectionTreeState(key, context);
+            ModCategoryTreeDrawer.DrawSearchAndFilter(
+                new Rect(rect.x, y, rect.width, 24f), state);
+            search = state.SearchText ?? string.Empty;
             y += 29f;
-        }
-
-        private static string GetSearch(string key)
-        {
-            return SearchBuffers.TryGetValue(key, out string value) ? value : string.Empty;
         }
 
         private static string NumberBuffer(string key, int value)

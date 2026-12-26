@@ -14,7 +14,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - Recipe worktable modes: Keep Original, Add, Replace, and None.
 - Melee and ranged weapon setting controls.
 - Optional custom ApparelLayerDef registration and per-Def draw-order overrides.
-- Per-list All / Enabled / Disabled filters and mod-grouped search. Lists with category metadata use mod / category / item columns; lists without a category hierarchy use mod / item columns. Unavailable saved entries remain visible in the unfiltered view.
+- Per-list All / Enabled / Disabled filters and mod-grouped search. The public ModCategoryTreeDrawer renders a mod list, an indented hierarchical category tree, and the item list. Selecting a parent includes all descendant categories. Lists without category metadata automatically omit the category column; unavailable saved entries remain visible in the unfiltered view.
 - Per-tab copy/paste and shared tab, list, material-cost, and common-stat templates.
 - Preset categories, multiple presets, default preset, and per-Def assignments.
 - PackageId-scoped XML backup and restore.
@@ -26,6 +26,58 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - Optional ThingDef Clone create/update service.
 - Shared StatFactor, apparel layer sorting, and base-body visibility Harmony patches.
 - Shared Def identity keys and migration of legacy defName-only selections.
+
+
+## Reusable mod and hierarchical category picker
+
+`Lilly.Framework.UI.ModCategoryTreeDrawer` is a reusable selector for other windows and tabs. Its default layout contains a mod list, an indented parent/child category tree, and an item list. Selecting a parent category includes items from all descendant categories, following the cascading category behavior used by the EDP crafting-material tab.
+
+- `ModCategoryTreeState` stores search text, All/Enabled/Disabled filter, selected mod/category, and scroll positions. Keep one state instance as a field on each window.
+- `ModCategoryTreeNode` defines a category by `Key`, `Label`, and `ParentKey`.
+- `ModCategoryTreeItem<T>` supplies the stable item key, label, mod key/name, value, and category memberships.
+- `ModCategoryTreeFactory.FromThingCategories` builds nodes from ThingCategoryDef and its ancestors.
+- `ModCategoryTreeFactory.GetThingCategoryKeys` returns direct ThingCategoryDef membership keys for a ThingDef.
+- `ModCategoryTreeDrawer.DrawSearchAndFilter` draws the search field and All/Enabled/Disabled filter.
+- `ModCategoryTreeDrawer.Draw` draws the three columns, group selection counts, bulk actions scoped to visible items, and default or custom item rows.
+
+Example:
+
+~~~csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Lilly.Framework.Core;
+using Lilly.Framework.UI;
+using RimWorld;
+using Verse;
+
+// Keep these as Window fields; cache Def data rather than rebuilding it every frame.
+private readonly ModCategoryTreeState pickerState = new ModCategoryTreeState();
+private readonly HashSet<string> selectedKeys =
+    new HashSet<string>(StringComparer.Ordinal);
+private List<ModCategoryTreeNode> cachedNodes;
+private List<ModCategoryTreeItem<ThingDef>> cachedItems;
+
+private void DrawPicker(Rect searchRect, Rect itemRect)
+{
+    cachedNodes ??= ModCategoryTreeFactory.FromThingCategories(
+        DefDatabase<ThingCategoryDef>.AllDefsListForReading);
+
+    cachedItems ??= defs.Select(def =>
+    new ModCategoryTreeItem<ThingDef>(
+        DefIdentity.GetKey(def), def.LabelCap.ToString(),
+        DefSelectionUtility.GetModGroupKey(def),
+        DefSelectionUtility.GetModGroupLabel(def),
+        def,
+        ModCategoryTreeFactory.GetThingCategoryKeys(def.thingCategories)))
+        .ToList();
+
+    ModCategoryTreeDrawer.DrawSearchAndFilter(searchRect, pickerState);
+    ModCategoryTreeDrawer.Draw(itemRect, cachedItems, cachedNodes, selectedKeys, pickerState);
+}
+~~~
+
+The calling mod owns the item source, selected-key set, and persistence. Other category systems can supply their own `ModCategoryTreeNode` hierarchy. The category column is omitted automatically when items have no category memberships.
 
 ## Shared Def identity
 

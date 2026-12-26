@@ -16,6 +16,8 @@ namespace Lilly.Framework.UI
     {
         private readonly IEquipmentSettingsHost host;
         private readonly Dictionary<string, Vector2> scrollByTab = new Dictionary<string, Vector2>(StringComparer.Ordinal);
+        private readonly Dictionary<string, ModCategoryTreeState> selectionTreeStates =
+            new Dictionary<string, ModCategoryTreeState>(StringComparer.Ordinal);
         private readonly HashSet<string> selectedTargetNames = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> targetSearchByWindow = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly string clipboardId = Guid.NewGuid().ToString("N");
@@ -127,7 +129,7 @@ namespace Lilly.Framework.UI
                 ? allTargets.Where(def => selectedTargetNames.Contains(TargetSelectionKey(def))).ToList()
                 : allTargets;
 
-            var context = new EquipmentSettingsContext(host, host.Profile, selectedTargets);
+            var context = new EquipmentSettingsContext(host, host.Profile, selectedTargets, selectionTreeStates);
             List<EquipmentSettingsTab> tabs = EquipmentSettingsTabRegistry.Build(
                 host.EnabledFeatures, host.GetCustomTabs(), context);
             if (tabs.Count == 0)

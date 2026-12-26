@@ -14,7 +14,7 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 레시피 제작대의 원본 유지 / 추가 / 교체 / 사용 안 함.
 - 무기 근접·원거리 속성.
 - 선택적 커스텀 ApparelLayerDef 등록 및 Def별 drawOrder.
-- 공통 선택 목록마다 전체 / 활성화됨 / 비활성화됨 상태 필터 제공. 검색 및 모드별 목록을 지원하며, 카테고리 정보가 있는 목록은 모드 / 카테고리 / 항목 3열, 카테고리가 없는 목록은 모드 / 항목 2열로 탐색합니다. 누락된 저장 항목도 기본 보기에서 보존·표시합니다.
+- 공통 선택 목록마다 전체 / 활성화됨 / 비활성화됨 상태 필터 제공. 공개 ModCategoryTreeDrawer로 모드 열, 계층을 들여쓴 카테고리 트리, 항목 열을 한 번에 렌더링합니다. 부모 카테고리 선택 시 모든 하위 항목을 표시하며, 모드별 필터와 선택 수 요약을 공통 처리합니다. 카테고리가 없는 목록은 카테고리 열을 생략하고, 누락된 저장 항목도 기본 보기에서 보존·표시합니다.
 - 공통 대상 선택기의 모드·카테고리·항목 3열 탐색, 부분 선택 표시 및 가상화된 의류 타일 그리드.
 - 탭별 복사 / 붙여넣기와 프리셋 전체에서 공유하는 탭·목록·공통 스탯 템플릿.
 - 카테고리·프리셋 라이브러리, 대상 Def별 프리셋 연결 및 기본 프리셋.
@@ -29,6 +29,58 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 공통 Def 식별 키 생성 및 defName 단독 저장값 마이그레이션.
 - 레시피 유형(생산 / 수술 / 기타) 1차 분류, 생산물 ThingCategoryDef 계층 및 생산물 카테고리 없음 그룹 생성.
 - TransferableOneWay 수송 적재의 최대 선택, 폰 수 제한 선택, 질량 용량 자동 채우기 알고리즘.
+
+
+## 재사용 가능한 모드 / 카테고리 계층 선택기
+
+`Lilly.Framework.UI.ModCategoryTreeDrawer`는 다른 창과 탭에서도 반복 사용할 수 있는 공통 선택 UI입니다. 왼쪽 모드 목록, 계층형 카테고리 트리, 오른쪽 항목 목록을 기본으로 제공하며, 카테고리 트리는 EDP 제작 재료 탭처럼 부모·자식 구조를 들여쓰기 행으로 표시합니다. 부모 카테고리를 선택하면 하위 카테고리의 항목까지 함께 표시합니다.
+
+- `ModCategoryTreeState`: 검색, 전체/활성/비활성 필터, 모드/카테고리 선택 및 스크롤 위치. 각 Window 인스턴스에 필드로 보관합니다.
+- `ModCategoryTreeNode`: `Key`, `Label`, `ParentKey`를 이용한 카테고리 노드.
+- `ModCategoryTreeItem<T>`: 안정 키, 항목명, 모드 ID/이름, 값, 연결 카테고리 키.
+- `ModCategoryTreeFactory.FromThingCategories`: ThingCategoryDef와 상위 카테고리 계층 자동 구성.
+- `ModCategoryTreeFactory.GetThingCategoryKeys`: ThingDef의 직접 카테고리 키 구성.
+- `ModCategoryTreeDrawer.DrawSearchAndFilter`: 검색 및 전체/활성/비활성 필터 UI.
+- `ModCategoryTreeDrawer.Draw`: 모드 / 카테고리 트리 / 항목 3열 렌더링, 그룹 선택 개수, 현재 표시 항목 전체 선택/해제, 체크박스 또는 커스텀 항목 행.
+
+예시:
+
+~~~csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Lilly.Framework.Core;
+using Lilly.Framework.UI;
+using RimWorld;
+using Verse;
+
+// Keep these as Window fields; cache Def data rather than rebuilding it every frame.
+private readonly ModCategoryTreeState pickerState = new ModCategoryTreeState();
+private readonly HashSet<string> selectedKeys =
+    new HashSet<string>(StringComparer.Ordinal);
+private List<ModCategoryTreeNode> cachedNodes;
+private List<ModCategoryTreeItem<ThingDef>> cachedItems;
+
+private void DrawPicker(Rect searchRect, Rect itemRect)
+{
+    cachedNodes ??= ModCategoryTreeFactory.FromThingCategories(
+        DefDatabase<ThingCategoryDef>.AllDefsListForReading);
+
+    cachedItems ??= defs.Select(def =>
+    new ModCategoryTreeItem<ThingDef>(
+        DefIdentity.GetKey(def), def.LabelCap.ToString(),
+        DefSelectionUtility.GetModGroupKey(def),
+        DefSelectionUtility.GetModGroupLabel(def),
+        def,
+        ModCategoryTreeFactory.GetThingCategoryKeys(def.thingCategories)))
+        .ToList();
+
+    ModCategoryTreeDrawer.DrawSearchAndFilter(searchRect, pickerState);
+    ModCategoryTreeDrawer.Draw(itemRect, cachedItems, cachedNodes, selectedKeys, pickerState);
+}
+~~~
+
+선택 집합과 데이터 저장은 호출한 모드가 소유합니다. ThingCategoryDef 외의 자체 분류 체계는 `ModCategoryTreeNode`를 직접 구성해 같은 UI에 연결할 수 있습니다. 카테고리 없는 목록에는 카테고리 열이 자동으로 생략됩니다.
 
 ## 공통 Def 식별
 
