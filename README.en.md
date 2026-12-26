@@ -32,7 +32,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 
 `Lilly.Framework.UI.ModCategoryTreeDrawer` is a reusable selector for other windows and tabs. Its default layout contains a mod list, an indented parent/child category tree, and an item list. Selecting a parent category includes items from all descendant categories, following the cascading category behavior used by the EDP crafting-material tab.
 
-- `ModCategoryTreeState` stores search text, All/Enabled/Disabled filter, selected mod/category, and scroll positions. Keep one state instance as a field on each window.
+- `ModCategoryTreeState` stores search text, All/Enabled/Disabled filter, selected mod/category, and scroll positions. Keep one state instance as a field on each window. Reusing the same `List` instances for source items and categories enables cached ordering, category lookup, and default navigation data; call `InvalidateDataCache()` after mutating a reused list in place.
 - `ModCategoryTreeNode` defines a category by `Key`, `Label`, and `ParentKey`.
 - `ModCategoryTreeItem<T>` supplies the stable item key, label, mod key/name, value, and category memberships.
 - `ModCategoryTreeFactory.FromThingCategories` builds nodes from ThingCategoryDef and its ancestors.

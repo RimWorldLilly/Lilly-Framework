@@ -152,11 +152,12 @@ GetTargets는 기본적으로 본인 모드 Def만 반환하도록 범위를 정
 주요 API:
 - `ModCategoryTreeNode(key, label, parentKey)`: 임의의 카테고리 트리 노드. 부모는 `parentKey`로 연결합니다.
 - `ModCategoryTreeItem<TValue>`: 항목의 안정 키, 표시 이름, 모드 키/이름, 값, 카테고리 키, 검색용 문자열을 전달합니다.
-- `ModCategoryTreeState`: 검색문, 활성 상태 필터, 선택된 모드/카테고리 및 각 열의 스크롤을 보관합니다. 반드시 창별 필드로 하나씩 생성합니다.
+- `ModCategoryTreeState`: 검색문, 활성 상태 필터, 선택된 모드/카테고리 및 각 열의 스크롤을 보관합니다. 반드시 창별 필드로 하나씩 생성합니다. `sourceItems`와 `sourceCategories`를 동일한 `List` 인스턴스로 유지하면 정렬·카테고리 조회·기본 탐색 데이터를 상태별로 캐시합니다.
 - `ModCategoryTreeFactory.FromThingCategories`: ThingCategoryDef 목록과 조상으로 계층 노드를 자동 생성합니다. Vanilla Root는 탐색 트리에서 제외합니다.
 - `ModCategoryTreeFactory.GetThingCategoryKeys`: 항목에 직접 연결된 ThingCategoryDef의 안정 키를 반환합니다.
 - `ModCategoryTreeDrawer.DrawSearchAndFilter`: 검색과 전체 / 활성화됨 / 비활성화됨 필터 UI를 그립니다.
 - `ModCategoryTreeDrawer.Draw`: 모드 / 계층 카테고리 / 항목의 3열 UI를 렌더링합니다. 항목 선택, 그룹 선택 개수, 현재 표시 결과 전체 선택/해제, 사용자 지정 항목 행을 지원합니다.
+- 재사용 중인 `List`의 내부 항목을 수정했다면 다음 `Draw` 전에 `state.InvalidateDataCache()`를 호출합니다. 새로운 `List` 인스턴스를 전달하면 캐시는 자동으로 다시 만들어집니다.
 
 예시:
 

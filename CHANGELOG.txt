@@ -1,3 +1,8 @@
+v1.1.106
+- [개선/성능] 제작 재료 선택 항목과 ThingCategory 계층 데이터를 재사용하고, 카테고리별 항목 집계를 단일 계층 순회 및 상태별 탐색 캐시로 최적화
+- [개선/UI] 탭 복사·붙여넣기·템플릿 저장·불러오기 버튼 폭을 76px로 통일
+- [문서] ModCategoryTreeState 캐시 재사용 조건과 InvalidateDataCache 호출 시점 기록
+
 v1.1.105
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

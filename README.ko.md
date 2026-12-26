@@ -35,7 +35,7 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 
 `Lilly.Framework.UI.ModCategoryTreeDrawer`는 다른 창과 탭에서도 반복 사용할 수 있는 공통 선택 UI입니다. 왼쪽 모드 목록, 계층형 카테고리 트리, 오른쪽 항목 목록을 기본으로 제공하며, 카테고리 트리는 EDP 제작 재료 탭처럼 부모·자식 구조를 들여쓰기 행으로 표시합니다. 부모 카테고리를 선택하면 하위 카테고리의 항목까지 함께 표시합니다.
 
-- `ModCategoryTreeState`: 검색, 전체/활성/비활성 필터, 모드/카테고리 선택 및 스크롤 위치. 각 Window 인스턴스에 필드로 보관합니다.
+- `ModCategoryTreeState`: 검색, 전체/활성/비활성 필터, 모드/카테고리 선택 및 스크롤 위치. 각 Window 인스턴스에 필드로 보관합니다. 입력 컬렉션을 동일한 `List` 인스턴스로 유지하면 정렬·카테고리·기본 탐색 데이터를 캐시하며, 같은 리스트 내부를 수정한 경우 `InvalidateDataCache()`로 무효화합니다.
 - `ModCategoryTreeNode`: `Key`, `Label`, `ParentKey`를 이용한 카테고리 노드.
 - `ModCategoryTreeItem<T>`: 안정 키, 항목명, 모드 ID/이름, 값, 연결 카테고리 키.
 - `ModCategoryTreeFactory.FromThingCategories`: ThingCategoryDef와 상위 카테고리 계층 자동 구성.
