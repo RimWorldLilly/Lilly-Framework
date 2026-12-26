@@ -1,3 +1,6 @@
+v1.1.108
+- [수정/저장] RimWorld 1.7 GameComponent의 실제 생성자 시그니처에 맞춰 기반 생성자 호출 제거
+
 v1.1.107
 - [추가/저장] GameComponent 기반 SaveGameDataStorage: PackageId·컬렉션·키별 IExposable 데이터를 현재 세이브에 저장·불러오기
 - [개선/UI] 공통 탭·제작 재료·목록·공통 스탯 템플릿 저장/불러오기를 세이브별로 분리하고 기존 ModSettings 템플릿을 세이브 최초 접근 시 1회 가져오기

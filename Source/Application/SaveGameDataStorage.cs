@@ -45,7 +45,7 @@ namespace Lilly.Framework.Application
     {
         private List<FrameworkSaveGameDataEntry> entries = new List<FrameworkSaveGameDataEntry>();
 
-        public FrameworkSaveGameDataComponent(Game game) : base(game) { }
+        public FrameworkSaveGameDataComponent(Game game) { }
 
         internal List<FrameworkSaveGameDataEntry> Entries => entries;
 
