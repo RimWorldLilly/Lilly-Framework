@@ -229,13 +229,11 @@ namespace Lilly.Framework.UI
 
         private sealed class PreparedNavigation<TValue>
         {
-            public List<ModCategoryTreeItem<TValue>> NormalItems;
             public List<ModCategoryTreeItem<TValue>> MissingItems;
             public List<KeyValuePair<string, List<ModCategoryTreeItem<TValue>>>> ModGroups;
             public List<ModCategoryTreeItem<TValue>> ModScopedItems;
             public HashSet<string> IncludedCategoryKeys;
             public List<CategoryRow> CategoryRows;
-            public bool HasUncategorized;
         }
 
         /// <summary>
@@ -373,13 +371,12 @@ namespace Lilly.Framework.UI
 
                 navigation = new PreparedNavigation<TValue>
                 {
-                    NormalItems = normalItems,
                     MissingItems = missingItems,
                     ModGroups = modGroups,
                     ModScopedItems = modScoped,
                     IncludedCategoryKeys = includedCategoryKeys,
                     CategoryRows = categoryRows,
-                    HasUncategorized = hasUncategorized
+                    CategoryRows = categoryRows
                 };
 
                 if (canCacheNavigation)
@@ -392,7 +389,6 @@ namespace Lilly.Framework.UI
                 }
             }
 
-            List<ModCategoryTreeItem<TValue>> normalItemsFromNavigation = navigation.NormalItems;
             List<ModCategoryTreeItem<TValue>> missingItems = showMissingItems
                 && state.StatusFilter != DefSelectionFilter.Unselected
                 ? navigation.MissingItems
@@ -402,7 +398,6 @@ namespace Lilly.Framework.UI
             HashSet<string> includedCategoryKeys = navigation.IncludedCategoryKeys;
             bool hasCategoryHierarchy = includedCategoryKeys.Count > 0;
             List<CategoryRow> categoryRows = navigation.CategoryRows;
-            bool hasUncategorized = navigation.HasUncategorized;
 
             if (missingItems.Count > 0
                 && state.SelectedModKey == ModCategoryTreeState.AllModsKey
