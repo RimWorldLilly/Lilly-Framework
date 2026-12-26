@@ -1,3 +1,6 @@
+v1.1.97
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.95
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
