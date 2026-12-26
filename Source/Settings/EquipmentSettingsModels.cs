@@ -145,6 +145,7 @@ namespace Lilly.Framework.Settings
     public sealed class EquipmentSettingsProfile : IExposable
     {
         public string Name = "새 설정";
+        public List<string> DisabledTabIds = new List<string>();
         public bool OverrideDescription;
         public string Description = string.Empty;
         public bool OverrideStackLimit;
@@ -213,6 +214,8 @@ namespace Lilly.Framework.Settings
         public void EnsureDefaults()
         {
             Name ??= "새 설정";
+            DisabledTabIds ??= new List<string>();
+            RemoveDuplicates(DisabledTabIds);
             Description ??= string.Empty;
             LabelSuffix ??= string.Empty;
             ComparisonDefName ??= string.Empty;
@@ -278,6 +281,30 @@ namespace Lilly.Framework.Settings
             values.RemoveAll(value => string.IsNullOrWhiteSpace(value) || !seen.Add(value.Trim()));
             for (int i = 0; i < values.Count; i++)
                 values[i] = values[i].Trim();
+        }
+
+        public bool IsTabEnabled(string tabId)
+        {
+            return EquipmentSettingsFeatureUtility.GetFeatureForTab(tabId) != EquipmentSettingsFeatures.None
+                && !DisabledTabIds.Contains(tabId);
+        }
+
+        public void SetTabEnabled(string tabId, bool enabled)
+        {
+            if (EquipmentSettingsFeatureUtility.GetFeatureForTab(tabId) == EquipmentSettingsFeatures.None)
+                return;
+
+            DisabledTabIds ??= new List<string>();
+            if (enabled)
+                DisabledTabIds.RemoveAll(item => string.Equals(item, tabId, StringComparison.Ordinal));
+            else if (!DisabledTabIds.Contains(tabId))
+                DisabledTabIds.Add(tabId);
+        }
+
+        public EquipmentSettingsFeatures GetEnabledFeatures(EquipmentSettingsFeatures availableFeatures)
+        {
+            return EquipmentSettingsFeatureUtility.GetEnabledFeatures(
+                availableFeatures, DisabledTabIds);
         }
 
         public EquipmentSettingsProfile CreateTabSnapshot(string tabId)
@@ -414,6 +441,7 @@ namespace Lilly.Framework.Settings
             };
             foreach (string tabId in tabIds)
                 CopyTabFrom(source, tabId);
+            DisabledTabIds = CloneStrings(source.DisabledTabIds);
             Templates = new List<EquipmentSettingsTemplate>();
             EnsureDefaults();
         }
@@ -421,6 +449,7 @@ namespace Lilly.Framework.Settings
         public void ExposeData()
         {
             Scribe_Values.Look(ref Name, "name", "새 설정");
+            Scribe_Collections.Look(ref DisabledTabIds, "disabledTabIds", LookMode.Value);
             Scribe_Values.Look(ref OverrideDescription, "overrideDescription", false);
             Scribe_Values.Look(ref Description, "description", string.Empty);
             Scribe_Values.Look(ref OverrideStackLimit, "overrideStackLimit", false);
