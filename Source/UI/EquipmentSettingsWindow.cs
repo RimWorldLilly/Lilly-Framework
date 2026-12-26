@@ -766,8 +766,9 @@ namespace Lilly.Framework.UI
                 || !EquipmentSettingsTabRegistry.CommonTabIds.Contains(tab.Id))
                 return;
 
-            float gap = 4f;
-            float buttonWidth = 72f;
+            const float gap = 4f;
+            const float buttonWidth = 76f;
+            float nameWidth = Mathf.Max(72f, rect.width - buttonWidth * 4f - gap * 4f);
             float x = rect.x;
             if (Widgets.ButtonText(new Rect(x, rect.y, buttonWidth, rect.height),
                 "LillyFramework_Copy".Translate()))
@@ -786,13 +787,11 @@ namespace Lilly.Framework.UI
             }
             x += buttonWidth + gap;
 
-            float remaining = Mathf.Max(120f, rect.xMax - x);
-            float nameWidth = Mathf.Min(180f, remaining * 0.42f);
-            templateNameBuffer = Widgets.TextField(new Rect(x, rect.y, nameWidth, rect.height), templateNameBuffer);
+            templateNameBuffer = Widgets.TextField(
+                new Rect(x, rect.y, nameWidth, rect.height), templateNameBuffer);
             x += nameWidth + gap;
 
-            float saveWidth = 72f;
-            if (Widgets.ButtonText(new Rect(x, rect.y, saveWidth, rect.height),
+            if (Widgets.ButtonText(new Rect(x, rect.y, buttonWidth, rect.height),
                 "LillyFramework_SaveTemplate".Translate()))
             {
                 string name = (templateNameBuffer ?? string.Empty).Trim();
@@ -813,9 +812,9 @@ namespace Lilly.Framework.UI
                 templateNameBuffer = string.Empty;
                 host.WriteSettings();
             }
-            x += saveWidth + gap;
+            x += buttonWidth + gap;
 
-            if (Widgets.ButtonText(new Rect(x, rect.y, Mathf.Max(58f, rect.xMax - x), rect.height),
+            if (Widgets.ButtonText(new Rect(x, rect.y, buttonWidth, rect.height),
                 "LillyFramework_LoadTemplate".Translate()))
             {
                 List<EquipmentSettingsTemplate> templateStore =
