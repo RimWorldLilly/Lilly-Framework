@@ -1,3 +1,6 @@
+v1.1.63
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.59
 - [개선/UI] 공통 대상 선택기를 모드 / ThingCategoryDef / 항목 그리드 3열 레이아웃으로 재구성
 - [추가/UI] 의류 ThingDef 아이콘 타일 그리드, 그룹별 전체 / 일부 / 미선택 표시 및 현재 필터 범위 일괄 선택
