@@ -93,6 +93,22 @@ namespace Lilly.Framework.UI
         internal Vector2 ModScroll;
         internal Vector2 CategoryScroll;
         internal Vector2 ItemScroll;
+        internal object CachedItemSource;
+        internal object CachedSortedItems;
+        internal object CachedCategorySource;
+        internal object CachedCategoryLookup;
+
+        /// <summary>
+        /// Invalidates prepared item ordering and category lookup data after the caller
+        /// changes the contents of a reused source collection.
+        /// </summary>
+        public void InvalidateDataCache()
+        {
+            CachedItemSource = null;
+            CachedSortedItems = null;
+            CachedCategorySource = null;
+            CachedCategoryLookup = null;
+        }
 
         /// <summary>
         /// Clears the active mod/category navigation without changing saved selections.
@@ -228,32 +244,65 @@ namespace Lilly.Framework.UI
             if (selectedKeys == null)
                 throw new ArgumentNullException(nameof(selectedKeys));
 
-            List<ModCategoryTreeItem<TValue>> allItems = (sourceItems ?? Enumerable.Empty<ModCategoryTreeItem<TValue>>())
-                .Where(item => item != null)
-                .ToList();
-            Dictionary<string, ModCategoryTreeNode> nodes = (sourceCategories ?? Enumerable.Empty<ModCategoryTreeNode>())
-                .Where(node => node != null)
-                .GroupBy(node => node.Key, StringComparer.Ordinal)
-                .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+            List<ModCategoryTreeItem<TValue>> allItems = sourceItems as List<ModCategoryTreeItem<TValue>>
+                ?? (sourceItems ?? Enumerable.Empty<ModCategoryTreeItem<TValue>>())
+                    .Where(item => item != null).ToList();
+
+            Dictionary<string, ModCategoryTreeNode> nodes;
+            if (sourceCategories is List<ModCategoryTreeNode> stableCategories
+                && ReferenceEquals(state.CachedCategorySource, stableCategories)
+                && state.CachedCategoryLookup is Dictionary<string, ModCategoryTreeNode> cachedNodes)
+            {
+                nodes = cachedNodes;
+            }
+            else
+            {
+                nodes = (sourceCategories ?? Enumerable.Empty<ModCategoryTreeNode>())
+                    .Where(node => node != null)
+                    .GroupBy(node => node.Key, StringComparer.Ordinal)
+                    .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+                if (sourceCategories is List<ModCategoryTreeNode> cacheableCategories)
+                {
+                    state.CachedCategorySource = cacheableCategories;
+                    state.CachedCategoryLookup = nodes;
+                }
+            }
+
+            List<ModCategoryTreeItem<TValue>> orderedItems;
+            if (sourceItems is List<ModCategoryTreeItem<TValue>> stableItems
+                && ReferenceEquals(state.CachedItemSource, stableItems)
+                && state.CachedSortedItems is List<ModCategoryTreeItem<TValue>> cachedItems)
+            {
+                orderedItems = cachedItems;
+            }
+            else
+            {
+                orderedItems = allItems
+                    .Where(item => item != null)
+                    .OrderBy(item => item.IsMissing ? 1 : 0)
+                    .ThenBy(item => item.IsMissing ? string.Empty : item.ModLabel, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(item => item.IsMissing ? string.Empty : item.ModKey, StringComparer.Ordinal)
+                    .ThenBy(item => item.Label, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(item => item.Key, StringComparer.Ordinal)
+                    .ToList();
+                if (sourceItems is List<ModCategoryTreeItem<TValue>> cacheableItems)
+                {
+                    state.CachedItemSource = cacheableItems;
+                    state.CachedSortedItems = orderedItems;
+                }
+            }
 
             string search = (searchText ?? state.SearchText ?? string.Empty).Trim();
-            List<ModCategoryTreeItem<TValue>> filtered = allItems
+            List<ModCategoryTreeItem<TValue>> filtered = orderedItems
                 .Where(item => MatchesItem(item, search, nodes))
                 .Where(item => MatchesStatus(item, selectedKeys, state.StatusFilter, isItemSelected))
                 .ToList();
 
             List<ModCategoryTreeItem<TValue>> normalItems = filtered
-                .Where(item => !item.IsMissing)
-                .OrderBy(item => item.ModLabel, StringComparer.OrdinalIgnoreCase)
-                .ThenBy(item => item.ModKey, StringComparer.Ordinal)
-                .ThenBy(item => item.Label, StringComparer.OrdinalIgnoreCase)
-                .ThenBy(item => item.Key, StringComparer.Ordinal)
-                .ToList();
+                .Where(item => !item.IsMissing).ToList();
             List<ModCategoryTreeItem<TValue>> missingItems = showMissingItems
                 && state.StatusFilter != DefSelectionFilter.Unselected
-                ? filtered.Where(item => item.IsMissing)
-                    .OrderBy(item => item.Label, StringComparer.OrdinalIgnoreCase)
-                    .ThenBy(item => item.Key, StringComparer.Ordinal).ToList()
+                ? filtered.Where(item => item.IsMissing).ToList()
                 : new List<ModCategoryTreeItem<TValue>>();
 
             List<ModCategoryTreeItem<TValue>> modItems = normalItems;
@@ -401,9 +450,40 @@ namespace Lilly.Framework.UI
             IDictionary<string, ModCategoryTreeNode> nodes,
             List<ModCategoryTreeItem<TValue>> items)
         {
-            var children = new Dictionary<string, List<ModCategoryTreeNode>>(StringComparer.Ordinal);
-            foreach (ModCategoryTreeNode node in nodes.Values.Where(node => includedKeys.Contains(node.Key)))
+            // Build item membership once by walking each item's category ancestry.
+            // The previous implementation scanned every item for every category node,
+            // then rebuilt the same descendant sets repeatedly during each draw.
+            var itemKeysByCategory = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+            foreach (ModCategoryTreeItem<TValue> item in items)
             {
+                if (item == null)
+                    continue;
+
+                foreach (string categoryKey in item.CategoryKeys)
+                {
+                    var visitedAncestors = new HashSet<string>(StringComparer.Ordinal);
+                    string current = categoryKey;
+                    while (!string.IsNullOrEmpty(current)
+                        && visitedAncestors.Add(current)
+                        && nodes.TryGetValue(current, out ModCategoryTreeNode category))
+                    {
+                        if (includedKeys.Contains(current))
+                        {
+                            if (!itemKeysByCategory.TryGetValue(current, out HashSet<string> itemKeys))
+                                itemKeysByCategory[current] = itemKeys = new HashSet<string>(StringComparer.Ordinal);
+                            itemKeys.Add(item.Key);
+                        }
+                        current = category.ParentKey;
+                    }
+                }
+            }
+
+            var children = new Dictionary<string, List<ModCategoryTreeNode>>(StringComparer.Ordinal);
+            foreach (ModCategoryTreeNode node in nodes.Values)
+            {
+                if (!includedKeys.Contains(node.Key))
+                    continue;
+
                 string parent = node.ParentKey;
                 if (!string.IsNullOrEmpty(parent) && !includedKeys.Contains(parent))
                     parent = string.Empty;
@@ -445,40 +525,17 @@ namespace Lilly.Framework.UI
                 if (node == null || !visited.Add(node.Key))
                     return;
 
-                HashSet<string> descendants = CollectDescendantKeys(node.Key, children);
-                List<ModCategoryTreeItem<TValue>> members = items
-                    .Where(item => item.CategoryKeys.Any(descendants.Contains))
-                    .GroupBy(item => item.Key, StringComparer.Ordinal)
-                    .Select(group => group.First()).ToList();
-
                 rows.Add(new CategoryRow
                 {
                     Key = node.Key,
                     Label = node.Label,
                     Depth = depth,
-                    ItemKeys = members.Select(item => item.Key)
-                        .Distinct(StringComparer.Ordinal).ToList()
+                    ItemKeys = itemKeysByCategory.TryGetValue(node.Key, out HashSet<string> itemKeys)
+                        ? itemKeys.ToList()
+                        : new List<string>()
                 });
                 AddChildren(node.Key, depth + 1);
             }
-        }
-
-        private static HashSet<string> CollectDescendantKeys(
-            string rootKey,
-            IDictionary<string, List<ModCategoryTreeNode>> children)
-        {
-            HashSet<string> result = new HashSet<string>(StringComparer.Ordinal) { rootKey };
-            var pending = new Stack<string>();
-            pending.Push(rootKey);
-            while (pending.Count > 0)
-            {
-                string parent = pending.Pop();
-                if (!children.TryGetValue(parent, out List<ModCategoryTreeNode> descendants))
-                    continue;
-                foreach (ModCategoryTreeNode child in descendants)
-                    if (result.Add(child.Key)) pending.Push(child.Key);
-            }
-            return result;
         }
 
         private static void DrawColumns<TValue>(
@@ -612,12 +669,15 @@ namespace Lilly.Framework.UI
                 bool active = state.SelectedCategoryKey == row.Key;
                 if (active) Widgets.DrawHighlightSelected(itemRect);
                 else if (Mouse.IsOver(itemRect)) Widgets.DrawHighlight(itemRect);
-                List<ModCategoryTreeItem<TValue>> rowItems = row.ItemKeys
-                    .Where(itemsByKey.ContainsKey).Select(key => itemsByKey[key]).ToList();
-                int total = rowItems.Select(item => item.Key).Distinct(StringComparer.Ordinal).Count();
-                int selected = rowItems.GroupBy(item => item.Key, StringComparer.Ordinal)
-                    .Count(group => group.Any(item => isItemSelected != null
-                        ? isItemSelected(item) : selectedKeys.Contains(item.Key)));
+                int total = row.ItemKeys.Count;
+                int selected = 0;
+                foreach (string itemKey in row.ItemKeys)
+                {
+                    if (itemsByKey.TryGetValue(itemKey, out ModCategoryTreeItem<TValue> rowItem)
+                        && (isItemSelected != null
+                            ? isItemSelected(rowItem) : selectedKeys.Contains(rowItem.Key)))
+                        selected++;
+                }
                 string summary = row.Label + " (" + selected + "/" + total + ")";
                 float indent = Mathf.Min(row.Depth * 12f, viewRect.width * 0.35f);
                 Rect labelRect = new Rect(5f + indent, itemRect.y + 2f,
@@ -644,10 +704,18 @@ namespace Lilly.Framework.UI
         {
             if (active) Widgets.DrawHighlightSelected(rect);
             else if (Mouse.IsOver(rect)) Widgets.DrawHighlight(rect);
-            int total = items.Select(item => item.Key).Distinct(StringComparer.Ordinal).Count();
-            int selected = items.GroupBy(item => item.Key, StringComparer.Ordinal)
-                .Count(group => group.Any(item => isItemSelected != null
-                    ? isItemSelected(item) : selectedKeys.Contains(item.Key)));
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            int total = 0;
+            int selected = 0;
+            foreach (ModCategoryTreeItem<TValue> item in items)
+            {
+                if (item == null || !seen.Add(item.Key))
+                    continue;
+                total++;
+                if (isItemSelected != null
+                    ? isItemSelected(item) : selectedKeys.Contains(item.Key))
+                    selected++;
+            }
             string summary = label + " (" + selected + "/" + total + ")";
             Widgets.Label(new Rect(rect.x + 4f, rect.y + 2f, rect.width - 8f, rect.height - 4f),
                 Text.ClampTextWithEllipsis(rect, summary));
