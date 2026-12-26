@@ -23,6 +23,9 @@ namespace Lilly.Framework.UI
         private static string commonStatTemplateNameBuffer = string.Empty;
         private static List<StatDef> cachedStats;
         private static List<ThingDef> cachedMaterials;
+        private static List<SelectionItem> cachedMaterialSelectionItems;
+        private static readonly Dictionary<string, PreparedSelectionTree> PreparedSelectionTrees =
+            new Dictionary<string, PreparedSelectionTree>(StringComparer.Ordinal);
         private static List<ThingDef> cachedWorktables;
         private static List<ApparelLayerDef> cachedApparelLayers;
         private static List<ThingCategoryDef> cachedThingCategories;
@@ -530,6 +533,15 @@ namespace Lilly.Framework.UI
             }
         }
 
+        private sealed class PreparedSelectionTree
+        {
+            public List<SelectionItem> Source;
+            public List<SelectionItem> Items;
+            public List<ModCategoryTreeNode> Categories;
+            public List<ModCategoryTreeItem<SelectionItem>> TreeItems;
+            public HashSet<string> AvailableKeys;
+        }
+
         private static List<SelectionCategory> BuildThingCategoryEntries(IEnumerable<ThingCategoryDef> categories)
         {
             var result = new Dictionary<string, SelectionCategory>(StringComparer.Ordinal);
@@ -595,26 +607,43 @@ namespace Lilly.Framework.UI
 
             selected ??= new List<string>();
             var current = new HashSet<string>(selected, StringComparer.Ordinal);
-            List<SelectionItem> safeAvailable = (available ?? new List<SelectionItem>())
-                .Where(item => item != null).ToList();
+            List<SelectionItem> sourceAvailable = available ?? new List<SelectionItem>();
 
-            List<ModCategoryTreeNode> categoryNodes = safeAvailable
-                .SelectMany(item => item.Categories)
-                .GroupBy(category => category.Key, StringComparer.Ordinal)
-                .Select(group => group.First())
-                .Select(category => new ModCategoryTreeNode(
-                    category.Key, category.Label, category.ParentKey))
-                .ToList();
+            if (!PreparedSelectionTrees.TryGetValue(key, out PreparedSelectionTree prepared)
+                || !ReferenceEquals(prepared.Source, sourceAvailable))
+            {
+                List<SelectionItem> safeItems = sourceAvailable
+                    .Where(item => item != null).ToList();
+                List<ModCategoryTreeNode> categoryNodes = safeItems
+                    .SelectMany(item => item.Categories)
+                    .GroupBy(category => category.Key, StringComparer.Ordinal)
+                    .Select(group => group.First())
+                    .Select(category => new ModCategoryTreeNode(
+                        category.Key, category.Label, category.ParentKey))
+                    .ToList();
+                List<ModCategoryTreeItem<SelectionItem>> treeItems = safeItems
+                    .Select(item => new ModCategoryTreeItem<SelectionItem>(
+                        item.Key, item.Label, item.ModKey, item.ModName, item,
+                        item.Categories.Select(category => category.Key),
+                        item.Categories.Select(category => category.Label)))
+                    .ToList();
 
-            List<ModCategoryTreeItem<SelectionItem>> treeItems = safeAvailable
-                .Select(item => new ModCategoryTreeItem<SelectionItem>(
-                    item.Key, item.Label, item.ModKey, item.ModName, item,
-                    item.Categories.Select(category => category.Key),
-                    item.Categories.Select(category => category.Label)))
-                .ToList();
+                prepared = new PreparedSelectionTree
+                {
+                    Source = sourceAvailable,
+                    Items = safeItems,
+                    Categories = categoryNodes,
+                    TreeItems = treeItems,
+                    AvailableKeys = new HashSet<string>(
+                        safeItems.Select(item => item.Key), StringComparer.Ordinal)
+                };
+                PreparedSelectionTrees[key] = prepared;
+            }
 
-            var availableKeys = new HashSet<string>(
-                safeAvailable.Select(item => item.Key), StringComparer.Ordinal);
+            List<SelectionItem> safeAvailable = prepared.Items;
+            List<ModCategoryTreeNode> categoryNodesForDraw = prepared.Categories;
+            List<ModCategoryTreeItem<SelectionItem>> treeItemsForDraw = prepared.TreeItems;
+            HashSet<string> availableKeys = prepared.AvailableKeys;
             ModCategoryTreeState treeState = GetSelectionTreeState(key, context);
             if (treeState.StatusFilter != DefSelectionFilter.Unselected)
             {
@@ -622,9 +651,11 @@ namespace Lilly.Framework.UI
                     .Where(name => !string.IsNullOrWhiteSpace(name) && !availableKeys.Contains(name))
                     .Where(name => Matches(search, name, "LillyFramework_MissingDef".Translate().ToString()))
                     .Distinct(StringComparer.Ordinal).ToList();
+                if (missing.Count > 0)
+                    treeItemsForDraw = new List<ModCategoryTreeItem<SelectionItem>>(prepared.TreeItems);
                 foreach (string name in missing)
                 {
-                    treeItems.Add(new ModCategoryTreeItem<SelectionItem>(
+                    treeItemsForDraw.Add(new ModCategoryTreeItem<SelectionItem>(
                         name,
                         missingItemLabel != null
                             ? missingItemLabel(name)
@@ -667,8 +698,8 @@ namespace Lilly.Framework.UI
 
             ModCategoryTreeDrawer.Draw(
                 new Rect(rect.x, topY, rect.width, Mathf.Max(0f, rect.height - (topY - rect.y))),
-                treeItems,
-                categoryNodes,
+                treeItemsForDraw,
+                categoryNodesForDraw,
                 current,
                 treeState,
                 search,
@@ -709,26 +740,45 @@ namespace Lilly.Framework.UI
                 .Where(def => def != null && def.category == ThingCategory.Item)
                 .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
                 .ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase).ToList();
-            List<SelectionItem> items = cachedMaterials.Select(material => new SelectionItem(
+            cachedMaterialSelectionItems ??= cachedMaterials.Select(material => new SelectionItem(
                 material.defName, material.LabelCap.ToString(),
                 DefSelectionUtility.GetModGroupLabel(material), DefSelectionUtility.GetModGroupKey(material),
                 BuildThingCategoryEntries(material.thingCategories), material)).ToList();
-            List<string> selectedKeys = profile.CraftingCosts.Where(item => item != null)
-                .Select(item => item.ThingDefName).Distinct(StringComparer.Ordinal).ToList();
+            List<SelectionItem> items = cachedMaterialSelectionItems;
+
+            Dictionary<string, EquipmentCraftingCost> costsByDef = profile.CraftingCosts
+                .Where(cost => cost != null && !string.IsNullOrWhiteSpace(cost.ThingDefName))
+                .GroupBy(cost => cost.ThingDefName, StringComparer.Ordinal)
+                .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+            HashSet<string> selectedMaterialKeys = new HashSet<string>(
+                costsByDef.Keys, StringComparer.Ordinal);
+            List<string> selectedKeys = selectedMaterialKeys.ToList();
 
             DrawSelectionRows(
                 new Rect(rect.x, y, rect.width, Mathf.Max(0f, rect.height - (y - rect.y))),
                 y, "Materials", selectedKeys, items, search, context,
-                isItemSelected: item => profile.CraftingCosts.Any(cost => cost != null && cost.ThingDefName == item.Key),
+                isItemSelected: item => selectedMaterialKeys.Contains(item.Key),
                 setItemSelected: (item, active) =>
                 {
-                    EquipmentCraftingCost entry = profile.CraftingCosts.FirstOrDefault(cost => cost != null && cost.ThingDefName == item.Key);
-                    if (active && entry == null) profile.CraftingCosts.Add(new EquipmentCraftingCost(item.Key, 1));
-                    else if (!active && entry != null) profile.CraftingCosts.RemoveAll(cost => cost != null && cost.ThingDefName == item.Key);
+                    if (active)
+                    {
+                        if (!costsByDef.ContainsKey(item.Key))
+                        {
+                            EquipmentCraftingCost added = new EquipmentCraftingCost(item.Key, 1);
+                            profile.CraftingCosts.Add(added);
+                            costsByDef[item.Key] = added;
+                            selectedMaterialKeys.Add(item.Key);
+                        }
+                    }
+                    else if (costsByDef.Remove(item.Key))
+                    {
+                        profile.CraftingCosts.RemoveAll(cost => cost != null && cost.ThingDefName == item.Key);
+                        selectedMaterialKeys.Remove(item.Key);
+                    }
                 },
                 drawItem: (itemRect, item, active, setActive) =>
                 {
-                    EquipmentCraftingCost entry = profile.CraftingCosts.FirstOrDefault(cost => cost != null && cost.ThingDefName == item.Key);
+                    costsByDef.TryGetValue(item.Key, out EquipmentCraftingCost entry);
                     bool next = active;
                     float checkWidth = Mathf.Max(80f, itemRect.width * 0.58f);
                     Widgets.CheckboxLabeled(new Rect(itemRect.x + 4f, itemRect.y, checkWidth, itemRect.height),
@@ -736,7 +786,7 @@ namespace Lilly.Framework.UI
                     if (next != active) setActive(next);
                     if (next)
                     {
-                        entry = profile.CraftingCosts.FirstOrDefault(cost => cost != null && cost.ThingDefName == item.Key);
+                        costsByDef.TryGetValue(item.Key, out entry);
                         if (entry != null)
                         {
                             float countWidth = Mathf.Min(90f, itemRect.width * 0.24f);
