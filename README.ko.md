@@ -23,7 +23,7 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 비교 Def의 Base / Factor / Offset 값 미리보기.
 - ThingCategory 계층 경로를 이용한 제작 재료 필터.
 - 레시피 제작대의 일괄 등록 유틸리티 (implied 및 기존 explicit RecipeDef).
-- 표시 이름 접미사와 선택적 ApparelAppearance (CompColorable 제거, 기본 몸체 숨김, 제작 재료 색상 전달).
+- 표시 이름 접미사와 선택적 ApparelAppearance (CompColorable 제거, 기본 몸체 숨김, 제작 재료 색상 전달). 의상 외형 체크값은 변경 즉시 호스트 ModSettings에 저장합니다.
 - Modify 적용기와 원본 Def 런타임 스냅샷 / 복원.
 - 선택형 Clone ThingDef 생성·갱신 서비스.
 - 공통 StatFactor, ApparelLayer 정렬 및 기본 몸체 표시 Harmony 패치.
