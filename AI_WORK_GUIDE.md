@@ -13,7 +13,7 @@
 - 목적: 장비·의류 공통 설정 모델, 편집 UI, Def 적용 및 선택적 호스트 탭 확장 제공
 - 상태: 공통 프리셋 / 템플릿 / 백업, Modify / Clone 유틸리티 및 ApparelAppearance API 구현. RimWorld 실제 실행 및 EDP / Clothes 통합 미검증.
 
-작업 시작 시 루트 README.md 전체, 이 파일, [RimWorldModBase 공통 개발 지침](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)을 읽는다. C# 재사용·포팅, 신규 모드, 빌드, UI, 문서 및 릴리스 작업에는 Base가 안내하는 관련 SKILL.md도 읽는다.
+작업 시작 시 루트 README.md 전체, 이 파일, [RimWorldModBase 공통 개발 지침](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)을 읽는다. Framework API를 소비 모드에 통합할 때는 [Skills/README.md](Skills/README.md)와 [소비 모드 통합 가이드](Skills/INTEGRATION_GUIDE.md)를 먼저 읽고, 해당 기능의 SKILL.md 및 실제 Source 구현을 확인한다.
 
 ## 2. 실제 소스 구조
 
@@ -61,6 +61,8 @@
 | Source/Patches/PawnRenderNodeWorkerBodyPatch.cs | 선택된 의상 Def의 기본 몸체 숨김 처리 |
 | Source/Initialization/FrameworkBootstrap.cs | Framework Harmony 패치 등록 |
 | Languages/ | 영어 및 한국어 UI 문자열 |
+| Skills/README.md 및 기능별 SKILL.md | AI 소비 모드 개발자가 공통 API를 검색·통합하기 위한 사용법, 예제, 책임 경계 및 검증 절차 |
+| Skills/INTEGRATION_GUIDE.md | 소비 모드 통합 순서, 참조·의존성 설정, 데이터·UI·적용 책임 및 결과 보고 기준 |
 | About/About.xml | PackageId, 모드 메타데이터 및 의존성 |
 
 ## 3. 호스트 통합 정책
@@ -142,21 +144,17 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - explicit RecipeDef가 없는 의류 및 recipeMaker 없이 자체 레시피가 연결되는 모드는 호스트 전용 적용기를 작성해야 한다.
 - selector lists는 DefDatabase 기반이다. 대량 선택기의 가상화·검색 캐시 최적화는 후속 작업 후보이다.
 
-## 8. 후속 이관 계획: Bill 기본값 프리셋 (미구현)
+## 8. 신규 Bill 반복 기본값 API 통합
 
-참고 저장소: https://github.com/RimWorldLilly/Lilly-Bill-Presets
+신규 생산 Bill의 기본 반복 모드 API는 이미 구현되어 있다. 소비 모드는 Lilly.Framework.Bills의 IBillDefaultsProvider를 구현하고 BillDefaultsService.RegisterProvider로 등록한다. 자세한 절차는 [Bill defaults SKILL.md](Skills/bill-defaults/SKILL.md)를 기준으로 한다.
 
-이 기능은 사용자가 프레임워크 기반 기능 구현 이후 옮기도록 지정한 후속 작업이다. 현재 구현된 `EquipmentRecipeUtilities`는 작업대의 `recipeUsers` 목록을 수정할 뿐, 새 Bill의 기본 반복 설정을 변경하지 않는다.
-
-이관할 동작:
-- 프리셋별 작업대 대상(전체 또는 선택)과 개별 RecipeDef 대상을 선택하고, RecipeDef 대상 규칙을 작업대 규칙보다 우선 적용한다.
-- 프리셋 순서가 우선순위를 정하며 TargetCount를 지원하지 않는 RecipeDef는 다음 후보로 폴백한다.
-- 신규 Bill의 RepeatCount / TargetCount / Forever 및 수량 기본값을 지정한다.
-- Def 선택은 PackageId|DefName을 사용하고, RecipeDef 생산물의 ThingCategoryDef 계층 탐색·분류 없는 항목·모드별 필터 UI를 제공한다.
-- `BillUtility.MakeNewBill` 결과를 ConditionalWeakTable에 표시하고 `BillStack.AddBill`에서 해당 표식을 소비해 표준 새 Bill만 수정한다. Clipboard 복제 Bill과 기존 Bill은 보존한다.
-- 프레임워크는 일괄 작업대 설정 시 Bill을 자동 대량 생성하지 않는다. `WorkGiverDef.fixedBillGiverDefs`도 별개 책임으로 유지한다.
-
-권장 구현 경계는 `BillDefaultsPresetLibrary` / 규칙 판정기 / 신규 Bill Harmony adapter / 작업대·레시피 선택 UI다. 기존 장비 EquipmentPresetLibrary와 공통 UI 컴포넌트를 재사용할 수 있는지 설계하되, Bill 반복 모델과 EquipmentSettingsProfile을 무리하게 하나로 합치지 않는다.
+- 제공 규칙: RepeatCount / TargetCount / Forever.
+- 모든 provider의 RecipeDef별 규칙이 ThingDef 작업대 fallback 규칙보다 먼저 평가된다.
+- provider 등록 순서와 각 provider가 반환한 규칙의 열거 순서가 우선순위를 정한다.
+- TargetCount를 지원하지 않는 레시피는 해당 규칙만 건너뛰고 다음 규칙을 평가한다.
+- 표준 BillUtility.MakeNewBill 반환 객체만 추적해 BillStack.AddBill에서 한 번 적용한다. 기존 Bill 및 Clipboard clone은 자동 변경하지 않는다.
+- 소비 모드는 프리셋 UI, 규칙 데이터와 정렬, Def 선택 및 저장을 소유한다. Def 식별에는 DefIdentity를 사용한다.
+- EquipmentRecipeUtilities.recipeUsers 작업대 연결과 WorkGiverDef.fixedBillGiverDefs 자동 작업 연결은 별도 기능이다.
 
 ## 9. 사용자 확정 설계
 

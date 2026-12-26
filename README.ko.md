@@ -1,6 +1,6 @@
 [AI 작업 가이드](AI_WORK_GUIDE.md) | [공통 개발 지침](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)
 
-[English](README.en.md)
+[English](README.en.md) | [API 스킬 문서](Skills/README.md) | [소비 모드 통합 가이드](Skills/INTEGRATION_GUIDE.md)
 
 # Lilly Framework
 
@@ -288,24 +288,13 @@ EquipmentDefCloneResult result = EquipmentDefCloneService.CreateAndApply(
 - EquipmentRecipeUtilities.RegisterExplicitRecipes(...): 지정한 기존 RecipeDef의 recipeUsers를 추가하거나 교체합니다.
 - WorkGiverDef.fixedBillGiverDefs는 폰의 자동 작업 연결이며 recipeUsers와 별개입니다. 작업대가 폰의 자동 작업 대상이어야 한다면 호스트에서 해당 WorkGiverDef도 별도로 연결해야 합니다.
 
-## 후속 예정: 작업대 / 레시피별 새 Bill 기본값 프리셋
+## 신규 Bill 반복 기본값 API
 
-이 기능은 아직 프레임워크에 이관되지 않았습니다. 참고 구현은 [Lilly-Bill-Presets](https://github.com/RimWorldLilly/Lilly-Bill-Presets)입니다. 기존 `EquipmentRecipeUtilities`는 `RecipeDef.recipeUsers`의 작업대 연결을 변경하는 API이며, 아래 기능과는 별개입니다.
+프레임워크는 **Lilly.Framework.Bills** 네임스페이스에 신규 생산 Bill의 RepeatCount / TargetCount / Forever 기본값 API를 제공합니다. 호스트는 IBillDefaultsProvider를 등록해 레시피별 규칙과 작업대별 fallback 규칙을 반환합니다. 모든 공급자의 레시피 규칙을 먼저 확인하고, 적용 가능한 규칙이 없을 때 작업대 규칙을 평가합니다.
 
-이관할 범위:
+표준 BillUtility.MakeNewBill 생성 경로로 만들어진 Bill만 BillStack.AddBill에서 한 번 적용합니다. 기존 Bill과 Clipboard 복제 Bill은 자동 변경하지 않습니다. 프리셋 UI, 규칙 저장·정렬, Def 선택은 호스트 책임입니다. 자세한 통합 예제와 제한은 [Bill defaults 스킬 문서](Skills/bill-defaults/SKILL.md)를 참고하세요.
 
-- 여러 Bill 기본값 프리셋의 생성·복제·정렬·활성화/비활성화.
-- 프리셋마다 모든 작업대 또는 선택한 작업대를 지정하고, 필요하면 개별 RecipeDef를 우선 대상으로 지정.
-- 새 Bill의 반복 모드: 횟수만큼 제작(`RepeatCount`), 목표 수량까지 제작(`TargetCount`), 계속 제작(`Forever`).
-- 레시피 지정 프리셋을 모든 후보에서 먼저 확인하고, 적용 가능한 항목이 없을 때 작업대 지정 프리셋으로 폴백. 같은 유형은 프리셋 목록 순서 우선.
-- `TargetCount`를 지원하지 않는 레시피는 해당 후보를 건너뛰고 다음 프리셋을 확인.
-- 대상 키는 `PackageId|DefName`으로 저장해 동명 Def를 구분하고, 기존 DefName 단독 저장값은 호환 마이그레이션.
-- 작업대 선택은 `ThingDef.AllRecipes`가 있는 작업대 Def, 레시피 선택은 로드된 RecipeDef 전체를 대상으로 한다. 레시피 생산물의 ThingCategoryDef와 상위 카테고리로 탐색하고 분류 없는 레시피도 별도 노출.
-- 검색·모드·카테고리·선택 상태 필터, 그룹별 일괄 선택/해제, 전체 선택 수 및 현재 표시 선택 수 제공.
-
-적용은 표준 새 Bill 생성 경로에서만 수행합니다. `BillUtility.MakeNewBill` 결과를 `ConditionalWeakTable`로 표시하고 `BillStack.AddBill`에서 표시를 한 번 소비해 신규 `Bill_Production`에만 설정합니다. 따라서 기존 Bill과 Clipboard 복사/붙여넣기 Bill은 수정하지 않습니다. 일괄 작업대 등록만으로 Bill을 대량 생성하지 않습니다.
-
-`WorkGiverDef.fixedBillGiverDefs`는 폰의 자동 작업 연결이므로 `recipeUsers` 및 Bill 반복 기본값과 별개의 호스트 설정으로 다룹니다.
+EquipmentRecipeUtilities의 recipeUsers 작업대 연결 및 WorkGiverDef.fixedBillGiverDefs의 자동 작업 연결과는 서로 다른 기능입니다.
 
 ## 의상 외형 기능
 

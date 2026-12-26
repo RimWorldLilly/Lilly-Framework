@@ -1,3 +1,8 @@
+v1.1.81
+- [문서/AI] 기능별 Skills 문서와 소비 모드 통합 가이드 추가
+- [문서] Def 선택, 레시피 분류, 복제, 수송, Bill 기본값, Storyteller, 장비 설정 및 프리셋 저장 API 사용 절차 정리
+- [문서] Bill 기본값 API를 미구현으로 안내하던 README / AI 작업 가이드를 현재 구현에 맞게 수정
+
 v1.1.80
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

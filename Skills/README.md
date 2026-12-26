@@ -1,0 +1,33 @@
+# Lilly Framework API Skills
+
+이 디렉터리는 RimWorld 1.7 소비 모드의 AI 개발자가 Lilly Framework 공통 API를 빠르게 찾아 통합할 수 있도록 작성한 기능별 사용 설명서입니다.
+
+## 먼저 읽을 문서
+
+1. [소비 모드 통합 가이드](INTEGRATION_GUIDE.md): 저장소 확인, 참조·의존성 설정, 통합 순서와 검증 기준.
+2. 아래 기능별 SKILL.md: 필요한 기능만 골라 읽습니다.
+3. 실제 구현 파일: 문서와 현재 소스가 다르면 현재 main의 소스 코드를 기준으로 판단하고 문서를 함께 수정합니다.
+
+## 기능별 문서
+
+| 필요한 작업 | 스킬 문서 | 주요 API |
+|---|---|---|
+| Def 저장 키, 모드별 검색·선택기, 전체/일부 선택 표시 | [Def identity and selection](def-identity-selection/SKILL.md) | DefIdentity, DefSelectionUtility |
+| 레시피를 생산·수술·기타로 나누고 제품 카테고리 트리 표시 | [Recipe classification](recipe-classification/SKILL.md) | RecipeProductCategoryUtility, ThingCategoryHierarchyUtility |
+| GraphicData/ThingFilter/RecipeMakerProperties 복제, 예외 격리 | [Clone and safe execution](clone-and-safe-execution/SKILL.md) | GraphicDataCloneUtility, ThingFilterCloneUtility, RecipeMakerPropertiesCloneUtility, SafeExecutionUtility |
+| 수송 적재 Transferable 일괄 선택·폰 수 제한·질량 자동 채우기 | [Transferable selection](transferable-selection/SKILL.md) | TransferableSelectionUtility |
+| 새 생산 Bill의 반복 모드 기본값 | [Bill defaults](bill-defaults/SKILL.md) | IBillDefaultsProvider, BillDefaultRule, BillDefaultsService |
+| StorytellerDef 복제, 컴포넌트 레이아웃·스칼라 필드 편집, 런타임 등록 | [Storyteller customization](storyteller-customization/SKILL.md) | Lilly.Framework.Storytellers |
+| 공통 장비/의류 설정 창, Modify/Clone 호스트, 탭 확장, 레시피 작업대 연결 | [Equipment settings host](equipment-settings-host/SKILL.md) | IEquipmentSettingsHost, EquipmentSettingsHostBase, EquipmentDefCloneService |
+| 대상 Def가 없는 탭·전역 프리셋 저장, 전체 설정 백업, 대상별 프리셋 | [Preset storage](preset-storage/SKILL.md) | PresetStorageUtility, EquipmentSettingsBackupManager, EquipmentPresetLibrary |
+
+## 공통 통합 규칙
+
+- 지원 버전은 RimWorld 1.7입니다. 다른 버전용 API라고 추정해 사용하지 않습니다.
+- 소비 모드가 UI, 사용자 데이터, 적용 시점, 대상 Def 범위를 소유합니다. Framework가 담당하는 공통 알고리즘만 재사용합니다.
+- 대상 Def가 없는 설정 상태도 유효합니다. 프리셋 편집, 탭별 선택값, 전역 옵션을 무조건 현재 ThingDef에 종속시키지 않습니다.
+- 모드 사이에 공유되는 Def 키는 DefName만 사용하지 말고 PackageId|DefName을 사용합니다.
+- API 이름이나 시그니처가 불분명하면 문서만으로 추정하지 말고 해당 Source 파일을 확인합니다.
+- 빌드 성공은 게임 내 동작 검증을 의미하지 않습니다. 컴파일, 게임 로드, UI 상호작용, 세이브 호환 검증을 구분해 기록합니다.
+
+문서 점검 기준 소스: Lilly-Framework main, commit 7b1c0eb876e2aedb89ae7dddade0861ec37190cd.
