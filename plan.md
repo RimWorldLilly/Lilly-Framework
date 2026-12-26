@@ -95,6 +95,7 @@
 | TASK-33 | DefSelectionUtility에 모드·카테고리별 전체/일부/미선택 상태 요약 API 추가 | [x] |
 | TASK-34 | RecipeProductCategoryUtility에 생산/수술/기타 유형 분류와 생산물 하위 카테고리 트리 추가 | [x] |
 | TASK-35 | 대상 ThingDef 독립형 IExposable 개별 프리셋 파일 저장/불러오기 API 추가 | [x] |
+| TASK-36 | 소비 모드 AI를 위한 기능별 SKILL.md, API 색인 및 통합 가이드 작성; 오래된 Bill API 미구현 안내 교정 | [x] |
 
 ## 4. 설계
 
@@ -161,6 +162,7 @@
 | TEST-29 | Def group selection summary | 선택 0개, 일부, 전체, 빈 그룹, PackageId 키 및 legacy DefName 입력으로 모드/카테고리 그룹 요약 확인 | None/Partial/All 상태 및 선택 수가 실제 그룹 구성원과 일치하고 입력 컬렉션은 변경되지 않음 | [ ] |
 | TEST-30 | Recipe type/category grouping | Pawn recipe users -> Surgery, products -> Production, specialProducts (Butchery/Smelted/StoneBlocks) -> Production, no outputs -> Other, products without ThingCategory -> Production > no-category, custom classifier override | Recipe types are separated and product category hierarchy appears only under Production without dropping special-output recipes | [ ] |
 | TEST-31 | Generic preset storage | Save/Load of profile and tab snapshot without target Def, package/collection isolation, duplicate save protection, explicit overwrite, list ordering, rename, delete, missing/invalid files, interrupted temp-save cleanup | Only the requested host collection changes; loaded snapshot restores tab values without a target Def dependency | [ ] |
+| TEST-32 | AI usage documentation | 기능별 SKILL.md의 클래스·메서드·책임 경계를 Source와 대조하고 README/AI_WORK_GUIDE 링크 및 Bill API 상태 확인 | 문서 링크와 API 사용 절차가 현재 main 구현과 일치 | [x] 2026-12-26, 문서 및 소스 대조 완료 |
 ## 6. 빌드 검증 결과
 
 - GitHub Actions run `51782660304`에서 .NET SDK 10으로 Release 컴파일 성공.

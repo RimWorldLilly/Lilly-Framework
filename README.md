@@ -1,6 +1,6 @@
 [AI 작업 가이드](AI_WORK_GUIDE.md) | [공통 개발 지침](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)
 
-[한국어](README.ko.md) | [English](README.en.md)
+[한국어](README.ko.md) | [English](README.en.md) | [API 스킬 문서](Skills/README.md) | [소비 모드 통합 가이드](Skills/INTEGRATION_GUIDE.md)
 
 # Lilly Framework
 
