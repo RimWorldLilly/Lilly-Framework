@@ -20,13 +20,23 @@ namespace Lilly.Framework.Integration
         void WriteSettings();
     }
 
+    /// <summary>Optional interface for hosts that support per-tab application.</summary>
+    public interface IEquipmentSettingsTabApplyHost
+    {
+        void ApplyTargetsForTab(IReadOnlyList<ThingDef> targets, string tabId);
+        void ApplyTargetsForEnabledTabs(IReadOnlyList<ThingDef> targets);
+    }
+
     /// <summary>
     /// Base for in-place modification hosts. It restores the original Def snapshot before every apply.
     /// Override ApplyTargets for cloned Defs or custom recipe-generation workflows.
     /// </summary>
-    public abstract class EquipmentSettingsHostBase : IEquipmentSettingsHost
+    public abstract class EquipmentSettingsHostBase : IEquipmentSettingsHost, IEquipmentSettingsTabApplyHost
     {
         private readonly HashSet<ThingDef> previouslyAppliedTargets = new HashSet<ThingDef>();
+        private readonly Dictionary<ThingDef, EquipmentSettingsFeatures> appliedFeaturesByTarget =
+            new Dictionary<ThingDef, EquipmentSettingsFeatures>();
+        private string applyingSingleTabId;
 
         public abstract string WindowTitle { get; }
         public abstract ModContentPack Content { get; }
@@ -37,6 +47,39 @@ namespace Lilly.Framework.Integration
         public virtual IEnumerable<EquipmentSettingsTab> GetCustomTabs()
         {
             return Enumerable.Empty<EquipmentSettingsTab>();
+        }
+
+        public void ApplyTargetsForTab(IReadOnlyList<ThingDef> targets, string tabId)
+        {
+            if (EquipmentSettingsFeatureUtility.GetFeatureForTab(tabId) == EquipmentSettingsFeatures.None)
+                return;
+
+            string previousTabId = applyingSingleTabId;
+            applyingSingleTabId = tabId;
+            try
+            {
+                // Route through the virtual method so consumer hosts' existing ApplyTargets
+                // overrides and their extra lifecycle work are preserved.
+                ApplyTargets(targets);
+            }
+            finally
+            {
+                applyingSingleTabId = previousTabId;
+            }
+        }
+
+        public void ApplyTargetsForEnabledTabs(IReadOnlyList<ThingDef> targets)
+        {
+            string previousTabId = applyingSingleTabId;
+            applyingSingleTabId = null;
+            try
+            {
+                ApplyTargets(targets);
+            }
+            finally
+            {
+                applyingSingleTabId = previousTabId;
+            }
         }
 
         public virtual void ApplyTargets(IReadOnlyList<ThingDef> targets)
@@ -56,6 +99,7 @@ namespace Lilly.Framework.Integration
                 if (EquipmentDefSnapshotManager.Restore(removed))
                     EquipmentSettingsApplier.SynchronizeImpliedRecipes(removed);
                 previouslyAppliedTargets.Remove(removed);
+                appliedFeaturesByTarget.Remove(removed);
             }
 
             var results = new List<EquipmentSettingsApplyResult>();
@@ -65,11 +109,28 @@ namespace Lilly.Framework.Integration
                 if (targetProfile == null)
                     continue;
                 targetProfile.EnsureDefaults();
-                if ((EnabledFeatures & EquipmentSettingsFeatures.ApparelLayers) != 0)
+
+                EquipmentSettingsFeatures applyFeatures;
+                if (!string.IsNullOrWhiteSpace(applyingSingleTabId))
+                {
+                    appliedFeaturesByTarget.TryGetValue(
+                        target, out EquipmentSettingsFeatures previouslyAppliedFeatures);
+                    applyFeatures = previouslyAppliedFeatures
+                        | EquipmentSettingsFeatureUtility.GetFeatureForTab(applyingSingleTabId);
+                    applyFeatures &= EnabledFeatures;
+                }
+                else
+                {
+                    applyFeatures = targetProfile.GetEnabledFeatures(EnabledFeatures);
+                }
+
+                if ((applyFeatures & EquipmentSettingsFeatures.ApparelLayers) != 0)
                     EquipmentApparelLayerManager.RegisterAll(targetProfile.CustomApparelLayers, Content);
                 EquipmentDefSnapshotManager.Capture(target);
                 EquipmentDefSnapshotManager.Restore(target);
-                results.Add(EquipmentSettingsApplier.Apply(target, targetProfile, Content, true, EnabledFeatures));
+                results.Add(EquipmentSettingsApplier.Apply(
+                    target, targetProfile, Content, true, applyFeatures));
+                appliedFeaturesByTarget[target] = applyFeatures;
                 previouslyAppliedTargets.Add(target);
             }
 
