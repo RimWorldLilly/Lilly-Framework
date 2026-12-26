@@ -280,7 +280,7 @@ namespace Lilly.Framework.UI
                     targetCategoryScroll = Vector2.zero;
                     targetItemScroll = Vector2.zero;
                 },
-                "All target definitions matching the current search.");
+                "LillyFramework_TargetPickerAllModsTooltip".Translate().ToString());
 
             int firstRow = Mathf.Max(0, Mathf.FloorToInt(targetModScroll.y / rowHeight) - 1);
             int lastRow = Mathf.Min(groups.Count,
@@ -367,7 +367,7 @@ namespace Lilly.Framework.UI
                     selectedTargetCategoryKey = AllTargetCategoriesKey;
                     targetItemScroll = Vector2.zero;
                 },
-                "All categories in the selected mod scope.");
+                "LillyFramework_TargetPickerAllCategoriesTooltip".Translate().ToString());
 
             int firstRow = Mathf.Max(0, Mathf.FloorToInt(targetCategoryScroll.y / rowHeight) - 1);
             int lastRow = Mathf.Min(rowCount - 1,
@@ -408,7 +408,7 @@ namespace Lilly.Framework.UI
                             selectedTargetCategoryKey = UncategorizedTargetCategoryKey;
                             targetItemScroll = Vector2.zero;
                         },
-                        "Targets without a ThingCategoryDef assignment.");
+                        "LillyFramework_TargetPickerUncategorizedTooltip".Translate().ToString());
                 }
             }
 
@@ -461,7 +461,7 @@ namespace Lilly.Framework.UI
                 selectFilter?.Invoke();
 
             TooltipHandler.TipRegion(rect,
-                tooltip + "\nSelected: " + summary.SelectedCount + " / " + summary.TotalCount);
+                tooltip + "\n" + "LillyFramework_TargetPickerSelectionTooltip".Translate(summary.SelectedCount, summary.TotalCount).ToString());
         }
 
         private void DrawTargetItemGrid(Rect rect, List<ThingDef> visibleTargets)

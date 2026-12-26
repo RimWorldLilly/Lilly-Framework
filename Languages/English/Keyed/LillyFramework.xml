@@ -121,4 +121,8 @@
   <LillyFramework_TargetPickerAllMods>All mods</LillyFramework_TargetPickerAllMods>
   <LillyFramework_TargetPickerAllCategories>All categories</LillyFramework_TargetPickerAllCategories>
   <LillyFramework_TargetPickerUncategorized>Uncategorized</LillyFramework_TargetPickerUncategorized>
+  <LillyFramework_TargetPickerAllModsTooltip>Every target definition matching the current search.</LillyFramework_TargetPickerAllModsTooltip>
+  <LillyFramework_TargetPickerAllCategoriesTooltip>All categories available within the selected mod and current search.</LillyFramework_TargetPickerAllCategoriesTooltip>
+  <LillyFramework_TargetPickerUncategorizedTooltip>Targets without a ThingCategoryDef assignment.</LillyFramework_TargetPickerUncategorizedTooltip>
+  <LillyFramework_TargetPickerSelectionTooltip>Selected: {0} / {1}</LillyFramework_TargetPickerSelectionTooltip>
 </LanguageData>

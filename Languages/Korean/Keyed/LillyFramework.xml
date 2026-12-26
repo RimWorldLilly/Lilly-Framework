@@ -117,8 +117,12 @@
   <LillyFramework_TargetsAssigned>{0}개 대상을 프리셋 '{1}'에 연결했습니다.</LillyFramework_TargetsAssigned>
   <LillyFramework_TargetPickerMods>모드</LillyFramework_TargetPickerMods>
   <LillyFramework_TargetPickerCategories>카테고리</LillyFramework_TargetPickerCategories>
-  <LillyFramework_TargetPickerItems>의류 항목 ({0})</LillyFramework_TargetPickerItems>
+  <LillyFramework_TargetPickerItems>대상 항목 ({0})</LillyFramework_TargetPickerItems>
   <LillyFramework_TargetPickerAllMods>모든 모드</LillyFramework_TargetPickerAllMods>
   <LillyFramework_TargetPickerAllCategories>모든 카테고리</LillyFramework_TargetPickerAllCategories>
   <LillyFramework_TargetPickerUncategorized>미분류</LillyFramework_TargetPickerUncategorized>
+  <LillyFramework_TargetPickerAllModsTooltip>현재 검색 결과에 포함된 모든 대상 항목입니다.</LillyFramework_TargetPickerAllModsTooltip>
+  <LillyFramework_TargetPickerAllCategoriesTooltip>선택한 모드와 현재 검색 결과에서 사용할 수 있는 모든 카테고리입니다.</LillyFramework_TargetPickerAllCategoriesTooltip>
+  <LillyFramework_TargetPickerUncategorizedTooltip>ThingCategoryDef가 지정되지 않은 항목입니다.</LillyFramework_TargetPickerUncategorizedTooltip>
+  <LillyFramework_TargetPickerSelectionTooltip>선택: {0} / {1}</LillyFramework_TargetPickerSelectionTooltip>
 </LanguageData>
