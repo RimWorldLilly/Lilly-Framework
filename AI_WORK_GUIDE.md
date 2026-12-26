@@ -43,7 +43,7 @@
 | Source/Integration/EquipmentSettingsPresetHost.cs | 대상별 PresetLibrary 적용 호스트 계약 및 기본 클래스 |
 | Source/Settings/EquipmentPresetLibrary.cs | 카테고리·프리셋·대상 연결·전역 템플릿 저장 모델 |
 | Source/UI/EquipmentSettingsTabRegistry.cs | 공통 탭 구성 및 호스트 탭 위치 해석 |
-| Source/UI/EquipmentSettingsWindow.cs | 모드 / ThingCategoryDef / 타깃 아이콘 그리드 3열 선택기, 탭 렌더링, 공통 템플릿 조작, 적용 UI |
+| Source/UI/EquipmentSettingsWindow.cs | 적용 대상 공통 탭의 모드 / ThingCategoryDef / 타깃 아이콘 그리드 3열 선택기, 공통 탭 렌더링, 템플릿 조작, 적용 UI |
 | Source/UI/EquipmentSettingsCommonTabDrawer.cs | 공통 설정 탭 UI |
 | Source/Application/EquipmentSettingsApplier.cs | 기존 ThingDef에 공통 설정 적용, implied RecipeDef 및 캐시 갱신 |
 | Source/Application/EquipmentSettingsBackupManager.cs | PackageId별 generic IExposable XML 백업 / 복원 |
