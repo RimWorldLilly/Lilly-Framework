@@ -375,7 +375,6 @@ namespace Lilly.Framework.UI
                     ModGroups = modGroups,
                     ModScopedItems = modScoped,
                     IncludedCategoryKeys = includedCategoryKeys,
-                    CategoryRows = categoryRows,
                     CategoryRows = categoryRows
                 };
 
