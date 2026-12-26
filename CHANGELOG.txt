@@ -1,3 +1,6 @@
+v1.1.109
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.108
 - [수정/저장] RimWorld 1.7 GameComponent의 실제 생성자 시그니처에 맞춰 기반 생성자 호출 제거
 
