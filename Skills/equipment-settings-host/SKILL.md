@@ -46,7 +46,7 @@ public override void ExposeData()
 }
 ~~~
 
-프로필은 Def 참조의 대부분을 DefName 문자열로 저장하므로 미설치 모드의 항목도 데이터에서 임의로 제거하지 않습니다. 비교 Def의 식별 등 동명 Def 구분이 필요한 필드는 PackageId도 함께 사용합니다.
+프로필은 Def 참조의 대부분을 DefName 문자열로 저장하므로 미설치 모드의 항목도 데이터에서 임의로 제거하지 않습니다. 비교 Def의 식별 등 동명 Def 구분이 필요한 필드는 PackageId도 함께 사용합니다. 공통 창의 의상 외형 체크박스는 값이 바뀌는 즉시 `Host.WriteSettings()`를 호출해 프리셋 프로필에 반영합니다.
 
 ## 2. Modify 호스트
 
