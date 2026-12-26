@@ -93,7 +93,7 @@ Mod-level select-all and visible-list select-all are separate operations. In a m
 
 Hosts choose common tabs through the EquipmentSettingsFeatures flags. A feature not enabled is removed from the tab bar and its saved values are not applied to Defs. Re-enabling the feature makes the saved values available again.
 
-TargetPicker shows a source selector on the left. Without it, the entire host-provided target list is used.
+When enabled, TargetPicker adds a dedicated **Targets** tab to the shared settings window. The host-provided target list remains fully visible to the editor when the feature is disabled.
 
 The shared `EquipmentSettingsWindow` target picker uses three columns: **mods / ThingCategoryDef categories / target item grid**. The first two columns have independent scroll areas; target Defs appear as clickable icon tiles in the grid. Mod and category checkboxes show None / Partial / All selection state and bulk-select only that group, while clicking the row label changes the active filter. The top Select all / Clear actions affect only items visible under the current search, mod, and category filters. Category filtering includes ancestor categories, and targets without a category appear in a separate Uncategorized group.
 
