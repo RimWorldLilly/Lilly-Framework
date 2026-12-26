@@ -396,7 +396,7 @@ namespace Lilly.Framework.UI
         {
             float y = rect.y;
             DrawModeRow(rect.width, ref y, listName, getMode, setMode);
-            DrawSearchRow(rect, ref y, listName, out string search);
+            DrawSearchRow(rect, ref y, listName, context, out string search);
             List<SelectionItem> items = available.Where(def => def != null)
                 .Select(def => new SelectionItem(
                     def.defName,

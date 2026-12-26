@@ -549,7 +549,7 @@ namespace Lilly.Framework.UI
             Widgets.DrawMenuSection(rect);
             Rect inner = rect.ContractedBy(4f);
             Widgets.Label(new Rect(inner.x, inner.y, inner.width, 22f),
-                string.IsNullOrWhiteSpace(title) ? "LillyFramework_SelectionMods".Translate() : title);
+                string.IsNullOrWhiteSpace(title) ? "LillyFramework_SelectionMods".Translate().ToString() : title);
             Rect listRect = new Rect(inner.x, inner.y + 24f, inner.width, Mathf.Max(0f, inner.height - 24f));
             const float rowHeight = 26f;
             int rowCount = groups.Count + 1;
@@ -589,7 +589,7 @@ namespace Lilly.Framework.UI
             Widgets.DrawMenuSection(rect);
             Rect inner = rect.ContractedBy(4f);
             Widgets.Label(new Rect(inner.x, inner.y, inner.width, 22f),
-                string.IsNullOrWhiteSpace(title) ? "LillyFramework_SelectionCategories".Translate() : title);
+                string.IsNullOrWhiteSpace(title) ? "LillyFramework_SelectionCategories".Translate().ToString() : title);
             Rect listRect = new Rect(inner.x, inner.y + 24f, inner.width, Mathf.Max(0f, inner.height - 24f));
             const float rowHeight = 26f;
             int rowCount = rows.Count + 1;

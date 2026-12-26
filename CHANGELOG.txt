@@ -1,3 +1,6 @@
+v1.1.90
+- [수정/UI] ThingCategory 트리 제목 문자열 오버로드 모호성 및 공통 Def 목록 검색 호출 인자 수정
+
 v1.1.89
 - [추가/UI] 공개 ModCategoryTreeDrawer와 ModCategoryTreeState 추가: 모드 / 들여쓰기 계층 카테고리 / 항목 3열 재사용 UI
 - [추가/UI] ThingCategoryDef 계층 노드 생성 어댑터, 검색·활성 상태 필터, 그룹별 선택 수 및 현재 표시 항목 일괄 선택/해제 제공
