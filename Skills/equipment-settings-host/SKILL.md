@@ -104,7 +104,7 @@ GetTargets는 기본적으로 본인 모드 Def만 반환하도록 범위를 정
 
 ### 탭별 독립 적용
 
-`EquipmentSettingsProfile.DisabledTabIds`는 일괄 적용에서 제외할 공통 탭 ID 목록입니다. 기본값은 빈 목록이므로 기존 프로필은 모든 지원 탭을 적용합니다. 탭별 복사 / 붙여넣기 및 템플릿은 각 탭의 설정값만 다루며, 적용 포함 여부는 프로필의 독립 상태로 유지됩니다. UI에서는 현재 탭 복사 / 현재 탭 붙여넣기 / 현재 탭 저장 / 현재 탭 불러오기를 공용 하단 도구 모음에 배치하고, 현재 프리셋 지정 버튼 바로 왼쪽에 표시합니다. 탭 상단에 적용 포함 / 제외 버튼을 만들지 않습니다. 탭을 우클릭하면 공통 탭 체크 목록 창을 열고 체크를 즉시 DisabledTabIds에 저장합니다. ThingCategory, Trade Tags, Apparel Tags, Body Parts, Stuff Categories, Apparel Layers, Stats, Crafting Materials, RecipeWorktables 안에는 현재 탭 Save/Load와 중복되는 목록별 Save/Load UI를 추가하지 않습니다. 적용 방식·검색·필터는 고정 폭의 한 줄 도구 그룹으로 배치하고, 검색창이 행 전체를 차지하지 않게 합니다. 버튼 라벨은 짧게 유지하며 전체 설명은 툴팁에 둡니다. 스탯 모드 버튼과 값 입력은 같은 행에 배치합니다.
+`EquipmentSettingsProfile.DisabledTabIds`는 일괄 적용에서 제외할 공통 탭 ID 목록입니다. 기본값은 빈 목록이므로 기존 프로필은 모든 지원 탭을 적용합니다. 탭별 복사 / 붙여넣기 및 템플릿은 각 탭의 설정값만 다루며, 적용 포함 여부는 프로필의 독립 상태로 유지됩니다. UI에서는 현재 탭 복사 / 현재 탭 붙여넣기 / 현재 탭 저장 / 현재 탭 불러오기를 공용 하단 도구 모음에 배치하고, 현재 프리셋 지정 버튼 바로 왼쪽에 표시합니다. 탭 상단에 적용 포함 / 제외 버튼을 만들지 않습니다. 탭을 우클릭하면 공통 탭 체크 목록 창을 열고 체크를 즉시 DisabledTabIds에 저장합니다. 현재 탭 불러오기 메뉴는 현재 모드의 저장 항목과 동일 탭을 저장한 다른 모드 항목을 함께 표시합니다. 다른 모드 항목에 마우스를 올리면 해당 모드의 저장 목록을 하위 메뉴로 엽니다. 표시에는 모드 이름과 PackageId를 사용하고, 불러오기는 현재 탭 설정만 교체합니다. ThingCategory, Trade Tags, Apparel Tags, Body Parts, Stuff Categories, Apparel Layers, Stats, Crafting Materials, RecipeWorktables 안에는 현재 탭 Save/Load와 중복되는 목록별 Save/Load UI를 추가하지 않습니다. 적용 방식·검색·필터는 고정 폭의 한 줄 도구 그룹으로 배치하고, 검색창이 행 전체를 차지하지 않게 합니다. 버튼 라벨은 짧게 유지하며 전체 설명은 툴팁에 둡니다. 스탯 모드 버튼과 값 입력은 같은 행에 배치합니다.
 
 `EquipmentSettingsHostBase`는 `IEquipmentSettingsTabApplyHost`를 구현합니다.
 

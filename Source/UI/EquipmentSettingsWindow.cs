@@ -997,13 +997,40 @@ namespace Lilly.Framework.UI
                         : host.Profile.Templates;
                 }
                 List<EquipmentSettingsTemplate> templates = templateStore
-                    .Where(item => item.TabId == tab.Id).ToList();
-                List<FloatMenuOption> options = templates.Select(item =>
-                    new FloatMenuOption(item.Name, () =>
+                    .Where(item => item != null && item.Snapshot != null && item.TabId == tab.Id)
+                    .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                var options = new List<FloatMenuOption>();
+
+                foreach (EquipmentSettingsTemplate template in templates)
+                {
+                    EquipmentSettingsTemplate capturedTemplate = template;
+                    options.Add(new FloatMenuOption(capturedTemplate.Name, () =>
                     {
-                        host.Profile.CopyTabFrom(item.Snapshot, tab.Id);
+                        host.Profile.CopyTabFrom(capturedTemplate.Snapshot, tab.Id);
                         host.WriteSettings();
-                    })).ToList();
+                    }));
+                }
+
+                List<EquipmentSettingsTemplateSource> otherModSources =
+                    EquipmentSettingsSaveTemplateStorage.GetOtherModTemplates(host, tab.Id);
+                foreach (EquipmentSettingsTemplateSource source in otherModSources)
+                {
+                    var sourceOptions = new List<FloatMenuOption>();
+                    foreach (EquipmentSettingsTemplate template in source.Templates)
+                    {
+                        EquipmentSettingsTemplate capturedTemplate = template;
+                        sourceOptions.Add(new FloatMenuOption(capturedTemplate.Name, () =>
+                        {
+                            host.Profile.CopyTabFrom(capturedTemplate.Snapshot, tab.Id);
+                            host.WriteSettings();
+                        }));
+                    }
+
+                    string sourceLabel = source.DisplayName + " [" + source.PackageId + "]";
+                    options.Add(new EquipmentSettingsHoverSubMenuOption(sourceLabel, sourceOptions));
+                }
+
                 if (options.Count == 0)
                     options.Add(new FloatMenuOption("LillyFramework_NoTemplates".Translate(), null));
                 Find.WindowStack.Add(new FloatMenu(options));

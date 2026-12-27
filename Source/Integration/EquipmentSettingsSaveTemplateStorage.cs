@@ -1,11 +1,30 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Lilly.Framework.Application;
 using Lilly.Framework.Settings;
 using Verse;
 
 namespace Lilly.Framework.Integration
 {
+    /// <summary>One source mod and its saved templates for a single common tab.</summary>
+    public sealed class EquipmentSettingsTemplateSource
+    {
+        public string PackageId { get; }
+        public string DisplayName { get; }
+        public List<EquipmentSettingsTemplate> Templates { get; }
+
+        public EquipmentSettingsTemplateSource(
+            string packageId,
+            string displayName,
+            List<EquipmentSettingsTemplate> templates)
+        {
+            PackageId = packageId ?? string.Empty;
+            DisplayName = string.IsNullOrWhiteSpace(displayName) ? PackageId : displayName;
+            Templates = templates ?? new List<EquipmentSettingsTemplate>();
+        }
+    }
+
     /// <summary>
     /// Provides per-save template storage for the common equipment-settings Save/Load controls.
     /// Legacy ModSettings templates are copied into a save once, the first time it opens this UI.
@@ -36,6 +55,67 @@ namespace Lilly.Framework.Integration
             templates = ImportLegacyTemplates(host);
             SaveGameDataStorage.Save(packageId, CollectionName, StorageKey, templates);
             return true;
+        }
+
+        /// <summary>
+        /// Returns templates for the requested tab stored by other mod PackageIds in the current save.
+        /// Entries remain discoverable even when their owning mod is currently disabled or missing.
+        /// </summary>
+        public static List<EquipmentSettingsTemplateSource> GetOtherModTemplates(
+            IEquipmentSettingsHost host,
+            string tabId)
+        {
+            var result = new List<EquipmentSettingsTemplateSource>();
+            if (host == null || Current.Game == null || string.IsNullOrWhiteSpace(tabId))
+                return result;
+
+            string currentPackageId = host.Content?.PackageId;
+            List<ModContentPack> runningMods = LoadedModManager.RunningModsListForReading
+                ?? new List<ModContentPack>();
+
+            foreach (string packageId in SaveGameDataStorage.GetPackageIds(CollectionName, StorageKey))
+            {
+                if (string.Equals(packageId, currentPackageId, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                try
+                {
+                    if (!SaveGameDataStorage.TryLoad(
+                        packageId, CollectionName, StorageKey,
+                        out EquipmentSharedTemplateLibrary library)
+                        || library == null)
+                        continue;
+
+                    library.EnsureDefaults();
+                    List<EquipmentSettingsTemplate> tabTemplates = library.TabTemplates
+                        .Where(item => item != null && item.Snapshot != null
+                            && string.Equals(item.TabId, tabId, StringComparison.Ordinal))
+                        .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                    if (tabTemplates.Count == 0)
+                        continue;
+
+                    ModContentPack content = runningMods.FirstOrDefault(mod =>
+                        mod != null && string.Equals(
+                            mod.PackageId, packageId, StringComparison.OrdinalIgnoreCase));
+                    string displayName = content?.Name;
+                    if (string.IsNullOrWhiteSpace(displayName))
+                        displayName = packageId;
+
+                    result.Add(new EquipmentSettingsTemplateSource(
+                        packageId, displayName, tabTemplates));
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning("[Lilly Framework] Could not read saved templates for PackageId '"
+                        + packageId + "': " + ex.GetType().Name + ": " + ex.Message);
+                }
+            }
+
+            return result
+                .OrderBy(item => item.DisplayName, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(item => item.PackageId, StringComparer.OrdinalIgnoreCase)
+                .ToList();
         }
 
         private static EquipmentSharedTemplateLibrary ImportLegacyTemplates(IEquipmentSettingsHost host)

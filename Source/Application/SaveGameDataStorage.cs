@@ -191,6 +191,25 @@ namespace Lilly.Framework.Application
                 .ToList();
         }
 
+        /// <summary>
+        /// Lists PackageIds that own the specified collection/key in the active save.
+        /// This supports discovery of shared framework data stored by other mods.
+        /// </summary>
+        public static List<string> GetPackageIds(string collectionName, string key)
+        {
+            string collection = ValidateIdentity(collectionName, nameof(collectionName));
+            string entryKey = ValidateIdentity(key, nameof(key));
+            return GetComponent(CurrentGame()).Entries
+                .Where(entry => entry != null
+                    && string.Equals(entry.CollectionName, collection, StringComparison.Ordinal)
+                    && string.Equals(entry.Key, entryKey, StringComparison.Ordinal))
+                .Select(entry => entry.PackageId)
+                .Where(package => !string.IsNullOrWhiteSpace(package))
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(package => package, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
         private static Game CurrentGame()
         {
             if (Current.Game == null)
