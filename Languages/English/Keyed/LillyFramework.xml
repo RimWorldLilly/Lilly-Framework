@@ -16,7 +16,9 @@
   <LillyFramework_SaveCurrentTab>Save current tab</LillyFramework_SaveCurrentTab>
   <LillyFramework_LoadCurrentTab>Load current tab</LillyFramework_LoadCurrentTab>
   <LillyFramework_TabApplyEnabled>Include in apply</LillyFramework_TabApplyEnabled>
+  <LillyFramework_TabApplyEnabledShort>Include</LillyFramework_TabApplyEnabledShort>
   <LillyFramework_TabApplyDisabled>Exclude from apply</LillyFramework_TabApplyDisabled>
+  <LillyFramework_TabApplyDisabledShort>Exclude</LillyFramework_TabApplyDisabledShort>
   <LillyFramework_TabApplyEnabledTooltip>Include this tab when applying all enabled tabs.</LillyFramework_TabApplyEnabledTooltip>
   <LillyFramework_TabApplyDisabledTooltip>Exclude this tab when applying all enabled tabs.</LillyFramework_TabApplyDisabledTooltip>
   <LillyFramework_ApplyCurrentTab>Apply current tab</LillyFramework_ApplyCurrentTab>
@@ -51,6 +53,9 @@
   <LillyFramework_SetValue>Set value</LillyFramework_SetValue>
   <LillyFramework_Remove>Remove original</LillyFramework_Remove>
   <LillyFramework_Original>Keep original</LillyFramework_Original>
+  <LillyFramework_StatModeKeepShort>Keep</LillyFramework_StatModeKeepShort>
+  <LillyFramework_StatModeSetShort>Set</LillyFramework_StatModeSetShort>
+  <LillyFramework_StatModeRemoveShort>Remove</LillyFramework_StatModeRemoveShort>
   <LillyFramework_Removed>Removed</LillyFramework_Removed>
   <LillyFramework_OverrideCraftingCosts>Override crafting materials</LillyFramework_OverrideCraftingCosts>
   <LillyFramework_KeepOriginalMaterials>Keep the original crafting materials.</LillyFramework_KeepOriginalMaterials>
@@ -88,7 +93,9 @@
   <LillyFramework_AppendLabelSuffix>Append label suffix</LillyFramework_AppendLabelSuffix>
   <LillyFramework_LabelSuffix>Label suffix</LillyFramework_LabelSuffix>
   <LillyFramework_ChooseComparisonDef>Choose comparison Def</LillyFramework_ChooseComparisonDef>
+  <LillyFramework_ChooseComparisonDefShort>Compare</LillyFramework_ChooseComparisonDefShort>
   <LillyFramework_ClearComparison>Clear comparison</LillyFramework_ClearComparison>
+  <LillyFramework_ClearComparisonShort>Clear</LillyFramework_ClearComparisonShort>
   <LillyFramework_ComparisonValue>Compared: {0}</LillyFramework_ComparisonValue>
   <LillyFramework_ComparisonMissing>No value on comparison Def</LillyFramework_ComparisonMissing>
   <LillyFramework_SaveCommonStats>Save stats</LillyFramework_SaveCommonStats>
@@ -113,6 +120,10 @@
   <LillyFramework_ActivePreset>Active preset: {0}</LillyFramework_ActivePreset>
   <LillyFramework_ManagePresets>Manage Presets</LillyFramework_ManagePresets>
   <LillyFramework_NewPreset>New preset</LillyFramework_NewPreset>
+  <LillyFramework_NewPresetShort>New</LillyFramework_NewPresetShort>
+  <LillyFramework_DuplicatePresetShort>Copy</LillyFramework_DuplicatePresetShort>
+  <LillyFramework_DeletePresetShort>Delete</LillyFramework_DeletePresetShort>
+  <LillyFramework_SetDefaultPresetShort>Default</LillyFramework_SetDefaultPresetShort>
   <LillyFramework_DuplicatePreset>Duplicate preset</LillyFramework_DuplicatePreset>
   <LillyFramework_DeletePreset>Delete preset</LillyFramework_DeletePreset>
   <LillyFramework_SetDefaultPreset>Set as default: {0}</LillyFramework_SetDefaultPreset>
@@ -129,6 +140,7 @@
   <LillyFramework_BackupLoaded>Settings backup loaded: {0}</LillyFramework_BackupLoaded>
   <LillyFramework_BackupFailed>The settings backup operation failed. Check the log.</LillyFramework_BackupFailed>
   <LillyFramework_AssignTargetsToActivePreset>Set current preset for selected targets</LillyFramework_AssignTargetsToActivePreset>
+  <LillyFramework_AssignTargetsToActivePresetShort>Assign preset</LillyFramework_AssignTargetsToActivePresetShort>
   <LillyFramework_AssignTargetsToActivePresetTooltip>Sets the active preset as the settings profile for the selected equipment Defs. Any existing assignment is replaced. This does not apply the settings immediately.</LillyFramework_AssignTargetsToActivePresetTooltip>
   <LillyFramework_TargetsAssigned>Assigned {0} targets to preset '{1}'.</LillyFramework_TargetsAssigned>
   <LillyFramework_TargetPickerMods>Mods</LillyFramework_TargetPickerMods>

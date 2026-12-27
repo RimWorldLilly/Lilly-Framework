@@ -118,18 +118,21 @@ namespace Lilly.Framework.UI
             host.Profile.EnsureDefaults();
             Widgets.DrawMenuSection(inRect);
             Rect content = inRect.ContractedBy(8f);
-            Rect titleRect = new Rect(content.x, content.y, content.width, 26f);
-            Widgets.Label(titleRect, host.WindowTitle);
+            float titleWidth = Mathf.Min(420f, Mathf.Max(0f, content.width - 230f - 116f - 10f));
+            Rect titleRect = new Rect(content.x, content.y, titleWidth, 26f);
+            Widgets.Label(titleRect, Text.ClampTextWithEllipsis(titleRect, host.WindowTitle));
+            TooltipHandler.TipRegion(titleRect, host.WindowTitle);
             if (host is IEquipmentSettingsPresetLibraryHost presetHost)
             {
                 presetHost.PresetLibrary.EnsureDefaults();
                 EquipmentPresetDefinition activePreset = presetHost.PresetLibrary.GetActivePreset();
-                float manageWidth = 116f;
-                float activeWidth = Mathf.Min(230f, content.width * 0.26f);
+                const float manageWidth = 116f;
+                const float activeWidth = 230f;
                 Rect manageRect = new Rect(content.xMax - manageWidth, content.y, manageWidth, 25f);
                 Rect activeRect = new Rect(manageRect.x - activeWidth - 5f, content.y, activeWidth, 25f);
+                string activePresetLabel = "LillyFramework_ActivePreset".Translate(activePreset?.Name ?? string.Empty);
                 if (Widgets.ButtonText(activeRect,
-                    "LillyFramework_ActivePreset".Translate(activePreset?.Name ?? string.Empty)))
+                    Text.ClampTextWithEllipsis(activeRect, activePresetLabel)))
                 {
                     List<FloatMenuOption> options = presetHost.PresetLibrary.Presets.Select(preset =>
                         new FloatMenuOption(preset.Name, () =>
@@ -139,6 +142,7 @@ namespace Lilly.Framework.UI
                         })).ToList();
                     Find.WindowStack.Add(new FloatMenu(options));
                 }
+                TooltipHandler.TipRegion(activeRect, activePresetLabel);
                 if (Widgets.ButtonText(manageRect, "LillyFramework_ManagePresets".Translate()))
                     Find.WindowStack.Add(new EquipmentPresetLibraryWindow(presetHost));
             }
@@ -270,9 +274,9 @@ namespace Lilly.Framework.UI
 
             float y = inner.y + 26f;
             Widgets.Label(new Rect(inner.x, y, 45f, 24f), "LillyFramework_Search".Translate());
-            const float filterWidth = 128f;
-            Rect searchRect = new Rect(inner.x + 48f, y,
-                Mathf.Max(70f, inner.width - 48f - filterWidth - 5f), 24f);
+            const float searchInputWidth = 250f;
+            const float filterWidth = 112f;
+            Rect searchRect = new Rect(inner.x + 48f, y, searchInputWidth, 24f);
             string previousSearch = targetSearch;
             targetSearch = Widgets.TextField(searchRect, targetSearch ?? string.Empty);
             if (!string.Equals(previousSearch, targetSearch, StringComparison.Ordinal))
@@ -285,7 +289,7 @@ namespace Lilly.Framework.UI
                 targetItemScroll = Vector2.zero;
             }
             DrawTargetSelectionFilterButton(
-                new Rect(inner.xMax - filterWidth, y, filterWidth, 24f));
+                new Rect(searchRect.xMax + 8f, y, filterWidth, 24f));
             y += 28f;
 
             List<ThingDef> searchTargets = FilterTargets(allTargets);
@@ -294,8 +298,8 @@ namespace Lilly.Framework.UI
             List<ThingDef> visibleTargets = modScopedTargets
                 .Where(MatchesSelectedTargetCategory).ToList();
 
-            float buttonGap = 4f;
-            float buttonWidth = (inner.width - buttonGap) * 0.5f;
+            const float buttonGap = 4f;
+            const float buttonWidth = 150f;
             Rect selectAllRect = new Rect(inner.x, y, buttonWidth, 24f);
             if (Widgets.ButtonText(selectAllRect,
                 "LillyFramework_SelectAllTargets".Translate()))
@@ -832,7 +836,9 @@ namespace Lilly.Framework.UI
                 TextAnchor oldAnchor = Text.Anchor;
                 GUI.color = selected ? Color.white : new Color(0.86f, 0.89f, 0.92f, 1f);
                 Text.Anchor = TextAnchor.MiddleCenter;
-                Widgets.Label(tabRect.ContractedBy(2f), tabs[i].Label);
+                Rect tabLabelRect = tabRect.ContractedBy(2f);
+                Widgets.Label(tabLabelRect, Text.ClampTextWithEllipsis(tabLabelRect, tabs[i].Label));
+                TooltipHandler.TipRegion(tabLabelRect, tabs[i].Label);
                 GUI.color = old;
                 Text.Anchor = oldAnchor;
             }
@@ -856,7 +862,7 @@ namespace Lilly.Framework.UI
                 && host is IEquipmentSettingsTabApplyHost;
             if (showTabApplyToggle)
             {
-                Rect applyToggleRect = new Rect(inner.x, contentY, inner.width, 25f);
+                Rect applyToggleRect = new Rect(inner.x, contentY, 82f, 25f);
                 DrawTabApplyToggle(applyToggleRect, selectedTab);
                 contentY = applyToggleRect.yMax + 5f;
             }
@@ -891,7 +897,7 @@ namespace Lilly.Framework.UI
 
             bool tabEnabled = host.Profile.IsTabEnabled(tab.Id);
             if (Widgets.ButtonText(rect,
-                (tabEnabled ? "LillyFramework_TabApplyEnabled" : "LillyFramework_TabApplyDisabled").Translate()))
+                (tabEnabled ? "LillyFramework_TabApplyEnabledShort" : "LillyFramework_TabApplyDisabledShort").Translate()))
             {
                 host.Profile.SetTabEnabled(tab.Id, !tabEnabled);
                 host.WriteSettings();
@@ -913,9 +919,7 @@ namespace Lilly.Framework.UI
             const float pasteWidth = 142f;
             const float saveWidth = 120f;
             const float loadWidth = 142f;
-            const float maximumNameWidth = 145f;
-            float fixedWidth = copyWidth + pasteWidth + saveWidth + loadWidth + gap * 4f;
-            float nameWidth = Mathf.Clamp(rect.width - fixedWidth, 80f, maximumNameWidth);
+            const float nameWidth = 145f;
             float x = rect.x;
 
             Rect copyRect = new Rect(x, rect.y, copyWidth, rect.height);
@@ -1009,7 +1013,7 @@ namespace Lilly.Framework.UI
             const float currentApplyWidth = 132f;
             const float enabledApplyWidth = 148f;
             const float legacyApplyWidth = 145f;
-            float assignWidth = host is IEquipmentSettingsPresetLibraryHost ? 190f : 0f;
+            float assignWidth = host is IEquipmentSettingsPresetLibraryHost ? 136f : 0f;
 
             if (host is IEquipmentSettingsPresetLibraryHost presetHost)
             {
@@ -1019,7 +1023,7 @@ namespace Lilly.Framework.UI
                 DrawCurrentTabTemplateActions(tabActionsRect, selectedTab);
 
                 if (Widgets.ButtonText(assignRect,
-                    "LillyFramework_AssignTargetsToActivePreset".Translate(),
+                    "LillyFramework_AssignTargetsToActivePresetShort".Translate(),
                     true, true, selectedTargets != null && selectedTargets.Count > 0))
                 {
                     presetHost.PresetLibrary.EnsureDefaults();
@@ -1109,9 +1113,11 @@ namespace Lilly.Framework.UI
 
             int enabledTabCount = EquipmentSettingsFeatureUtility.CountEnabledTabs(
                 host.EnabledFeatures, host.Profile.DisabledTabIds);
-            float statusWidth = Mathf.Max(0f, right - applyRow.x);
-            Widgets.Label(new Rect(applyRow.x, applyRow.y, statusWidth, applyRow.height),
-                "LillyFramework_ApplyStatus".Translate(targetCount, enabledTabCount));
+            float statusWidth = Mathf.Min(320f, Mathf.Max(0f, right - applyRow.x));
+            Rect statusRect = new Rect(applyRow.x, applyRow.y, statusWidth, applyRow.height);
+            string statusText = "LillyFramework_ApplyStatus".Translate(targetCount, enabledTabCount);
+            Widgets.Label(statusRect, Text.ClampTextWithEllipsis(statusRect, statusText));
+            TooltipHandler.TipRegion(statusRect, statusText);
         }
     }
 }

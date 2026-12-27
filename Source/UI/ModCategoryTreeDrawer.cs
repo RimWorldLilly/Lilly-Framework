@@ -185,6 +185,9 @@ namespace Lilly.Framework.UI
     /// </summary>
     public static class ModCategoryTreeDrawer
     {
+        public const float SearchAndFilterPreferredWidth = 368f;
+        public const float SearchOnlyPreferredWidth = 300f;
+
         /// <summary>
         /// Draws the standard search field and All / Enabled / Disabled cycle for a picker.
         /// The query and filter are stored in the supplied per-window state.
@@ -195,15 +198,17 @@ namespace Lilly.Framework.UI
                 throw new ArgumentNullException(nameof(state));
 
             const float labelWidth = 55f;
-            const float filterWidth = 126f;
+            const float inputWidth = 195f;
+            const float filterWidth = 110f;
+            const float gap = 5f;
             Widgets.Label(new Rect(rect.x, rect.y, labelWidth, rect.height),
                 "LillyFramework_Search".Translate());
             state.SearchText = Widgets.TextField(
-                new Rect(rect.x + labelWidth + 3f, rect.y,
-                    Mathf.Max(70f, rect.width - labelWidth - filterWidth - 14f), rect.height),
+                new Rect(rect.x + labelWidth + 3f, rect.y, inputWidth, rect.height),
                 state.SearchText ?? string.Empty);
 
-            Rect filterRect = new Rect(rect.xMax - filterWidth, rect.y, filterWidth, rect.height);
+            Rect filterRect = new Rect(rect.x + labelWidth + 3f + inputWidth + gap,
+                rect.y, filterWidth, rect.height);
             string filterLabel = state.StatusFilter == DefSelectionFilter.Selected
                 ? "LillyFramework_FilterActive".Translate()
                 : state.StatusFilter == DefSelectionFilter.Unselected
@@ -224,18 +229,19 @@ namespace Lilly.Framework.UI
         {
             if (state == null) throw new ArgumentNullException(nameof(state));
             const float labelWidth = 55f;
-            Widgets.Label(new Rect(rect.x, rect.y, labelWidth, rect.height), "LillyFramework_Search".Translate());
+            const float inputWidth = SearchOnlyPreferredWidth - labelWidth - 3f;
+            Widgets.Label(new Rect(rect.x, rect.y, labelWidth, rect.height),
+                "LillyFramework_Search".Translate());
             state.SearchText = Widgets.TextField(new Rect(rect.x + labelWidth + 3f, rect.y,
-                Mathf.Max(0f, rect.width - labelWidth - 3f), rect.height), state.SearchText ?? string.Empty);
+                inputWidth, rect.height), state.SearchText ?? string.Empty);
         }
 
         private static void DrawSelectionStatusFilters(Rect rect, ModCategoryTreeState state)
         {
             const float gap = 2f;
-            float usableWidth = Mathf.Max(0f, rect.width - gap * 2f);
-            float allWidth = usableWidth * 0.25f;
-            float checkedWidth = usableWidth * 0.32f;
-            float uncheckedWidth = usableWidth - allWidth - checkedWidth;
+            const float allWidth = 42f;
+            const float checkedWidth = 64f;
+            const float uncheckedWidth = 80f;
             float x = rect.x;
             DrawSelectionStatusFilterButton(new Rect(x, rect.y, allWidth, rect.height),
                 state, DefSelectionFilter.All, "LillyFramework_SelectionFilterAll".Translate());
@@ -857,7 +863,7 @@ namespace Lilly.Framework.UI
             string itemHeading = "LillyFramework_SelectionItems".Translate(items.Count);
             if (showStatusFilterButtons)
             {
-                float filterWidth = Mathf.Min(180f, inner.width * 0.62f);
+                const float filterWidth = 190f;
                 Widgets.Label(new Rect(inner.x, inner.y, Mathf.Max(0f, inner.width - filterWidth - 4f), 22f), itemHeading);
                 DrawSelectionStatusFilters(new Rect(inner.xMax - filterWidth, inner.y, filterWidth, 22f), state);
             }
@@ -866,7 +872,7 @@ namespace Lilly.Framework.UI
             if (showBulkActions)
             {
                 Rect actions = new Rect(inner.x, y, inner.width, 22f);
-                float actionWidth = Mathf.Min(76f, actions.width * 0.30f);
+                const float actionWidth = 76f;
                 List<ModCategoryTreeItem<TValue>> distinctItems = items
                     .GroupBy(item => item.Key, StringComparer.Ordinal).Select(group => group.First()).ToList();
                 int selectedCount = distinctItems.Count(item => isItemSelected != null

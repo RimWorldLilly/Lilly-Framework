@@ -14,10 +14,10 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - Recipe worktable modes: Keep Original, Add, Replace, and None.
 - Melee and ranged weapon setting controls.
 - Optional custom ApparelLayerDef registration and per-Def draw-order overrides.
-- Per-list All / Enabled / Disabled filters and mod-grouped search. Stats and RecipeWorktables show All / Checked / Unchecked buttons beside the item heading. Stats search remains beside its comparison and template controls; RecipeWorktables shows the apply-mode control on the left and search on the right of the same row. Its separate list-template save/load controls are omitted because current-tab templates already include the worktable mode and selected worktables. ModCategoryTreeDrawer renders mod / category / item columns with independent vertical scroll areas and no enclosing common-tab scroll view. Selecting a parent includes all descendant categories. Lists without category metadata automatically omit the category column; unavailable saved entries remain visible in the unfiltered view.
+- Per-list All / Enabled / Disabled filters and mod-grouped search. Stats and RecipeWorktables show All / Checked / Unchecked buttons beside the item heading. Apply modes and search/filter controls use compact fixed-width tool groups rather than expanding to fill the row. ModCategoryTreeDrawer renders mod / category / item columns with independent vertical scroll areas and no enclosing common-tab scroll view. Selecting a parent includes all descendant categories. Lists without category metadata automatically omit the category column; unavailable saved entries remain visible in the unfiltered view.
 - The shared target picker saves selection state per game save. Its top-level Select All and Clear All actions always affect every host target regardless of search, mod, or category filters; group and tile controls remain scoped. Reopening the window restores cleared and selected Defs; newly added Defs inherit the initial select-all behavior.
-- Copy current tab, paste current tab, save current tab, and load current tab controls share a common footer toolbar immediately to the left of the Assign Targets to Active Preset button. The per-tab Include/Exclude in apply toggle remains above the active tab content. Tab and list templates, material-cost templates, common-stat templates, and target selection use the per-save storage integration.
-- Independent apply inclusion per common settings tab. Applying the current tab preserves changes previously applied by other tabs; applying enabled tabs rebuilds the result from only included tabs and restores excluded settings to their originals. Existing profiles default to all tabs included.
+- Copy current tab, paste current tab, save current tab, and load current tab controls share a common footer toolbar immediately to the left of the Assign Preset button. The per-tab Include/Exclude in apply toggle remains above the active tab content. Current-tab snapshots are the single UI path for saving and restoring common-tab settings. No per-list Save/Load controls are shown inside ThingCategory, Trade Tags, Apparel Tags, Body Parts, Stuff Categories, Apparel Layers, Stats, or Crafting Materials. Legacy list-template data and APIs remain available for compatibility but are not duplicated in the common-tab UI. Tab templates and target selection use per-save storage.
+- Independent apply inclusion per common settings tab. Buttons, toggles, filters, labels, and input fields use fixed widths; long labels and explanations are clipped or shortened with full information in tooltips. Search uses a compact fixed-width Search label / input / filter group instead of filling an entire row. Mode buttons and value inputs share a row whenever they fit. Applying the current tab preserves changes previously applied by other tabs; applying enabled tabs rebuilds the result from only included tabs and restores excluded settings to their originals. Existing profiles default to all tabs included.
 - Preset categories, multiple presets, default preset, and per-Def assignments.
 - PackageId-scoped XML backup and restore.
 - Comparison Def values for Base / Factor / Offset.
@@ -39,7 +39,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - `ModCategoryTreeItem<T>` supplies the stable item key, label, mod key/name, value, and category memberships.
 - `ModCategoryTreeFactory.FromThingCategories` builds nodes from ThingCategoryDef and its ancestors.
 - `ModCategoryTreeFactory.GetThingCategoryKeys` returns direct ThingCategoryDef membership keys for a ThingDef.
-- `ModCategoryTreeDrawer.DrawSearchAndFilter` draws the search field and All/Enabled/Disabled filter.
+- `ModCategoryTreeDrawer.DrawSearchAndFilter` draws the search field and All/Enabled/Disabled filter in a fixed-width group. Its preferred width is `SearchAndFilterPreferredWidth = 368f`; search-only rows use `SearchOnlyPreferredWidth = 300f`.
 - `ModCategoryTreeDrawer.Draw` draws the three columns, group selection counts, bulk actions scoped to visible items, and default or custom item rows.
 
 Example:
@@ -288,7 +288,7 @@ Existing hosts that use a single EquipmentSettingsProfile can keep the original 
 - Default preset and active editing preset.
 - Per-target preset assignment using PackageId|DefName keys, avoiding collisions between mods that contain the same DefName.
 - Assigning the selected targets to the active preset in one action.
-- Shared tab templates, tag/Def list templates, crafting-cost templates with per-material counts, and common-stat templates.
+- Shared tab templates plus legacy tag/Def list, crafting-cost, and common-stat template storage models/APIs. The common settings UI exposes current-tab Save/Load only; legacy list-template data remains for compatibility and is not shown as duplicate per-list controls.
 - XML backup and restore for the full preset library and shared templates under Config/LillyFramework/<PackageId>/.
 
 Example preset host:

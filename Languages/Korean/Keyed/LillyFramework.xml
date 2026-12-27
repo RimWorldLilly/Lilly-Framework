@@ -16,7 +16,9 @@
   <LillyFramework_SaveCurrentTab>현재 탭 저장</LillyFramework_SaveCurrentTab>
   <LillyFramework_LoadCurrentTab>현재 탭 불러오기</LillyFramework_LoadCurrentTab>
   <LillyFramework_TabApplyEnabled>적용 포함</LillyFramework_TabApplyEnabled>
+  <LillyFramework_TabApplyEnabledShort>포함</LillyFramework_TabApplyEnabledShort>
   <LillyFramework_TabApplyDisabled>적용 제외</LillyFramework_TabApplyDisabled>
+  <LillyFramework_TabApplyDisabledShort>제외</LillyFramework_TabApplyDisabledShort>
   <LillyFramework_TabApplyEnabledTooltip>활성 탭 일괄 적용에 이 탭의 설정을 포함합니다.</LillyFramework_TabApplyEnabledTooltip>
   <LillyFramework_TabApplyDisabledTooltip>활성 탭 일괄 적용에서 이 탭의 설정을 제외합니다.</LillyFramework_TabApplyDisabledTooltip>
   <LillyFramework_ApplyCurrentTab>현재 탭만 적용</LillyFramework_ApplyCurrentTab>
@@ -51,6 +53,9 @@
   <LillyFramework_SetValue>값 지정</LillyFramework_SetValue>
   <LillyFramework_Remove>원본 제거</LillyFramework_Remove>
   <LillyFramework_Original>원본 유지</LillyFramework_Original>
+  <LillyFramework_StatModeKeepShort>유지</LillyFramework_StatModeKeepShort>
+  <LillyFramework_StatModeSetShort>값</LillyFramework_StatModeSetShort>
+  <LillyFramework_StatModeRemoveShort>제거</LillyFramework_StatModeRemoveShort>
   <LillyFramework_Removed>제거됨</LillyFramework_Removed>
   <LillyFramework_OverrideCraftingCosts>제작 재료를 직접 지정</LillyFramework_OverrideCraftingCosts>
   <LillyFramework_KeepOriginalMaterials>원본 제작 재료를 유지합니다.</LillyFramework_KeepOriginalMaterials>
@@ -88,7 +93,9 @@
   <LillyFramework_AppendLabelSuffix>표시 이름 접미사 추가</LillyFramework_AppendLabelSuffix>
   <LillyFramework_LabelSuffix>표시 이름 접미사</LillyFramework_LabelSuffix>
   <LillyFramework_ChooseComparisonDef>비교 Def 선택</LillyFramework_ChooseComparisonDef>
+  <LillyFramework_ChooseComparisonDefShort>비교</LillyFramework_ChooseComparisonDefShort>
   <LillyFramework_ClearComparison>비교 해제</LillyFramework_ClearComparison>
+  <LillyFramework_ClearComparisonShort>해제</LillyFramework_ClearComparisonShort>
   <LillyFramework_ComparisonValue>비교값: {0}</LillyFramework_ComparisonValue>
   <LillyFramework_ComparisonMissing>비교 Def에 값 없음</LillyFramework_ComparisonMissing>
   <LillyFramework_SaveCommonStats>스탯 저장</LillyFramework_SaveCommonStats>
@@ -113,6 +120,10 @@
   <LillyFramework_ActivePreset>현재 프리셋: {0}</LillyFramework_ActivePreset>
   <LillyFramework_ManagePresets>프리셋 관리</LillyFramework_ManagePresets>
   <LillyFramework_NewPreset>새 프리셋</LillyFramework_NewPreset>
+  <LillyFramework_NewPresetShort>새로</LillyFramework_NewPresetShort>
+  <LillyFramework_DuplicatePresetShort>복제</LillyFramework_DuplicatePresetShort>
+  <LillyFramework_DeletePresetShort>삭제</LillyFramework_DeletePresetShort>
+  <LillyFramework_SetDefaultPresetShort>기본 지정</LillyFramework_SetDefaultPresetShort>
   <LillyFramework_DuplicatePreset>프리셋 복제</LillyFramework_DuplicatePreset>
   <LillyFramework_DeletePreset>프리셋 삭제</LillyFramework_DeletePreset>
   <LillyFramework_SetDefaultPreset>기본 프리셋으로 지정: {0}</LillyFramework_SetDefaultPreset>
@@ -129,6 +140,7 @@
   <LillyFramework_BackupLoaded>설정 백업을 불러왔습니다: {0}</LillyFramework_BackupLoaded>
   <LillyFramework_BackupFailed>설정 백업 작업에 실패했습니다. 로그를 확인하세요.</LillyFramework_BackupFailed>
   <LillyFramework_AssignTargetsToActivePreset>선택 대상에 현재 프리셋 지정</LillyFramework_AssignTargetsToActivePreset>
+  <LillyFramework_AssignTargetsToActivePresetShort>프리셋 지정</LillyFramework_AssignTargetsToActivePresetShort>
   <LillyFramework_AssignTargetsToActivePresetTooltip>선택한 장비 Def가 사용할 설정 프리셋을 현재 활성 프리셋으로 지정합니다. 기존 지정은 교체되며 설정을 즉시 적용하지는 않습니다.</LillyFramework_AssignTargetsToActivePresetTooltip>
   <LillyFramework_TargetsAssigned>{0}개 대상을 프리셋 '{1}'에 연결했습니다.</LillyFramework_TargetsAssigned>
   <LillyFramework_TargetPickerMods>모드</LillyFramework_TargetPickerMods>

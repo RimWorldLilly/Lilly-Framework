@@ -73,10 +73,11 @@ namespace Lilly.Framework.UI
 
             List<string> backupNames = EquipmentSettingsBackupManager.GetBackupNames(host.Content?.PackageId);
             Rect backupSelectRect = new Rect(saveBackupRect.xMax + 5f, inner.y + 3f, 145f, 26f);
+            string backupButtonLabel = string.IsNullOrWhiteSpace(selectedBackup)
+                ? "LillyFramework_BackupSelect".Translate().ToString()
+                : selectedBackup;
             if (Widgets.ButtonText(backupSelectRect,
-                string.IsNullOrWhiteSpace(selectedBackup)
-                    ? "LillyFramework_BackupSelect".Translate()
-                    : selectedBackup))
+                Text.ClampTextWithEllipsis(backupSelectRect, backupButtonLabel)))
             {
                 List<FloatMenuOption> options = backupNames.Select(name =>
                     new FloatMenuOption(name, () => selectedBackup = name)).ToList();
@@ -84,6 +85,7 @@ namespace Lilly.Framework.UI
                     options.Add(new FloatMenuOption("LillyFramework_BackupEmpty".Translate(), null));
                 Find.WindowStack.Add(new FloatMenu(options));
             }
+            TooltipHandler.TipRegion(backupSelectRect, backupButtonLabel);
 
             Rect loadBackupRect = new Rect(backupSelectRect.xMax + 5f, inner.y + 3f, 78f, 26f);
             bool canLoad = !string.IsNullOrWhiteSpace(selectedBackup);
@@ -108,16 +110,20 @@ namespace Lilly.Framework.UI
                 "LillyFramework_CategoriesAndPresets".Translate());
             y += 24f;
 
-            float addWidth = 58f;
+            const float addWidth = 58f;
+            const float categoryNameWidth = 170f;
             newCategoryName = Widgets.TextField(
-                new Rect(inner.x, y, Mathf.Max(60f, inner.width - addWidth - 4f), 24f),
+                new Rect(inner.x, y, categoryNameWidth, 24f),
                 newCategoryName);
             Rect addCategoryRect = new Rect(inner.xMax - addWidth, y, addWidth, 24f);
             if (Widgets.ButtonText(addCategoryRect, "LillyFramework_Add".Translate()))
                 AddCategory(library);
             y += 29f;
 
-            presetSearch = Widgets.TextField(new Rect(inner.x, y, inner.width, 24f), presetSearch);
+            const float searchLabelWidth = 55f;
+            Widgets.Label(new Rect(inner.x, y, searchLabelWidth, 24f), "LillyFramework_Search".Translate());
+            Rect searchRect = new Rect(inner.x + searchLabelWidth + 3f, y, 230f, 24f);
+            presetSearch = Widgets.TextField(searchRect, presetSearch);
             y += 29f;
             Rect listRect = new Rect(inner.x, y, inner.width, inner.yMax - y - 94f);
             float contentHeight = library.Categories.Sum(category =>
@@ -138,15 +144,16 @@ namespace Lilly.Framework.UI
                     continue;
 
                 bool categorySelected = selectedCategoryId == category.Id;
-                float actionWidth = 48f;
-                float renameWidth = 54f;
+                const float actionWidth = 64f;
+                const float renameWidth = 72f;
                 Rect categoryRect = new Rect(0f, rowY, viewRect.width, 23f);
                 if (categorySelected)
                     Widgets.DrawHighlight(categoryRect);
 
                 if (editingCategoryId == category.Id)
                 {
-                    float fieldWidth = Mathf.Max(70f, viewRect.width - actionWidth * 2f - 8f);
+                    float fieldWidth = Mathf.Min(180f,
+                        Mathf.Max(70f, viewRect.width - actionWidth * 2f - 8f));
                     editingCategoryName = Widgets.TextField(
                         new Rect(2f, rowY, fieldWidth, 22f), editingCategoryName);
                     if (Widgets.ButtonText(new Rect(fieldWidth + 4f, rowY, actionWidth, 22f),
@@ -170,8 +177,12 @@ namespace Lilly.Framework.UI
                 else
                 {
                     float labelWidth = Mathf.Max(70f, viewRect.width - actionWidth - renameWidth - 10f);
-                    if (Widgets.ButtonText(new Rect(2f, rowY, labelWidth, 22f), category.Name))
+                    Rect categoryLabelRect = new Rect(2f, rowY, labelWidth, 22f);
+                    if (Widgets.ButtonInvisible(categoryLabelRect))
                         selectedCategoryId = category.Id;
+                    Widgets.Label(categoryLabelRect,
+                        Text.ClampTextWithEllipsis(categoryLabelRect, category.Name));
+                    TooltipHandler.TipRegion(categoryLabelRect, category.Name);
                     if (Widgets.ButtonText(new Rect(labelWidth + 4f, rowY, renameWidth, 22f),
                         "LillyFramework_Rename".Translate()))
                     {
@@ -212,26 +223,31 @@ namespace Lilly.Framework.UI
             Widgets.EndScrollView();
 
             float buttonsY = listRect.yMax + 6f;
-            float gap = 4f;
-            float buttonWidth = (inner.width - gap * 2f) / 3f;
-            if (Widgets.ButtonText(new Rect(inner.x, buttonsY, buttonWidth, 27f),
-                "LillyFramework_NewPreset".Translate()))
+            const float gap = 5f;
+            const float buttonWidth = 74f;
+            Rect newPresetRect = new Rect(inner.x, buttonsY, buttonWidth, 27f);
+            if (Widgets.ButtonText(newPresetRect, "LillyFramework_NewPresetShort".Translate()))
                 CreatePreset(library);
-            if (Widgets.ButtonText(new Rect(inner.x + buttonWidth + gap, buttonsY, buttonWidth, 27f),
-                "LillyFramework_DuplicatePreset".Translate()))
+            TooltipHandler.TipRegion(newPresetRect, "LillyFramework_NewPreset".Translate());
+
+            Rect duplicateRect = new Rect(newPresetRect.xMax + gap, buttonsY, buttonWidth, 27f);
+            if (Widgets.ButtonText(duplicateRect, "LillyFramework_DuplicatePresetShort".Translate()))
                 DuplicatePreset(library);
+            TooltipHandler.TipRegion(duplicateRect, "LillyFramework_DuplicatePreset".Translate());
+
             EquipmentPresetDefinition activePreset = library.GetActivePreset();
             bool canDelete = library.Presets.Count > 1 && activePreset != null;
-            if (Widgets.ButtonText(new Rect(inner.x + (buttonWidth + gap) * 2f, buttonsY,
-                buttonWidth, 27f), "LillyFramework_DeletePreset".Translate(), true, true, canDelete))
+            Rect deletePresetRect = new Rect(duplicateRect.xMax + gap, buttonsY, buttonWidth, 27f);
+            if (Widgets.ButtonText(deletePresetRect, "LillyFramework_DeletePresetShort".Translate(), true, true, canDelete))
             {
                 if (library.DeletePreset(activePreset.Id))
                     host.WriteSettings();
             }
+            TooltipHandler.TipRegion(deletePresetRect, "LillyFramework_DeletePreset".Translate());
 
-            Rect defaultRect = new Rect(inner.x, buttonsY + 32f, inner.width, 25f);
+            Rect defaultRect = new Rect(inner.x, buttonsY + 32f, 150f, 25f);
             if (Widgets.ButtonText(defaultRect,
-                "LillyFramework_SetDefaultPreset".Translate(library.GetDefaultPreset()?.Name ?? string.Empty)))
+                "LillyFramework_SetDefaultPresetShort".Translate()))
             {
                 if (activePreset != null)
                 {
@@ -239,6 +255,8 @@ namespace Lilly.Framework.UI
                     host.WriteSettings();
                 }
             }
+            TooltipHandler.TipRegion(defaultRect,
+                "LillyFramework_SetDefaultPreset".Translate(activePreset?.Name ?? string.Empty));
         }
 
         private void DrawPresetEditor(Rect rect, EquipmentPresetLibrary library)
@@ -259,21 +277,21 @@ namespace Lilly.Framework.UI
 
             Widgets.Label(new Rect(inner.x, y, 112f, 24f), "LillyFramework_PresetName".Translate());
             preset.Name = Widgets.TextField(new Rect(inner.x + 116f, y,
-                inner.width - 116f, 24f), preset.Name);
+                Mathf.Min(360f, Mathf.Max(0f, inner.width - 116f)), 24f), preset.Name);
             y += 29f;
 
             Widgets.Label(new Rect(inner.x, y, 112f, 24f),
                 "LillyFramework_PresetDescription".Translate());
             preset.Description = Widgets.TextField(new Rect(inner.x + 116f, y,
-                inner.width - 116f, 24f), preset.Description ?? string.Empty);
+                Mathf.Min(360f, Mathf.Max(0f, inner.width - 116f)), 24f), preset.Description ?? string.Empty);
             y += 29f;
 
             Widgets.Label(new Rect(inner.x, y, 112f, 24f), "LillyFramework_PresetCategory".Translate());
-            Rect categoryButton = new Rect(inner.x + 116f, y,
-                inner.width - 116f, 24f);
+            Rect categoryButton = new Rect(inner.x + 116f, y, 250f, 24f);
             string categoryLabel = library.Categories.FirstOrDefault(item => item.Id == preset.CategoryId)?.Name
                 ?? "LillyFramework_Uncategorized".Translate();
-            if (Widgets.ButtonText(categoryButton, categoryLabel))
+            if (Widgets.ButtonText(categoryButton,
+                Text.ClampTextWithEllipsis(categoryButton, categoryLabel)))
             {
                 List<FloatMenuOption> options = library.Categories.Select(category =>
                     new FloatMenuOption(category.Name, () =>
@@ -284,6 +302,7 @@ namespace Lilly.Framework.UI
                     })).ToList();
                 Find.WindowStack.Add(new FloatMenu(options));
             }
+            TooltipHandler.TipRegion(categoryButton, categoryLabel);
             y += 30f;
 
             bool wasDefault = library.DefaultPresetId == preset.Id;
@@ -305,7 +324,8 @@ namespace Lilly.Framework.UI
             Widgets.Label(new Rect(inner.x, y, inner.width, 23f),
                 "LillyFramework_TargetAssignments".Translate());
             y += 25f;
-            targetSearch = Widgets.TextField(new Rect(inner.x, y, inner.width, 24f), targetSearch);
+            Widgets.Label(new Rect(inner.x, y, 55f, 24f), "LillyFramework_Search".Translate());
+            targetSearch = Widgets.TextField(new Rect(inner.x + 58f, y, 250f, 24f), targetSearch);
             y += 28f;
 
             List<ThingDef> targets = DefSelectionUtility.FilterAndSort(
