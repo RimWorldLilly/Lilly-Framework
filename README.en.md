@@ -612,3 +612,6 @@ These APIs do not provide incident schedules, extra StorytellerTick execution, d
 ## Separate TargetPicker candidate sets
 
 When the definitions assigned to presets differ from those edited by common settings tabs, implement `IEquipmentSettingsTargetPickerProvider.GetTargetPickerTargets()`. The TargetPicker displays and assigns that candidate set to the active preset, while common tabs and Apply buttons continue to use `IEquipmentSettingsHost.GetTargets()`. Existing hosts keep their previous behavior without the optional interface.
+
+
+Hosts that provide a separate TargetPicker candidate set can specify `IEquipmentSettingsTargetPickerProvider.SelectAllTargetsByDefault`. Broad cross-mod pickers should use false to avoid unintended assignments of every candidate on first open. Hosts without the optional provider retain the legacy select-all default.

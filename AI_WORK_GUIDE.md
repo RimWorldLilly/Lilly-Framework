@@ -226,3 +226,6 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 ## Separate TargetPicker candidates from settings Apply targets
 
 - The common EquipmentSettingsWindow supports optional IEquipmentSettingsTargetPickerProvider. Use it when the Defs users assign to presets differ from the Defs edited by common settings tabs. GetTargetPickerTargets() supplies the Mod / ThingCategory / tile picker; IEquipmentSettingsHost.GetTargets() continues to supply EquipmentSettingsContext.SelectedTargets and the targets passed to Apply. The footer assignment action writes selected picker Defs through EquipmentPresetLibrary.AssignTarget and then calls WriteSettings(). Hosts can synchronize preset-managed Def components in that callback. Without the optional interface, TargetPicker retains its original behavior.
+
+
+- IEquipmentSettingsTargetPickerProvider also exposes SelectAllTargetsByDefault. Hosts with broad, cross-mod candidate lists should return false to avoid selecting every Def on first open; new candidates follow this policy. Previously saved selections are preserved. Hosts without the provider keep the original select-all behavior.

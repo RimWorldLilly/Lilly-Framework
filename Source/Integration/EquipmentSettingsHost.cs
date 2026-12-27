@@ -27,6 +27,12 @@ namespace Lilly.Framework.Integration
     public interface IEquipmentSettingsTargetPickerProvider
     {
         IEnumerable<ThingDef> GetTargetPickerTargets();
+
+        /// <summary>
+        /// Whether new picker candidates are selected automatically on first use
+        /// and when a new Def becomes available.
+        /// </summary>
+        bool SelectAllTargetsByDefault { get; }
     }
 
     /// <summary>

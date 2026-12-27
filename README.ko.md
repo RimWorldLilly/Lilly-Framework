@@ -627,3 +627,6 @@ bool registered = StorytellerDefRegistrationUtility.TryRegisterClone(
 ## TargetPicker 후보 목록 분리
 
 호스트가 프리셋에 연결할 Def와 공통 설정 탭에서 실제로 수정할 Def가 다르면 `IEquipmentSettingsTargetPickerProvider.GetTargetPickerTargets()`를 구현합니다. 적용 대상 탭은 해당 후보를 표시하고 활성 프리셋에 연결하며, Stats / RecipeWorktables 등의 공통 탭과 Apply 버튼은 기존 `IEquipmentSettingsHost.GetTargets()`만 사용합니다. 기존 호스트는 새 인터페이스 없이 이전 동작을 유지합니다.
+
+
+TargetPicker 후보 목록을 별도로 제공하는 호스트는 `IEquipmentSettingsTargetPickerProvider.SelectAllTargetsByDefault`로 최초 선택 정책을 명시합니다. 다른 모드의 모든 Def가 후보가 되는 UI는 의도하지 않은 전체 프리셋 연결을 막기 위해 false를 사용할 수 있습니다. 기존 TargetPicker 호스트는 기존 전체 선택 기본값을 유지합니다.

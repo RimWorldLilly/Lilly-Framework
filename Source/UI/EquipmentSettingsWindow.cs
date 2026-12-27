@@ -220,6 +220,9 @@ namespace Lilly.Framework.UI
             if (targetSelectionInitialized)
                 return;
 
+            bool selectAllByDefault = host is not IEquipmentSettingsTargetPickerProvider pickerProvider
+                || pickerProvider.SelectAllTargetsByDefault;
+
             if (EquipmentSettingsTargetSelectionStorage.TryLoad(host,
                 out EquipmentTargetSelectionSnapshot savedSelection))
             {
@@ -229,14 +232,15 @@ namespace Lilly.Framework.UI
                 foreach (string key in savedSelection.KnownDefKeys)
                     knownTargetNames.Add(key);
 
-                // Defs added after this selection was last saved inherit the initial
-                // select-all behavior. Previously known, deliberately cleared Defs stay cleared.
+                // New Defs follow the host's explicit default-selection policy.
+                // Previously known, deliberately cleared Defs stay cleared.
                 foreach (ThingDef target in allTargets)
                 {
                     string key = TargetSelectionKey(target);
                     if (knownTargetNames.Add(key))
                     {
-                        selectedTargetNames.Add(key);
+                        if (selectAllByDefault)
+                            selectedTargetNames.Add(key);
                         targetSelectionDirty = true;
                     }
                 }
@@ -249,8 +253,9 @@ namespace Lilly.Framework.UI
                     string key = TargetSelectionKey(target);
                     if (!string.IsNullOrWhiteSpace(key))
                     {
-                        selectedTargetNames.Add(key);
                         knownTargetNames.Add(key);
+                        if (selectAllByDefault)
+                            selectedTargetNames.Add(key);
                     }
                 }
             }

@@ -377,3 +377,6 @@ public IEnumerable<ThingDef> GetTargetPickerTargets()
 The common TargetPicker displays GetTargetPickerTargets(), while EquipmentSettingsContext.SelectedTargets and the Apply buttons continue to use GetTargets(). The footer Assign Targets to Active Preset action assigns the selected picker candidates through EquipmentPresetLibrary.AssignTarget. host.WriteSettings() is called after assignment, allowing the host to synchronize Def-level opt-in components or other preset-managed metadata. When this interface is not implemented, the legacy behavior is unchanged: GetTargets() supplies both picker candidates and the definitions edited by settings tabs.
 
 GetTargetPickerTargets() must return only supported, explicitly intended candidates. The Framework does not infer mod ownership or automatically mutate candidate Defs.
+
+
+The provider also declares SelectAllTargetsByDefault. Set it to false when selecting every possible Def by default could cause broad or unintended assignments. New candidates follow this policy as well; a previously known, deliberately cleared candidate remains cleared. Hosts that do not implement the optional provider retain the legacy select-all default.
