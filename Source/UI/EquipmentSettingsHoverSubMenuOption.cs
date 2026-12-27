@@ -6,6 +6,8 @@ using RimWorld;
 using UnityEngine;
 using Verse;
 
+// Hover-submenu interaction and FloatMenu distance handling are adapted from
+// FloatSubMenu by kathanon (BSD 3-Clause); see THIRD_PARTY_NOTICES.txt.
 namespace Lilly.Framework.UI
 {
     /// <summary>

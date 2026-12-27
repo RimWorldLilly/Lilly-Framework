@@ -630,3 +630,8 @@ bool registered = StorytellerDefRegistrationUtility.TryRegisterClone(
 
 
 TargetPicker 후보 목록을 별도로 제공하는 호스트는 `IEquipmentSettingsTargetPickerProvider.SelectAllTargetsByDefault`로 최초 선택 정책을 명시합니다. 다른 모드의 모든 Def가 후보가 되는 UI는 의도하지 않은 전체 프리셋 연결을 막기 위해 false를 사용할 수 있습니다. 기존 TargetPicker 호스트는 기존 전체 선택 기본값을 유지합니다.
+
+
+## 제3자 코드 및 라이선스 고지
+
+현재 탭 템플릿 불러오기 메뉴의 hover 하위 메뉴 동작과 FloatMenu 거리 처리는 kathanon의 [RimWorld-FloatSubMenu](https://github.com/kathanon/RimWorld-FloatSubMenu) 구현을 바탕으로 수정했습니다. 해당 구성요소에는 BSD 3-Clause License가 적용되며, 원 저작권·조건·면책 문구는 저장소 루트의 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)에 보존되어 있습니다. 이 고지는 Lilly Framework 자체 코드의 GPL-3.0-only 라이선스를 대체하지 않습니다.

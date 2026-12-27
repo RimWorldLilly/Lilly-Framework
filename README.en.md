@@ -615,3 +615,8 @@ When the definitions assigned to presets differ from those edited by common sett
 
 
 Hosts that provide a separate TargetPicker candidate set can specify `IEquipmentSettingsTargetPickerProvider.SelectAllTargetsByDefault`. Broad cross-mod pickers should use false to avoid unintended assignments of every candidate on first open. Hosts without the optional provider retain the legacy select-all default.
+
+
+## Third-party code and license notices
+
+The hover submenu behavior and FloatMenu distance handling used by the current-tab template loader are adapted from kathanon's [RimWorld-FloatSubMenu](https://github.com/kathanon/RimWorld-FloatSubMenu). That component is subject to the BSD 3-Clause License. Its original copyright notice, conditions, and disclaimer are preserved in the repository-root [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt). This notice does not replace the GPL-3.0-only license for independently written Lilly Framework code.

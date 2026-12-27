@@ -1,3 +1,7 @@
+v1.1.157
+- [라이선스/출처] hover 하위 메뉴 구현 참고 구성요소의 BSD 3-Clause 저작권·라이선스 전문을 THIRD_PARTY_NOTICES.txt에 보존
+- [문서/About] 제3자 코드 출처와 라이선스를 한국어·영어로 분리 고지
+
 v1.1.153
 - [추가/TargetPicker 정책] 별도 후보 공급자가 최초 및 신규 Def 자동 선택 여부를 지정하는 SelectAllTargetsByDefault 추가
 - [개선/선택 안전성] 외부 모드 전체 Def를 후보로 제공하는 호스트에서 의도하지 않은 전체 프리셋 연결 방지
