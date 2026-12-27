@@ -1,6 +1,12 @@
 v1.1.166
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
+v1.1.166
+- [추가/UI] ModCategoryTreeDrawer에 바닐라 Reveal/Collapse 화살표 기반 카테고리 접기/펼치기와 창별 접힘 상태 추가
+- [개선/검색] 검색 중 일치하는 카테고리의 조상 경로를 임시로 펼치고 검색 해제 시 접힘 상태 복원
+- [추가/API] showModColumn=false의 카테고리/항목 2열 사용, 개별·전체 트리 펼침 상태 제어 API 공개
+- [문서] 독립 창용 Category tree picker SKILL 및 ModBase ThingFilterUI 재사용 지침 연결
+
 v1.1.162
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
