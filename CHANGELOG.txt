@@ -1,3 +1,8 @@
+v1.1.123
+- [추가/UI API] 커스텀 탭별 Framework 스크롤 래퍼 사용 여부를 선택하는 useFrameworkScroll 옵션 추가.
+- [추가/호스트 수명주기] IEquipmentSettingsWindowLifecycleHost 열기·닫기 콜백 추가.
+- [문서] 전체 영역형 대시보드의 중첩 스크롤 방지와 임시 편집 상태 관리 방법 문서화.
+
 v1.1.122
 - [설계] 소비 모드가 소유한 단일/소수 ThingDef만 대상으로 TargetPicker 없이 공통 탭을 여는 Focused Host API 설계 추가.
 - [설계/레시피] RecipeWorktables는 recipeMaker.recipeUsers와 implied RecipeDef를 동기화하며, 배치된 작업대의 BillStack 자동 편집과 분리한다고 명시.

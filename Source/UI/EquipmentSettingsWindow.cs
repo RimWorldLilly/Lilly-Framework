@@ -68,6 +68,18 @@ namespace Lilly.Framework.UI
             draggable = false;
             resizeable = true;
             preventCameraMotion = true;
+
+            if (host is IEquipmentSettingsWindowLifecycleHost lifecycleHost)
+            {
+                try
+                {
+                    lifecycleHost.OnEquipmentSettingsWindowOpened();
+                }
+                catch (Exception exception)
+                {
+                    Log.Warning("[Lilly Framework] Settings-window open callback failed: " + exception);
+                }
+            }
         }
 
         public override Vector2 InitialSize =>
@@ -81,6 +93,17 @@ namespace Lilly.Framework.UI
         {
             PersistTargetSelectionIfNeeded();
             host.WriteSettings();
+            if (host is IEquipmentSettingsWindowLifecycleHost lifecycleHost)
+            {
+                try
+                {
+                    lifecycleHost.OnEquipmentSettingsWindowClosing();
+                }
+                catch (Exception exception)
+                {
+                    Log.Warning("[Lilly Framework] Settings-window close callback failed: " + exception);
+                }
+            }
             base.PreClose();
         }
 
@@ -831,6 +854,15 @@ namespace Lilly.Framework.UI
             float contentY = actionRect.yMax + 5f;
             Rect contentRect = new Rect(inner.x, contentY, inner.width,
                 Mathf.Max(60f, inner.yMax - contentY));
+            if (!selectedTab.UseFrameworkScroll)
+            {
+                // Dashboard-style custom tabs can use the available area directly and
+                // own their internal list scrolling without a second outer scroll view.
+                selectedTab.DrawContent(contentRect, context);
+                scrollByTab.Remove(selectedTab.Id);
+                return;
+            }
+
             Vector2 scroll = scrollByTab.TryGetValue(selectedTab.Id, out Vector2 oldScroll)
                 ? oldScroll : Vector2.zero;
             float estimatedHeight = Mathf.Max(contentRect.height, 1200f);

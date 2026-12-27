@@ -20,6 +20,13 @@ namespace Lilly.Framework.Integration
         void WriteSettings();
     }
 
+    /// <summary>Optional callbacks for host-owned editor state tied to one settings-window session.</summary>
+    public interface IEquipmentSettingsWindowLifecycleHost
+    {
+        void OnEquipmentSettingsWindowOpened();
+        void OnEquipmentSettingsWindowClosing();
+    }
+
     /// <summary>Optional interface for hosts that support per-tab application.</summary>
     public interface IEquipmentSettingsTabApplyHost
     {

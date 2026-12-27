@@ -47,6 +47,12 @@ namespace Lilly.Framework.UI
         public int Order { get; }
         public Func<EquipmentSettingsContext, bool> IsVisible { get; }
 
+        /// <summary>
+        /// When false, the window gives the custom tab the visible content rectangle directly.
+        /// The host is then responsible for any internal scroll views.
+        /// </summary>
+        public bool UseFrameworkScroll { get; }
+
         public EquipmentSettingsTab(
             string id,
             string label,
@@ -54,7 +60,8 @@ namespace Lilly.Framework.UI
             EquipmentSettingsTabPlacement placement = EquipmentSettingsTabPlacement.Last,
             string anchorTabId = null,
             int order = 0,
-            Func<EquipmentSettingsContext, bool> isVisible = null)
+            Func<EquipmentSettingsContext, bool> isVisible = null,
+            bool useFrameworkScroll = true)
         {
             Id = id;
             Label = label;
@@ -63,6 +70,7 @@ namespace Lilly.Framework.UI
             AnchorTabId = anchorTabId;
             Order = order;
             IsVisible = isVisible;
+            UseFrameworkScroll = useFrameworkScroll;
         }
     }
 
@@ -185,7 +193,8 @@ namespace Lilly.Framework.UI
                     item.Id,
                     item.Label,
                     item.Draw,
-                    EquipmentSettingsTabPlacement.Last))
+                    EquipmentSettingsTabPlacement.Last,
+                    useFrameworkScroll: item.CustomTab?.UseFrameworkScroll ?? true))
                 .ToList();
         }
     }

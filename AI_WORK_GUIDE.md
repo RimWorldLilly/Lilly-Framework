@@ -125,7 +125,9 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - 커스텀 탭 ID는 common tab ID와 겹치면 무시된다. Lilly.<PackageId>.<Feature> 형태를 권장한다.
 - 앵커 공통 탭을 기능 플래그로 숨겨도 원래 공통 순서 인덱스를 기준으로 배치한다.
 - 탭 콘텐츠 Draw 함수는 현재 UI 호출 중 RimWorld GUI API만 사용한다. 다른 창·스크롤 상태는 호스트가 관리한다.
-- 스크롤 위치는 현재 창 내부에서 탭 ID별로 유지한다.
+- 기본 커스텀 탭은 Framework 스크롤 래퍼를 사용한다. 전체 영역형 대시보드는 EquipmentSettingsTab(useFrameworkScroll: false)로 표시하고 내부 스크롤을 호스트가 관리한다.
+- 창에 종속된 임시 편집 상태는 IEquipmentSettingsWindowLifecycleHost의 열기/닫기 콜백에서 초기화·폐기한다.
+- 스크롤 위치는 Framework 스크롤을 사용하는 탭에 한해 현재 창 내부에서 탭 ID별로 유지한다.
 
 ## 5. Def 적용 규약
 

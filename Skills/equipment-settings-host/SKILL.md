@@ -281,12 +281,25 @@ public override IEnumerable<EquipmentSettingsTab> GetCustomTabs()
         DrawVisualOptions,
         EquipmentSettingsTabPlacement.After,
         EquipmentSettingsTabIds.Stats);
+
+    // Full-pane dashboard with its own internal scroll areas.
+    yield return new EquipmentSettingsTab(
+        "Lilly.MyMod.TextureLibrary",
+        "Texture library",
+        DrawTextureLibrary,
+        EquipmentSettingsTabPlacement.After,
+        EquipmentSettingsTabIds.RecipeWorktables,
+        useFrameworkScroll: false);
 }
 ~~~
 
 탭 배치: First, Before, After, Last. Before/After는 공통 탭 ID를 anchorTabId로 사용합니다. 같은 위치는 Order와 등록 순서로 정렬됩니다. 자체 탭 ID는 충돌하지 않도록 모드 고유 접두사를 포함합니다.
 
 DrawContent는 UnityEngine.Rect와 EquipmentSettingsContext를 받습니다. 렌더 콜백은 UI 호출 중 RimWorld GUI API만 사용하고 다른 창이나 스크롤 상태는 호스트가 관리합니다.
+
+기본값인 `useFrameworkScroll: true`에서는 Framework가 탭별 스크롤 영역을 제공합니다. 아이콘 그리드, 3열 탐색기, 여러 개의 독립 스크롤 목록처럼 화면 전체를 사용하는 대시보드형 탭은 `useFrameworkScroll: false`로 등록할 수 있습니다. 이 경우 DrawContent에 실제로 보이는 콘텐츠 Rect를 전달하며, 필요한 내부 스크롤은 호스트가 직접 구현합니다.
+
+호스트가 창을 여는 동안에만 필요한 임시 편집 상태를 관리한다면 `IEquipmentSettingsWindowLifecycleHost`를 구현합니다. 창 생성 시 `OnEquipmentSettingsWindowOpened()`, 닫힐 때 `OnEquipmentSettingsWindowClosing()`이 호출됩니다. 설정 저장은 별도로 `WriteSettings()`에서 처리합니다.
 
 ## 6. Clone 방식 호스트
 
