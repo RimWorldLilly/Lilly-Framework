@@ -116,6 +116,44 @@ GetTargets는 기본적으로 본인 모드 Def만 반환하도록 범위를 정
 
 `IEquipmentSettingsHost`를 직접 구현하고 `EquipmentSettingsHostBase`를 상속하지 않는 호스트는 `IEquipmentSettingsTabApplyHost`도 구현해야 독립 적용 UI를 제공합니다. 소비 모드가 `ApplyTargets`를 재정의하더라도 `base.ApplyTargets(targets)`를 호출하면 탭별 기능 마스크가 보존됩니다. `EquipmentSettingsHostBase`의 인터페이스 진입점은 기존 가상 `ApplyTargets` 호출을 통과하므로 소비 모드의 후처리 경로도 유지됩니다.
 
+## Focused Host: 외부 모드 소유 Def 한정 편집
+
+소비 모드가 자신의 Mod Options에서 특정 Def만 편집하는 경우, 다른 모드의 전체 Apparel Preset Manager에 대상을 섞지 않고 별도의 Focused Host를 둡니다. 현재 공개 API로도 다음 형태를 직접 구현할 수 있습니다.
+
+~~~csharp
+public sealed class FocusedRecipeHost : EquipmentSettingsHostBase
+{
+    private readonly MyMod mod;
+    public override string WindowTitle => "My Recipe Worktable Settings";
+    public override ModContentPack Content => mod.Content;
+    public override EquipmentSettingsProfile Profile => mod.Settings.RecipeProfile;
+    public override EquipmentSettingsFeatures EnabledFeatures =>
+        EquipmentSettingsFeatures.RecipeWorktables;
+
+    public override IEnumerable<ThingDef> GetTargets()
+    {
+        ThingDef target = DefDatabase<ThingDef>.GetNamedSilentFail("MyMod_Apparel");
+        if (target != null && target.modContentPack == Content && target.recipeMaker != null)
+            yield return target;
+    }
+
+    public override void WriteSettings() => mod.WriteSettings();
+}
+
+// Mod Options의 실제 사용자 동작에서 호출합니다.
+Find.WindowStack.Add(new EquipmentSettingsWindow(new FocusedRecipeHost(mod)));
+~~~
+
+규칙:
+- Profile은 소비 모드가 소유한 ModSettings에 저장합니다. Framework 설정이나 다른 모드의 프리셋 라이브러리를 빌려 쓰지 않습니다.
+- GetTargets()는 정확한 소유 ModContentPack 또는 PackageId를 검사합니다. 이름이 같은 외부 Def를 포함하면 안 됩니다.
+- TargetPicker를 켜지 않으면 대상 선택 탭 없이 호스트가 반환한 Def만 설정 창에 전달됩니다.
+- 작업대 종류 선택만 필요하면 RecipeWorktables만 활성화합니다. 적용 시 recipeMaker.recipeUsers, implied RecipeDef 및 캐시가 동기화됩니다.
+- 이 기능은 레시피가 유효한 작업대 종류를 설정합니다. 이미 맵에 배치된 모든 Building_WorkTable.BillStack에 Bill을 추가하거나 삭제하지 않습니다. 플레이어는 선택된 작업대에서 RimWorld 기본 Bill UI로 필요한 Bill을 추가합니다.
+- 소비 모드가 Framework 없이도 독립 동작해야 한다면 기본 XML recipeUsers를 유지하고, Framework 창 호출은 소비 모드가 별도로 선택적 통합해야 합니다.
+
+향후 EquipmentSettingsFocusedHost 편의 API를 추가해 위의 대상 제공·프로필 저장·기능 플래그 연결 반복을 줄이는 것이 REQ-27의 Framework 공통 작업입니다. 이 편의 API는 아직 구현되지 않았으므로 위 예시처럼 현재 공개된 EquipmentSettingsHostBase를 사용합니다.
+
 ## 4. 공통 목록 탐색과 활성/비활성 필터
 
 공통 선택 탭의 검색 줄에는 각 목록별 상태 필터가 있습니다. 버튼을 누를 때마다 다음 순서로 전환됩니다.
