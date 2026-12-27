@@ -881,8 +881,9 @@ namespace Lilly.Framework.UI
                 if (row.HasChildren)
                 {
                     Texture2D disclosureTexture = expanded ? TexButton.Collapse : TexButton.Reveal;
-                    if (!expandForSearch
-                        && Widgets.ButtonImage(disclosureRect, disclosureTexture, true, null))
+                    bool disclosureClicked =
+                        Widgets.ButtonImage(disclosureRect, disclosureTexture, true, null);
+                    if (!expandForSearch && disclosureClicked)
                     {
                         if (expanded)
                         {
