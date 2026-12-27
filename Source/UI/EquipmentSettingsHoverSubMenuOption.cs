@@ -173,10 +173,10 @@ namespace Lilly.Framework.UI
 
             protected override void SetInitialSizeAndPosition()
             {
-                Vector2 position = UI.MousePositionOnUIInverted + mouseOffset;
+                Vector2 position = Verse.UI.MousePositionOnUIInverted + mouseOffset;
                 Vector2 size = InitialSize;
-                float x = Mathf.Min(position.x, UI.screenWidth - size.x);
-                float y = Mathf.Min(position.y, UI.screenHeight - size.y);
+                float x = Mathf.Min(position.x, Verse.UI.screenWidth - size.x);
+                float y = Mathf.Min(position.y, Verse.UI.screenHeight - size.y);
                 windowRect = new Rect(x, y, size.x, size.y);
             }
 
@@ -279,7 +279,7 @@ namespace Lilly.Framework.UI
             {
                 get
                 {
-                    Vector2 mousePosition = UI.MousePositionOnUIInverted;
+                    Vector2 mousePosition = Verse.UI.MousePositionOnUIInverted;
                     if (!distanceCacheValid || mousePosition != cachedMousePosition)
                     {
                         distanceCacheValid = true;
