@@ -134,7 +134,7 @@ namespace Lilly.Framework.UI
         {
             float y = rect.y;
             DrawCheck(rect.width, ref y, "LillyFramework_ClearOriginalStats".Translate(), ref profile.ClearOriginalStats);
-            DrawSearchRow(rect, ref y, "Stats", context, out string search);
+            ModCategoryTreeState searchState = GetSelectionTreeState("Stats", context);
 
             StatBasesForCurrentProfile = profile.StatBases;
             StatFactorsForCurrentProfile = profile.StatFactors;
@@ -155,6 +155,7 @@ namespace Lilly.Framework.UI
             }
 
             EquipmentSharedTemplateLibrary commonTemplates = GetTemplateLibrary(context);
+            float searchX = rect.x + compareWidth + 68f;
             if (commonTemplates != null)
             {
                 float templateX = rect.x + compareWidth + 68f;
@@ -183,7 +184,12 @@ namespace Lilly.Framework.UI
                         options.Add(new FloatMenuOption("LillyFramework_NoTemplates".Translate(), null));
                     Find.WindowStack.Add(new FloatMenu(options));
                 }
+                searchX = buttonX + 71f;
             }
+
+            ModCategoryTreeDrawer.DrawSearchOnly(
+                new Rect(searchX, toolY, Mathf.Max(0f, rect.xMax - searchX), 24f), searchState);
+            string search = searchState.SearchText ?? string.Empty;
 
             y += 30f;
             cachedStats ??= DefDatabase<StatDef>.AllDefsListForReading
@@ -229,7 +235,8 @@ namespace Lilly.Framework.UI
                     Widgets.Label(new Rect(header.x + labelWidth + cellWidth * 2f, header.y, cellWidth, 22f), "Offset");
                 },
                 useListTemplateToolbar: false,
-                showBulkActions: false);
+                showBulkActions: false,
+                showStatusFilterButtons: true);
         }
 
         private static ThingDef ResolveComparisonDef(EquipmentSettingsProfile profile)
@@ -604,7 +611,8 @@ namespace Lilly.Framework.UI
             bool useListTemplateToolbar = true, string templateListType = null,
             Action<string, bool> setMissingSelection = null,
             Func<string, string> missingItemLabel = null,
-            bool showBulkActions = true)
+            bool showBulkActions = true,
+            bool showStatusFilterButtons = false)
         {
             if (useListTemplateToolbar && GetTemplateLibrary(context) != null)
             {
@@ -717,7 +725,8 @@ namespace Lilly.Framework.UI
                 drawItemHeader,
                 showModColumn: true,
                 showBulkActions: showBulkActions,
-                showMissingItems: true);
+                showMissingItems: true,
+                showStatusFilterButtons: showStatusFilterButtons);
 
             selected.RemoveAll(name => !current.Contains(name));
             foreach (string name in current)
@@ -873,7 +882,7 @@ namespace Lilly.Framework.UI
         {
             float y = rect.y;
             DrawRecipeModeRow(rect.width, ref y, profile);
-            DrawSearchRow(rect, ref y, "RecipeWorktables", context, out string search);
+            DrawSearchOnlyRow(rect, ref y, "RecipeWorktables", context, out string search);
             cachedWorktables ??= DefDatabase<ThingDef>.AllDefsListForReading
                 .Where(def => def != null && def.IsWorkTable)
                 .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
@@ -882,7 +891,8 @@ namespace Lilly.Framework.UI
                 table.defName, table.LabelCap.ToString(),
                 DefSelectionUtility.GetModGroupLabel(table), DefSelectionUtility.GetModGroupKey(table),
                 BuildThingCategoryEntries(table.thingCategories), table)).ToList();
-            DrawSelectionRows(rect, y, "RecipeWorktables", profile.RecipeUserDefNames, items, search, context);
+            DrawSelectionRows(rect, y, "RecipeWorktables", profile.RecipeUserDefNames,
+                items, search, context, showStatusFilterButtons: true);
         }
 
         private static void DrawRecipeModeRow(float width, ref float y, EquipmentSettingsProfile profile)
@@ -1115,6 +1125,15 @@ namespace Lilly.Framework.UI
             ModCategoryTreeState state = GetSelectionTreeState(key, context);
             ModCategoryTreeDrawer.DrawSearchAndFilter(
                 new Rect(rect.x, y, rect.width, 24f), state);
+            search = state.SearchText ?? string.Empty;
+            y += 29f;
+        }
+
+        private static void DrawSearchOnlyRow(
+            Rect rect, ref float y, string key, EquipmentSettingsContext context, out string search)
+        {
+            ModCategoryTreeState state = GetSelectionTreeState(key, context);
+            ModCategoryTreeDrawer.DrawSearchOnly(new Rect(rect.x, y, rect.width, 24f), state);
             search = state.SearchText ?? string.Empty;
             y += 29f;
         }

@@ -1003,27 +1003,6 @@ namespace Lilly.Framework.UI
                 && (host.EnabledFeatures & currentFeature) == currentFeature;
 
             float right = rect.xMax;
-            if (host is IEquipmentSettingsPresetLibraryHost presetHost)
-            {
-                Rect assignRect = new Rect(right - assignWidth, rect.y, assignWidth, rect.height);
-                right = assignRect.x - buttonGap;
-                if (Widgets.ButtonText(assignRect,
-                    "LillyFramework_AssignTargetsToActivePreset".Translate(),
-                    true, true, selectedTargets != null && selectedTargets.Count > 0))
-                {
-                    presetHost.PresetLibrary.EnsureDefaults();
-                    EquipmentPresetDefinition preset = presetHost.PresetLibrary.GetActivePreset();
-                    if (preset != null)
-                    {
-                        foreach (ThingDef target in selectedTargets ?? new List<ThingDef>())
-                            presetHost.PresetLibrary.AssignTarget(target, preset.Id);
-                        host.WriteSettings();
-                        Messages.Message("LillyFramework_TargetsAssigned".Translate(
-                            selectedTargets.Count, preset.Name), MessageTypeDefOf.PositiveEvent, false);
-                    }
-                }
-            }
-
             if (supportsTabApply)
             {
                 Rect enabledApplyRect = new Rect(
@@ -1076,6 +1055,29 @@ namespace Lilly.Framework.UI
                     Messages.Message("LillyFramework_ApplyComplete".Translate(targetCount),
                         MessageTypeDefOf.PositiveEvent, false);
                 }
+            }
+
+            if (host is IEquipmentSettingsPresetLibraryHost presetHost)
+            {
+                Rect assignRect = new Rect(rect.x, rect.y, assignWidth, rect.height);
+                if (Widgets.ButtonText(assignRect,
+                    "LillyFramework_AssignTargetsToActivePreset".Translate(),
+                    true, true, selectedTargets != null && selectedTargets.Count > 0))
+                {
+                    presetHost.PresetLibrary.EnsureDefaults();
+                    EquipmentPresetDefinition preset = presetHost.PresetLibrary.GetActivePreset();
+                    if (preset != null)
+                    {
+                        foreach (ThingDef target in selectedTargets ?? new List<ThingDef>())
+                            presetHost.PresetLibrary.AssignTarget(target, preset.Id);
+                        host.WriteSettings();
+                        Messages.Message("LillyFramework_TargetsAssigned".Translate(
+                            selectedTargets.Count, preset.Name), MessageTypeDefOf.PositiveEvent, false);
+                    }
+                }
+                TooltipHandler.TipRegion(assignRect,
+                    "LillyFramework_AssignTargetsToActivePresetTooltip".Translate());
+                right = assignRect.xMax + buttonGap;
             }
 
             int enabledTabCount = EquipmentSettingsFeatureUtility.CountEnabledTabs(

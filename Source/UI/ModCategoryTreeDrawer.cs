@@ -219,6 +219,49 @@ namespace Lilly.Framework.UI
             }
         }
 
+        /// <summary>Draws only the search field.</summary>
+        public static void DrawSearchOnly(Rect rect, ModCategoryTreeState state)
+        {
+            if (state == null) throw new ArgumentNullException(nameof(state));
+            const float labelWidth = 55f;
+            Widgets.Label(new Rect(rect.x, rect.y, labelWidth, rect.height), "LillyFramework_Search".Translate());
+            state.SearchText = Widgets.TextField(new Rect(rect.x + labelWidth + 3f, rect.y,
+                Mathf.Max(0f, rect.width - labelWidth - 3f), rect.height), state.SearchText ?? string.Empty);
+        }
+
+        private static void DrawSelectionStatusFilters(Rect rect, ModCategoryTreeState state)
+        {
+            const float gap = 2f;
+            float usableWidth = Mathf.Max(0f, rect.width - gap * 2f);
+            float allWidth = usableWidth * 0.25f;
+            float checkedWidth = usableWidth * 0.32f;
+            float uncheckedWidth = usableWidth - allWidth - checkedWidth;
+            float x = rect.x;
+            DrawSelectionStatusFilterButton(new Rect(x, rect.y, allWidth, rect.height),
+                state, DefSelectionFilter.All, "LillyFramework_SelectionFilterAll".Translate());
+            x += allWidth + gap;
+            DrawSelectionStatusFilterButton(new Rect(x, rect.y, checkedWidth, rect.height),
+                state, DefSelectionFilter.Selected, "LillyFramework_SelectionFilterChecked".Translate());
+            x += checkedWidth + gap;
+            DrawSelectionStatusFilterButton(new Rect(x, rect.y, uncheckedWidth, rect.height),
+                state, DefSelectionFilter.Unselected, "LillyFramework_SelectionFilterUnchecked".Translate());
+        }
+
+        private static void DrawSelectionStatusFilterButton(
+            Rect rect, ModCategoryTreeState state, DefSelectionFilter filter, string label)
+        {
+            bool active = state.StatusFilter == filter;
+            if (active) Widgets.DrawHighlightSelected(rect);
+            else if (Mouse.IsOver(rect)) Widgets.DrawHighlight(rect);
+            Widgets.Label(rect, label);
+            if (Widgets.ButtonInvisible(rect) && !active)
+            {
+                state.StatusFilter = filter;
+                state.ResetNavigation();
+            }
+            TooltipHandler.TipRegion(rect, label);
+        }
+
         private sealed class CategoryRow
         {
             public string Key;
@@ -256,7 +299,8 @@ namespace Lilly.Framework.UI
             bool showBulkActions = true,
             bool showMissingItems = true,
             string modColumnTitle = null,
-            string categoryColumnTitle = null)
+            string categoryColumnTitle = null,
+            bool showStatusFilterButtons = false)
         {
             if (state == null)
                 throw new ArgumentNullException(nameof(state));
@@ -445,7 +489,7 @@ namespace Lilly.Framework.UI
                 navigationItems,
                 visibleItems, selectedKeys, state, isItemSelected, setItemSelected,
                 drawItem, itemRowHeight, drawItemHeader, showModColumn,
-                showBulkActions, modColumnTitle, categoryColumnTitle);
+                showBulkActions, modColumnTitle, categoryColumnTitle, showStatusFilterButtons);
         }
 
         private static bool MatchesStatus<TValue>(
@@ -625,7 +669,8 @@ namespace Lilly.Framework.UI
             bool showModColumn,
             bool showBulkActions,
             string modColumnTitle,
-            string categoryColumnTitle)
+            string categoryColumnTitle,
+            bool showStatusFilterButtons)
         {
             const float gap = 5f;
             bool showCategoryColumn = categoryRows.Any(row =>
@@ -663,7 +708,7 @@ namespace Lilly.Framework.UI
             Rect itemRect = new Rect(x, rect.y, Mathf.Max(0f, rect.xMax - x), rect.height);
             DrawItemColumn(itemRect, visibleItems, selectedKeys, state,
                 isItemSelected, setItemSelected, drawItem, itemRowHeight,
-                drawItemHeader, showBulkActions);
+                drawItemHeader, showBulkActions, showStatusFilterButtons);
         }
 
         private static void DrawModColumn<TValue>(
@@ -804,12 +849,19 @@ namespace Lilly.Framework.UI
             Action<Rect, ModCategoryTreeItem<TValue>, bool, Action<bool>> drawItem,
             float itemRowHeight,
             Action<Rect> drawItemHeader,
-            bool showBulkActions)
+            bool showBulkActions,
+            bool showStatusFilterButtons)
         {
             Widgets.DrawMenuSection(rect);
             Rect inner = rect.ContractedBy(4f);
-            Widgets.Label(new Rect(inner.x, inner.y, inner.width, 22f),
-                "LillyFramework_SelectionItems".Translate(items.Count));
+            string itemHeading = "LillyFramework_SelectionItems".Translate(items.Count);
+            if (showStatusFilterButtons)
+            {
+                float filterWidth = Mathf.Min(180f, inner.width * 0.62f);
+                Widgets.Label(new Rect(inner.x, inner.y, Mathf.Max(0f, inner.width - filterWidth - 4f), 22f), itemHeading);
+                DrawSelectionStatusFilters(new Rect(inner.xMax - filterWidth, inner.y, filterWidth, 22f), state);
+            }
+            else Widgets.Label(new Rect(inner.x, inner.y, inner.width, 22f), itemHeading);
             float y = inner.y + 24f;
             if (showBulkActions)
             {
