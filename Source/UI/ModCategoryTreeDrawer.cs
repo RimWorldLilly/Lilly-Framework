@@ -5,6 +5,7 @@ using Lilly.Framework.Core;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.Sound;
 
 namespace Lilly.Framework.UI
 {
@@ -89,6 +90,48 @@ namespace Lilly.Framework.UI
         public string SelectedCategoryKey { get; set; } = AllCategoriesKey;
         public DefSelectionFilter StatusFilter { get; set; } = DefSelectionFilter.All;
         public string SearchText { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Category nodes explicitly collapsed by the user. An empty set keeps the
+        /// existing expanded-by-default presentation. This state belongs to one picker.
+        /// </summary>
+        public HashSet<string> CollapsedCategoryKeys { get; } =
+            new HashSet<string>(StringComparer.Ordinal);
+
+        public bool IsCategoryExpanded(string categoryKey)
+        {
+            return !string.IsNullOrWhiteSpace(categoryKey)
+                && !CollapsedCategoryKeys.Contains(categoryKey);
+        }
+
+        public void SetCategoryExpanded(string categoryKey, bool expanded)
+        {
+            if (string.IsNullOrWhiteSpace(categoryKey))
+                return;
+
+            if (expanded) CollapsedCategoryKeys.Remove(categoryKey);
+            else CollapsedCategoryKeys.Add(categoryKey);
+        }
+
+        /// <summary>
+        /// Expands all supplied category nodes, or collapses all of them.
+        /// Existing item selections and navigation are not changed.
+        /// </summary>
+        public void SetAllCategoriesExpanded(
+            IEnumerable<ModCategoryTreeNode> categories, bool expanded)
+        {
+            if (expanded)
+            {
+                CollapsedCategoryKeys.Clear();
+                return;
+            }
+
+            foreach (ModCategoryTreeNode node in categories ?? Enumerable.Empty<ModCategoryTreeNode>())
+            {
+                if (node != null)
+                    CollapsedCategoryKeys.Add(node.Key);
+            }
+        }
 
         internal Vector2 ModScroll;
         internal Vector2 CategoryScroll;
@@ -273,6 +316,7 @@ namespace Lilly.Framework.UI
             public string Key;
             public string Label;
             public int Depth;
+            public bool HasChildren;
             public List<string> ItemKeys;
         }
 
@@ -495,7 +539,8 @@ namespace Lilly.Framework.UI
                 navigationItems,
                 visibleItems, selectedKeys, state, isItemSelected, setItemSelected,
                 drawItem, itemRowHeight, drawItemHeader, showModColumn,
-                showBulkActions, modColumnTitle, categoryColumnTitle, showStatusFilterButtons);
+                showBulkActions, modColumnTitle, categoryColumnTitle, showStatusFilterButtons,
+                !string.IsNullOrWhiteSpace(search));
         }
 
         private static bool MatchesStatus<TValue>(
@@ -631,6 +676,11 @@ namespace Lilly.Framework.UI
                 .ThenBy(node => node.Key, StringComparer.Ordinal))
                 AddNode(node, 0);
 
+            // The flattened rows retain native parent/child ordering. A deeper next row
+            // means this row has children and should display a native disclosure arrow.
+            for (int i = 0; i < rows.Count; i++)
+                rows[i].HasChildren = i + 1 < rows.Count && rows[i + 1].Depth > rows[i].Depth;
+
             return rows;
 
             void AddChildren(string parentKey, int depth)
@@ -676,7 +726,8 @@ namespace Lilly.Framework.UI
             bool showBulkActions,
             string modColumnTitle,
             string categoryColumnTitle,
-            bool showStatusFilterButtons)
+            bool showStatusFilterButtons,
+            bool expandCategoriesForSearch)
         {
             const float gap = 5f;
             bool showCategoryColumn = categoryRows.Any(row =>
@@ -707,7 +758,8 @@ namespace Lilly.Framework.UI
             Rect categoryRect = new Rect(x, rect.y, categoryWidth, rect.height);
             if (showCategoryColumn)
             {
-                DrawCategoryColumn(categoryRect, categoryRows, navigationItems, state, isItemSelected, selectedKeys, categoryColumnTitle);
+                DrawCategoryColumn(categoryRect, categoryRows, navigationItems, state, isItemSelected,
+                    selectedKeys, categoryColumnTitle, expandCategoriesForSearch);
                 x = categoryRect.xMax + gap;
             }
 
@@ -763,7 +815,8 @@ namespace Lilly.Framework.UI
             ModCategoryTreeState state,
             Func<ModCategoryTreeItem<TValue>, bool> isItemSelected,
             ISet<string> selectedKeys,
-            string title)
+            string title,
+            bool expandForSearch)
         {
             Widgets.DrawMenuSection(rect);
             Rect inner = rect.ContractedBy(4f);
@@ -771,7 +824,27 @@ namespace Lilly.Framework.UI
                 string.IsNullOrWhiteSpace(title) ? "LillyFramework_SelectionCategories".Translate().ToString() : title);
             Rect listRect = new Rect(inner.x, inner.y + 24f, inner.width, Mathf.Max(0f, inner.height - 24f));
             const float rowHeight = 26f;
-            int rowCount = rows.Count + 1;
+
+            // Search temporarily reveals matching descendants and their ancestor path,
+            // but does not overwrite the user's saved per-window collapsed state.
+            List<CategoryRow> visibleRows = new List<CategoryRow>();
+            int hiddenByCollapsedDepth = -1;
+            foreach (CategoryRow candidate in rows)
+            {
+                if (!expandForSearch && hiddenByCollapsedDepth >= 0)
+                {
+                    if (candidate.Depth > hiddenByCollapsedDepth)
+                        continue;
+                    hiddenByCollapsedDepth = -1;
+                }
+
+                visibleRows.Add(candidate);
+                if (!expandForSearch && candidate.HasChildren
+                    && state.CollapsedCategoryKeys.Contains(candidate.Key))
+                    hiddenByCollapsedDepth = candidate.Depth;
+            }
+
+            int rowCount = visibleRows.Count + 1;
             Rect viewRect = new Rect(0f, 0f, Mathf.Max(0f, listRect.width - 16f),
                 Mathf.Max(listRect.height, rowCount * rowHeight + 4f));
             Widgets.BeginScrollView(listRect, ref state.CategoryScroll, viewRect);
@@ -783,10 +856,10 @@ namespace Lilly.Framework.UI
                 () => { state.SelectedCategoryKey = ModCategoryTreeState.AllCategoriesKey; state.ItemScroll = Vector2.zero; },
                 navigationItems, selectedKeys, isItemSelected);
             int first = Mathf.Max(0, Mathf.FloorToInt(state.CategoryScroll.y / rowHeight) - 1);
-            int last = Mathf.Min(rows.Count, Mathf.CeilToInt((state.CategoryScroll.y + listRect.height) / rowHeight) + 1);
+            int last = Mathf.Min(visibleRows.Count, Mathf.CeilToInt((state.CategoryScroll.y + listRect.height) / rowHeight) + 1);
             for (int i = first; i < last; i++)
             {
-                CategoryRow row = rows[i];
+                CategoryRow row = visibleRows[i];
                 Rect itemRect = new Rect(0f, (i + 1) * rowHeight, viewRect.width, rowHeight);
                 bool active = state.SelectedCategoryKey == row.Key;
                 if (active) Widgets.DrawHighlightSelected(itemRect);
@@ -801,11 +874,39 @@ namespace Lilly.Framework.UI
                         selected++;
                 }
                 string summary = row.Label + " (" + selected + "/" + total + ")";
-                float indent = Mathf.Min(row.Depth * 12f, viewRect.width * 0.35f);
-                Rect labelRect = new Rect(5f + indent, itemRect.y + 2f,
-                    Mathf.Max(0f, itemRect.width - 10f - indent), 21f);
+                float indent = Mathf.Min(row.Depth * 11f, viewRect.width * 0.35f);
+                Rect disclosureRect = new Rect(5f + indent, itemRect.y + 4f, 18f, 18f);
+                bool expanded = !state.CollapsedCategoryKeys.Contains(row.Key);
+
+                if (row.HasChildren)
+                {
+                    Texture2D disclosureTexture = expanded ? TexButton.Collapse : TexButton.Reveal;
+                    if (!expandForSearch
+                        && Widgets.ButtonImage(disclosureRect, disclosureTexture, true, null))
+                    {
+                        if (expanded)
+                        {
+                            state.SetCategoryExpanded(row.Key, false);
+                            SoundDefOf.TabClose.PlayOneShotOnCamera(null);
+
+                            // If a hidden descendant was active, select the collapsed
+                            // parent so the item list remains consistent with the tree.
+                            if (IsCategoryDescendant(rows, row.Key, state.SelectedCategoryKey))
+                                state.SelectedCategoryKey = row.Key;
+                        }
+                        else
+                        {
+                            state.SetCategoryExpanded(row.Key, true);
+                            SoundDefOf.TabOpen.PlayOneShotOnCamera(null);
+                        }
+                        state.ItemScroll = Vector2.zero;
+                    }
+                }
+
+                Rect labelRect = new Rect(disclosureRect.xMax, itemRect.y + 2f,
+                    Mathf.Max(0f, itemRect.xMax - disclosureRect.xMax - 4f), 21f);
                 Widgets.Label(labelRect, Text.ClampTextWithEllipsis(labelRect, summary));
-                if (Widgets.ButtonInvisible(itemRect))
+                if (Widgets.ButtonInvisible(labelRect))
                 {
                     state.SelectedCategoryKey = row.Key;
                     state.ItemScroll = Vector2.zero;
@@ -813,6 +914,19 @@ namespace Lilly.Framework.UI
                 TooltipHandler.TipRegion(itemRect, summary);
             }
             Widgets.EndScrollView();
+        }
+
+        private static bool IsCategoryDescendant(
+            List<CategoryRow> rows, string ancestorKey, string candidateKey)
+        {
+            if (string.IsNullOrWhiteSpace(candidateKey)
+                || string.Equals(ancestorKey, candidateKey, StringComparison.Ordinal))
+                return false;
+
+            int ancestorIndex = rows.FindIndex(row => row.Key == ancestorKey);
+            int candidateIndex = rows.FindIndex(row => row.Key == candidateKey);
+            return ancestorIndex >= 0 && candidateIndex > ancestorIndex
+                && rows[candidateIndex].Depth > rows[ancestorIndex].Depth;
         }
 
         private static void DrawNavigationRow<TValue>(
