@@ -1,3 +1,6 @@
+v1.1.159
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.157
 - [라이선스/출처] hover 하위 메뉴 구현 참고 구성요소의 BSD 3-Clause 저작권·라이선스 전문을 THIRD_PARTY_NOTICES.txt에 보존
 - [문서/About] 제3자 코드 출처와 라이선스를 한국어·영어로 분리 고지
