@@ -32,6 +32,7 @@
 | Source/Core/SafeExecutionUtility.cs | 예외 격리 실행, 결과 fallback 및 중복 오류 로그 억제 |
 | Source/Core/RecipeProductCategoryUtility.cs | RecipeDef 생산/수술/기타 유형 분류, 생산물 ThingCategory 계층 트리, 특수 생산물·미분류 그룹 |
 | Source/Core/ThingCategoryHierarchyUtility.cs | ThingCategoryDef 조상 확장, 경로 생성, 하위 카테고리 매칭 (cycle-safe) |
+| Source/UI/ModCategoryTreeDrawer.cs | 여러 독립 창에서 재사용하는 모드/계층 카테고리/항목 선택 UI, 창별 접힘 상태와 검색 중 조상 경로 임시 확장 |
 | Source/Core/GraphicDataCloneUtility.cs | GraphicData mutable child graph 복제 및 Graphic cache 공유 정책 |
 | Source/Core/ThingFilterCloneUtility.cs | ThingFilter 허용 설정 복제 |
 | Source/Core/RecipeMakerPropertiesCloneUtility.cs | RecipeMakerProperties의 목록·재료 필터·SkillRequirement 독립 복제 |
@@ -69,7 +70,7 @@
 | Source/Patches/PawnRenderNodeWorkerBodyPatch.cs | 선택된 의상 Def의 기본 몸체 숨김 처리 |
 | Source/Initialization/FrameworkBootstrap.cs | Framework Harmony 패치 등록 |
 | Languages/ | 영어 및 한국어 UI 문자열 |
-| Skills/README.md 및 기능별 SKILL.md | AI 소비 모드 개발자가 공통 API를 검색·통합하기 위한 사용법, 예제, 책임 경계 및 검증 절차 |
+| Skills/README.md 및 기능별 SKILL.md | AI 소비 모드 개발자가 공통 API를 검색·통합하기 위한 사용법, 예제, 책임 경계 및 검증 절차. 계층 탐색 UI는 Skills/category-tree-picker/SKILL.md 참조 |
 | Skills/INTEGRATION_GUIDE.md | 소비 모드 통합 순서, 참조·의존성 설정, 데이터·UI·적용 책임 및 결과 보고 기준 |
 | About/About.xml | PackageId, 모드 메타데이터 및 의존성 |
 
@@ -82,11 +83,14 @@
 - 입력 항목과 카테고리는 같은 `List` 인스턴스로 재사용합니다. 목록 내용을 제자리에서 변경한 경우 `InvalidateDataCache()`를 호출해 정렬·카테고리 인덱스·탐색 캐시를 무효화합니다.
 - `ModCategoryTreeItem<T>`에 키, 라벨, 모드 정보, Value, 카테고리 키를 전달합니다.
 - `ModCategoryTreeNode`의 ParentKey가 계층을 정의합니다. 부모 카테고리 선택은 모든 후손 노드의 항목을 포함합니다.
+- 카테고리 가지는 기본 펼침 상태이며 `CollapsedCategoryKeys`에 저장된 노드만 접힙니다. `SetCategoryExpanded`, `IsCategoryExpanded`, `SetAllCategoriesExpanded`로 개별/전체 상태를 제어합니다. 검색 중에는 일치하는 하위 항목의 조상 경로를 임시로 펼치며, 검색을 지우면 이전 접힘 상태를 복원합니다.
+- 카테고리 행은 일반 텍스트 선택 행과 바닐라 Reveal/Collapse 화살표로 구성합니다. 각 카테고리 수준마다 버튼을 만들거나 단계별 다음 화면으로 이동하는 UI를 작성하지 않습니다.
 - 검색, 전체/활성/비활성 상태 필터, 모드별 제한, 카테고리별 개수, 현재 표시 항목 전체 선택/해제는 공통 드로어가 처리합니다.
 - 값 변경과 저장은 호출자가 소유합니다. 사용자 지정 항목 UI는 drawItem 콜백을 사용하고, 실제 선택 변경은 전달된 setSelected 콜백으로 반영합니다.
-- 카테고리가 없는 항목 집합은 자동으로 2열(모드 / 항목)로 표시됩니다.
+- 기본 3열은 모드 / 카테고리 / 항목입니다. `showModColumn: false`면 카테고리 / 항목 2열로 사용할 수 있습니다. 카테고리가 없는 항목 집합은 카테고리 열을 생략합니다.
+- 이 UI는 일반 선택 UI이며 실제 ThingFilter 허용 항목 편집에 쓰지 않습니다. 진짜 `ThingFilter` 설정은 바닐라 `ThingFilterUI.DoThingFilterConfigWindow`를 호출합니다.
 
-소비 모드의 구체적인 사용 예와 제약은 [Equipment settings host SKILL](Skills/equipment-settings-host/SKILL.md)의 재사용 선택기 절을 확인합니다.
+독립 선택기의 상세 API와 예제는 [Category tree picker SKILL](Skills/category-tree-picker/SKILL.md)을 확인하고, 장비 호스트 통합은 [Equipment settings host SKILL](Skills/equipment-settings-host/SKILL.md)을 확인합니다.
 
 ## 3. 호스트 통합 정책
 
