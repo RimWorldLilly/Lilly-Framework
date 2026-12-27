@@ -876,7 +876,7 @@ namespace Lilly.Framework.UI
                 string summary = row.Label + " (" + selected + "/" + total + ")";
                 float indent = Mathf.Min(row.Depth * 11f, viewRect.width * 0.35f);
                 Rect disclosureRect = new Rect(5f + indent, itemRect.y + 4f, 18f, 18f);
-                bool expanded = !state.CollapsedCategoryKeys.Contains(row.Key);
+                bool expanded = expandForSearch || !state.CollapsedCategoryKeys.Contains(row.Key);
 
                 if (row.HasChildren)
                 {
