@@ -34,15 +34,15 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 
 ## 재사용 가능한 모드 / 카테고리 계층 선택기
 
-`Lilly.Framework.UI.ModCategoryTreeDrawer`는 다른 창과 탭에서도 반복 사용할 수 있는 공통 선택 UI입니다. 왼쪽 모드 목록, 계층형 카테고리 트리, 오른쪽 항목 목록을 기본으로 제공하며, 카테고리 트리는 EDP 제작 재료 탭처럼 부모·자식 구조를 들여쓰기 행으로 표시합니다. 부모 카테고리를 선택하면 하위 카테고리의 항목까지 함께 표시합니다.
+`Lilly.Framework.UI.ModCategoryTreeDrawer`는 EquipmentSettingsWindow에 종속되지 않고 Mod Options, 게임 내 Window, 프리셋 편집기, 레시피/스탯 선택기 등 여러 창과 탭에서 재사용할 수 있는 공통 선택 UI입니다. 모드 목록 / 계층 카테고리 트리 / 항목 목록 3열을 기본 제공하며, 카테고리 행은 바닐라 Reveal/Collapse 화살표로 접고 펼칠 수 있습니다. 부모 카테고리 선택은 펼침 상태와 관계없이 모든 하위 카테고리의 항목을 포함합니다.
 
-- `ModCategoryTreeState`: 검색, 전체/활성/비활성 필터, 모드/카테고리 선택 및 스크롤 위치. 각 Window 인스턴스에 필드로 보관합니다. 입력 컬렉션을 동일한 `List` 인스턴스로 유지하면 정렬·카테고리·기본 탐색 데이터를 캐시하며, 같은 리스트 내부를 수정한 경우 `InvalidateDataCache()`로 무효화합니다.
+- `ModCategoryTreeState`: 검색, 전체/활성/비활성 필터, 모드/카테고리 선택, 열별 스크롤, 접힌 카테고리 키를 보관합니다. 각 Window 및 독립 선택기마다 필드로 하나씩 만듭니다. 기본값은 모두 펼침이며 `CollapsedCategoryKeys`에 들어간 키만 접힙니다. 입력 컬렉션을 동일한 `List` 인스턴스로 유지하면 정렬·카테고리·기본 탐색 데이터를 캐시하며, 같은 리스트 내부를 수정한 경우 `InvalidateDataCache()`로 무효화합니다.
 - `ModCategoryTreeNode`: `Key`, `Label`, `ParentKey`를 이용한 카테고리 노드.
 - `ModCategoryTreeItem<T>`: 안정 키, 항목명, 모드 ID/이름, 값, 연결 카테고리 키.
 - `ModCategoryTreeFactory.FromThingCategories`: ThingCategoryDef와 상위 카테고리 계층 자동 구성.
 - `ModCategoryTreeFactory.GetThingCategoryKeys`: ThingDef의 직접 카테고리 키 구성.
 - `ModCategoryTreeDrawer.DrawSearchAndFilter`: 고정 폭 검색 및 전체/활성/비활성 필터 UI. 도구 그룹 폭은 `SearchAndFilterPreferredWidth = 368f`이며, 검색만 표시할 때는 `SearchOnlyPreferredWidth = 300f`를 사용합니다.
-- `ModCategoryTreeDrawer.Draw`: 모드 / 카테고리 트리 / 항목 3열 렌더링, 그룹 선택 개수, 현재 표시 항목 전체 선택/해제, 체크박스 또는 커스텀 항목 행.
+- `ModCategoryTreeDrawer.Draw`: 모드 / 카테고리 트리 / 항목 3열 렌더링, 그룹 선택 개수, 현재 표시 항목 전체 선택/해제, 체크박스 또는 커스텀 항목 행. `showModColumn: false`이면 카테고리 / 항목 2열로 사용합니다.\n- `ModCategoryTreeState.SetCategoryExpanded` / `IsCategoryExpanded`: 단일 노드의 접힘 상태 조회·변경. `SetAllCategoriesExpanded(categoryNodes, expanded)`로 전체 트리를 펼치거나 접습니다.
 
 예시:
 
@@ -81,7 +81,7 @@ private void DrawPicker(Rect searchRect, Rect itemRect)
 }
 ~~~
 
-선택 집합과 데이터 저장은 호출한 모드가 소유합니다. ThingCategoryDef 외의 자체 분류 체계는 `ModCategoryTreeNode`를 직접 구성해 같은 UI에 연결할 수 있습니다. 카테고리 없는 목록에는 카테고리 열이 자동으로 생략됩니다.
+선택 집합과 데이터 저장은 호출한 모드가 소유합니다. ThingCategoryDef 외의 자체 분류 체계는 `ModCategoryTreeNode`를 직접 구성해 같은 UI에 연결할 수 있습니다. 검색 중에는 일치하는 카테고리와 조상 경로를 임시로 펼치며, 검색을 지우면 접어 둔 상태가 복원됩니다. 가지 접기는 표시만 바꾸며 부모 선택의 후손 포함 규칙은 바뀌지 않습니다. 카테고리 없는 목록에는 카테고리 열이 자동으로 생략됩니다. 실제 ThingFilter 데이터 편집에는 이 선택기를 쓰지 말고 바닐라 `ThingFilterUI.DoThingFilterConfigWindow`를 사용합니다.
 
 ## 공통 Def 식별
 
