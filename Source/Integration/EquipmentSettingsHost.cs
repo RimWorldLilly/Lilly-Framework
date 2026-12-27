@@ -28,6 +28,14 @@ namespace Lilly.Framework.Integration
         IEnumerable<ThingDef> GetAdditionalWorktables();
     }
 
+    /// <summary>
+    /// Optional host filter for globally discovered and host-provided worktable choices.
+    /// </summary>
+    public interface IEquipmentSettingsWorktableFilter
+    {
+        bool IsWorktableAllowed(ThingDef worktable);
+    }
+
     /// <summary>Optional callbacks for host-owned editor state tied to one settings-window session.</summary>
     public interface IEquipmentSettingsWindowLifecycleHost
     {

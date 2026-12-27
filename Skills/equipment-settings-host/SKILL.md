@@ -354,3 +354,21 @@ EquipmentBulkWorktableMode:
 - [ ] Modify snapshot은 런타임 전용인 점을 명확히 안내.
 - [ ] Clone lifecycle과 standalone RecipeDef lifecycle은 호스트가 관리.
 - [ ] 실제 게임에서 적용·복원·레시피·캐시 상태 검증.
+
+
+## 전용 작업대 후보 필터링
+
+`IEquipmentSettingsWorktableFilter.IsWorktableAllowed(ThingDef)`를 구현하면 공통 작업대 후보와 `IEquipmentSettingsWorktableProvider`가 제공한 추가 후보에 동일한 필터를 적용합니다. 다른 모드가 소유한 특정 작업대를 소비 모드의 레시피 작업대 선택 목록에서 제외할 때 사용합니다.
+
+~~~csharp
+public sealed class MySettingsHost : EquipmentSettingsHostBase,
+    IEquipmentSettingsWorktableFilter
+{
+    public bool IsWorktableAllowed(ThingDef worktable)
+    {
+        return worktable?.modContentPack?.PackageId != "Other.Mod";
+    }
+}
+~~~
+
+이 API는 UI 후보를 필터링합니다. 기존 프로필에 이미 저장된 작업대 이름은 소비 모드에서 별도로 정리해야 하며, 적용 단계에서도 최종 recipeMaker.recipeUsers 범위를 검증하는 것이 안전합니다.

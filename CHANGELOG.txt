@@ -1,3 +1,8 @@
+v1.1.136
+- [추가/작업대 선택] IEquipmentSettingsWorktableFilter로 호스트별 작업대 후보 제외 지원.
+- [개선/작업대 목록] 필터를 공통 목록 및 호스트 추가 작업대 모두에 적용.
+- [문서] 작업대 후보 필터링 API와 소비 모드의 기존 프로필 정리 책임을 명시.
+
 v1.1.135
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

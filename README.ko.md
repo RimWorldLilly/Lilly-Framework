@@ -622,3 +622,8 @@ bool registered = StorytellerDefRegistrationUtility.TryRegisterClone(
 레이아웃 편집을 시작할 때 호스트 프로필의 `hasCustomComponentLayout`이 false이면 `CreateDefaultLayout` 결과를 저장하고 true로 변경해야 합니다. 저장된 레이아웃 적용은 원본 StorytellerDef를 복제한 직후 실행하고, 그 다음 필드 오버라이드를 적용합니다.
 
 이 API는 Incident 일정, 추가 StorytellerTick, 난이도·월드 런타임 전환, 프로필 UI 및 모드별 이름 생성 정책을 제공하지 않습니다. 리스트·SimpleCurve·FloatRange·중첩 객체 편집기도 이 스칼라 오버라이드 API의 범위가 아닙니다.
+
+
+## 작업대 후보 필터링
+
+`IEquipmentSettingsWorktableFilter.IsWorktableAllowed(ThingDef)`를 구현하면 Framework의 공통 작업대 목록과 호스트 추가 작업대 목록에서 특정 모드의 작업대를 제외할 수 있습니다. 프리셋에 이전부터 저장된 항목은 소비 모드에서 별도로 정리하고 적용 직전에도 검증해야 합니다.

@@ -901,6 +901,9 @@ namespace Lilly.Framework.UI
                 }
             }
 
+            if (context?.Host is IEquipmentSettingsWorktableFilter filter)
+                worktables.RemoveAll(table => !filter.IsWorktableAllowed(table));
+
             worktables = worktables
                 .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
                 .ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase)
