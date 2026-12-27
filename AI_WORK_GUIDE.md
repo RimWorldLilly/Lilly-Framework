@@ -13,6 +13,8 @@
 - 목적: 장비·의류 공통 설정 모델, 탭별 독립 적용 UI, Def 적용 및 선택적 호스트 탭 확장 제공
 - 상태: 공통 프리셋 / 템플릿 / 백업, Modify / Clone 유틸리티 및 ApparelAppearance API 구현. RimWorld 실제 실행 및 EDP / Clothes 통합 미검증.
 
+외부 모드가 자체 소유 ThingDef 한두 개만 공통 탭으로 편집하는 요구는 [Focused Host 설계](plan.md)의 REQ-27을 따른다. 제작 작업대 선택은 RecipeWorktables 탭으로 recipeMaker.recipeUsers와 implied RecipeDef를 동기화하는 기능이며, 맵에 설치된 작업대의 BillStack에 Bill을 자동으로 추가하는 기능이 아니다. REQ-27의 전용 편의 API는 아직 계획 단계이므로 구현되었다고 가정하지 않는다.
+
 공통 탭은 EquipmentSettingsProfile.DisabledTabIds로 일괄 적용 포함 여부를 저장한다. 현재 탭 적용은 이전에 적용된 탭의 기능 마스크와 현재 탭을 합쳐 복원하며, 활성 탭 일괄 적용은 각 대상 프로필의 포함 상태를 기준으로 다시 계산한다. 직접 IEquipmentSettingsHost를 구현하는 호스트는 IEquipmentSettingsTabApplyHost 지원 여부와 적용 후처리 경로를 함께 확인한다.
 
 작업 시작 시 루트 README.md 전체, 이 파일, [RimWorldModBase 공통 개발 지침](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)을 읽는다. Framework API를 소비 모드에 통합할 때는 [Skills/README.md](Skills/README.md)와 [소비 모드 통합 가이드](Skills/INTEGRATION_GUIDE.md)를 먼저 읽고, 해당 기능의 SKILL.md 및 실제 Source 구현을 확인한다.
