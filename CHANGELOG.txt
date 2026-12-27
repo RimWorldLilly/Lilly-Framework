@@ -2,6 +2,11 @@ v1.1.160
 - [문서/호환성] 소비 모드별 실제 Framework API 사용 등록부와 API 변경 영향 확인 절차 추가
 - [문서/통합] 소비 모드 통합 시 Consumers 등록 파일 작성·갱신을 필수 절차로 지정
 
+v1.1.161
+- [개선/UI] 충분한 가로 너비에서는 현재 탭 도구, 프리셋 지정, 적용 작업을 하단 한 줄에 배치하고 좁은 창에서만 두 줄로 전환
+- [추가/적용 취소] 적용 취소 버튼과 IEquipmentSettingsApplyCancellationHost API를 추가해 Modify 호스트의 원본 Def 스냅샷 복원 지원
+- [저장] 적용 취소는 프리셋 및 프로필 편집값을 변경하지 않음
+
 v1.1.159
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

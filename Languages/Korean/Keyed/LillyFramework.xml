@@ -22,6 +22,9 @@
   <LillyFramework_ApplyCurrentTabTooltip>현재 탭을 추가 적용합니다. 이전에 적용한 다른 탭의 변경 사항은 유지됩니다.</LillyFramework_ApplyCurrentTabTooltip>
   <LillyFramework_ApplyEnabledTabs>활성 탭 일괄 적용</LillyFramework_ApplyEnabledTabs>
   <LillyFramework_ApplyEnabledTabsTooltip>우클릭한 탭의 체크 목록에서 선택한 공통 탭만 다시 적용합니다. 체크 해제된 탭의 이전 변경 사항은 원본으로 복원됩니다.</LillyFramework_ApplyEnabledTabsTooltip>
+  <LillyFramework_CancelApply>적용 취소</LillyFramework_CancelApply>
+  <LillyFramework_CancelApplyTooltip>프레임워크가 원본 스냅샷을 보관한 대상 Def의 적용 변경을 취소하고 원본으로 복원합니다. 프로필과 프리셋 설정값은 유지됩니다.</LillyFramework_CancelApplyTooltip>
+  <LillyFramework_ApplyCancelled>{0}개 대상의 적용 변경을 취소하고 원본 Def를 복원했습니다. 설정값은 유지됩니다.</LillyFramework_ApplyCancelled>
   <LillyFramework_ApplyStatus>선택 대상: {0}개 | 체크된 탭: {1}개</LillyFramework_ApplyStatus>
   <LillyFramework_CurrentTabApplyComplete>{0} 탭을 {1}개 대상에 적용했습니다. 이전에 적용한 다른 탭은 유지됩니다.</LillyFramework_CurrentTabApplyComplete>
   <LillyFramework_EnabledTabsApplyComplete>활성화된 탭 설정을 {0}개 대상에 적용했습니다.</LillyFramework_EnabledTabsApplyComplete>

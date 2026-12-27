@@ -50,6 +50,13 @@ namespace Lilly.Framework.Integration
         void OnEquipmentSettingsWindowClosing();
     }
 
+    /// <summary>Optional interface for hosts that can restore original runtime Def snapshots.</summary>
+    public interface IEquipmentSettingsApplyCancellationHost
+    {
+        bool HasAppliedChanges { get; }
+        int CancelAppliedChanges();
+    }
+
     /// <summary>Optional interface for hosts that support per-tab application.</summary>
     public interface IEquipmentSettingsTabApplyHost
     {
@@ -61,7 +68,7 @@ namespace Lilly.Framework.Integration
     /// Base for in-place modification hosts. It restores the original Def snapshot before every apply.
     /// Override ApplyTargets for cloned Defs or custom recipe-generation workflows.
     /// </summary>
-    public abstract class EquipmentSettingsHostBase : IEquipmentSettingsHost, IEquipmentSettingsTabApplyHost
+    public abstract class EquipmentSettingsHostBase : IEquipmentSettingsHost, IEquipmentSettingsTabApplyHost, IEquipmentSettingsApplyCancellationHost
     {
         private readonly HashSet<ThingDef> previouslyAppliedTargets = new HashSet<ThingDef>();
         private readonly Dictionary<ThingDef, EquipmentSettingsFeatures> appliedFeaturesByTarget =
@@ -77,6 +84,34 @@ namespace Lilly.Framework.Integration
         public virtual IEnumerable<EquipmentSettingsTab> GetCustomTabs()
         {
             return Enumerable.Empty<EquipmentSettingsTab>();
+        }
+
+        public bool HasAppliedChanges => previouslyAppliedTargets.Count > 0;
+
+        /// <summary>
+        /// Restores every target modified through this base host to its original runtime snapshot.
+        /// The settings profile is deliberately left unchanged so the user can edit and re-apply it.
+        /// </summary>
+        public virtual int CancelAppliedChanges()
+        {
+            List<ThingDef> targets = previouslyAppliedTargets
+                .Where(target => target != null).ToList();
+            int restoredCount = 0;
+
+            foreach (ThingDef target in targets)
+            {
+                if (EquipmentDefSnapshotManager.Restore(target))
+                {
+                    EquipmentSettingsApplier.SynchronizeImpliedRecipes(target);
+                    restoredCount++;
+                }
+
+                previouslyAppliedTargets.Remove(target);
+                appliedFeaturesByTarget.Remove(target);
+            }
+
+            EquipmentSettingsApplier.RefreshSharedCaches(targets);
+            return restoredCount;
         }
 
         public void ApplyTargetsForTab(IReadOnlyList<ThingDef> targets, string tabId)

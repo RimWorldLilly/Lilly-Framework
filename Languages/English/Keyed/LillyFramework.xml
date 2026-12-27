@@ -22,6 +22,9 @@
   <LillyFramework_ApplyCurrentTabTooltip>Apply only the current tab while preserving changes from tabs applied earlier.</LillyFramework_ApplyCurrentTabTooltip>
   <LillyFramework_ApplyEnabledTabs>Apply enabled tabs</LillyFramework_ApplyEnabledTabs>
   <LillyFramework_ApplyEnabledTabsTooltip>Reapply only common tabs checked in the tab checklist opened by right-clicking a tab. Changes from unchecked tabs are restored to their original values.</LillyFramework_ApplyEnabledTabsTooltip>
+  <LillyFramework_CancelApply>Cancel apply</LillyFramework_CancelApply>
+  <LillyFramework_CancelApplyTooltip>Restores target Defs with saved original snapshots and keeps the current profile and preset values unchanged.</LillyFramework_CancelApplyTooltip>
+  <LillyFramework_ApplyCancelled>Cancelled applied changes and restored original Defs for {0} targets. Settings values were kept.</LillyFramework_ApplyCancelled>
   <LillyFramework_ApplyStatus>Selected targets: {0} | Checked tabs: {1}</LillyFramework_ApplyStatus>
   <LillyFramework_CurrentTabApplyComplete>Applied {0} to {1} targets. Previously applied tabs were preserved.</LillyFramework_CurrentTabApplyComplete>
   <LillyFramework_EnabledTabsApplyComplete>Applied enabled tab settings to {0} targets.</LillyFramework_EnabledTabsApplyComplete>
