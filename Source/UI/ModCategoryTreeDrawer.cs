@@ -899,6 +899,7 @@ namespace Lilly.Framework.UI
                             state.SetCategoryExpanded(row.Key, true);
                             SoundDefOf.TabOpen.PlayOneShotOnCamera(null);
                         }
+                        state.CategoryScroll = Vector2.zero;
                         state.ItemScroll = Vector2.zero;
                     }
                 }
