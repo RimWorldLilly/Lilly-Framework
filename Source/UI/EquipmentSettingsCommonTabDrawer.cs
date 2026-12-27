@@ -183,6 +183,8 @@ namespace Lilly.Framework.UI
                 stat.category == null ? null : BuildStatCategoryEntries(stat.category), stat)).ToList();
             List<string> activeStats = items.Where(item => IsStatConfigured((StatDef)item.Source))
                 .Select(item => item.Key).ToList();
+            bool hasStatCategories = items.Any(item => ((StatDef)item.Source).category != null);
+            bool compactStatRows = EstimateStatsCellWidth(rect.width, hasStatCategories) < 168f;
 
             DrawSelectionRows(
                 new Rect(rect.x, y, rect.width, Mathf.Max(0f, rect.height - (y - rect.y))),
@@ -202,15 +204,15 @@ namespace Lilly.Framework.UI
 
                     float cellX = itemRect.x + labelWidth;
                     DrawStatCell(new Rect(cellX, itemRect.y, cellWidth, itemRect.height),
-                        profile.StatBases, stat.defName, "Base", comparisonDef, stat);
+                        profile.StatBases, stat.defName, "Base", comparisonDef, stat, compactStatRows);
                     cellX += cellWidth;
                     DrawStatCell(new Rect(cellX, itemRect.y, cellWidth, itemRect.height),
-                        profile.StatFactors, stat.defName, "Factor", comparisonDef, stat);
+                        profile.StatFactors, stat.defName, "Factor", comparisonDef, stat, compactStatRows);
                     cellX += cellWidth;
                     DrawStatCell(new Rect(cellX, itemRect.y, cellWidth, itemRect.height),
-                        profile.StatOffsets, stat.defName, "Offset", comparisonDef, stat);
+                        profile.StatOffsets, stat.defName, "Offset", comparisonDef, stat, compactStatRows);
                 },
-                itemRowHeight: 54f,
+                itemRowHeight: compactStatRows && comparisonDef != null ? 78f : 54f,
                 drawItemHeader: header =>
                 {
                     const float labelWidth = 180f;
@@ -222,6 +224,27 @@ namespace Lilly.Framework.UI
                 },
                 showBulkActions: false,
                 showStatusFilterButtons: true);
+        }
+
+        private static float EstimateStatsCellWidth(float selectionWidth, bool hasCategoryColumn)
+        {
+            const float gap = 5f;
+            float modWidth = Mathf.Clamp(selectionWidth * 0.22f, 112f, 220f);
+            float categoryWidth = hasCategoryColumn
+                ? Mathf.Clamp(selectionWidth * 0.30f, 145f, 290f)
+                : 0f;
+            int navigationColumns = hasCategoryColumn ? 2 : 1;
+            float totalGaps = navigationColumns * gap;
+            float navigationWidth = modWidth + categoryWidth;
+            float maximumNavigationWidth = Mathf.Max(
+                0f, selectionWidth - Mathf.Min(190f, selectionWidth) - totalGaps);
+            if (navigationWidth > maximumNavigationWidth && navigationWidth > 0f)
+                navigationWidth *= maximumNavigationWidth / navigationWidth;
+
+            float itemPanelWidth = Mathf.Max(0f,
+                selectionWidth - navigationWidth - totalGaps);
+            float itemViewWidth = Mathf.Max(0f, itemPanelWidth - 8f - 16f);
+            return Mathf.Max(0f, (itemViewWidth - 180f - 8f) / 3f);
         }
 
         private static ThingDef ResolveComparisonDef(EquipmentSettingsProfile profile)
@@ -256,15 +279,16 @@ namespace Lilly.Framework.UI
 
         private static void DrawStatCell(
             Rect rect, List<EquipmentStatValue> entries, string statDefName, string key,
-            ThingDef comparisonDef, StatDef stat)
+            ThingDef comparisonDef, StatDef stat, bool compact)
         {
             EquipmentStatValue entry = entries.FirstOrDefault(item => item.StatDefName == statDefName);
             EquipmentStatMode mode = entry?.Mode ?? EquipmentStatMode.KeepOriginal;
             float availableWidth = Mathf.Max(0f, rect.width - 6f);
-            const float modeWidth = 84f;
-            const float valueWidth = 76f;
-            float rowY = rect.y + 3f;
-            Rect modeRect = new Rect(rect.x + 2f, rowY, modeWidth, 22f);
+            float modeWidth = compact ? Mathf.Min(72f, availableWidth) : 84f;
+            float valueWidth = compact ? Mathf.Min(72f, availableWidth) : 76f;
+            float modeY = rect.y + (compact ? 2f : 3f);
+            float valueY = compact ? rect.y + 27f : modeY;
+            Rect modeRect = new Rect(rect.x + 2f, modeY, modeWidth, 22f);
             if (Widgets.ButtonText(modeRect, ModeLabel(mode)))
             {
                 mode = (EquipmentStatMode)(((int)mode + 1)
@@ -278,7 +302,9 @@ namespace Lilly.Framework.UI
             }
             TooltipHandler.TipRegion(modeRect, ModeTooltip(mode));
 
-            Rect valueRect = new Rect(modeRect.xMax + 4f, rowY, valueWidth, 22f);
+            Rect valueRect = compact
+                ? new Rect(rect.x + 2f, valueY, valueWidth, 22f)
+                : new Rect(modeRect.xMax + 4f, valueY, valueWidth, 22f);
             if (mode == EquipmentStatMode.SetValue)
             {
                 string bufferKey = "Stat:" + statDefName + ":" + key;
@@ -298,7 +324,7 @@ namespace Lilly.Framework.UI
                 GUI.color = Color.white;
             }
 
-            Rect compareRect = new Rect(rect.x + 3f, rect.y + 30f,
+            Rect compareRect = new Rect(rect.x + 3f, rect.y + (compact ? 53f : 30f),
                 Mathf.Max(0f, rect.width - 6f), 18f);
             if (comparisonDef != null)
             {
@@ -829,7 +855,7 @@ namespace Lilly.Framework.UI
         {
             float y = rect.y;
             DrawModeAndSearchRow(rect, ref y, "ApparelLayerDef",
-                () => profile.ApparelLayerMode, value => profile.ApparelLayerMode,
+                () => profile.ApparelLayerMode, value => profile.ApparelLayerMode = value,
                 "ApparelLayers", context, out string search);
             cachedApparelLayers ??= DefDatabase<ApparelLayerDef>.AllDefsListForReading
                 .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
