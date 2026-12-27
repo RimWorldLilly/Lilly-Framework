@@ -56,6 +56,7 @@
 | REQ-24 | ThingCategoryDef 계층 유틸리티 | 조상 확장, 지역화된 경로, 하위 카테고리 판별 및 순환 참조 방지 | [x] |
 | REQ-25 | Storyteller 공통 설정 | StorytellerDef 복제·컴포넌트 레이아웃·스칼라 override·런타임 Def 등록 공통 API | [x] |
 | REQ-26 | 탭별 독립 적용 | 탭별 포함 상태 저장, 현재 탭 단독 적용 시 기존 적용 탭 보존, 활성 탭 일괄 적용 시 제외 탭 원본 복원 | [~] |
+| REQ-27 | 외부 모드 소유 Def 전용 Focused Host | 소비 모드가 소유한 단일/소수 ThingDef만 대상으로 TargetPicker 없이 지정 공통 탭(예: RecipeWorktables)을 열고, 소비 모드 ModSettings에 프로필을 저장하며 PackageId 소유권을 검증 | [ ] |
 
 ## 3. 초기 구현 산출물
 
@@ -99,6 +100,7 @@
 | TASK-36 | 소비 모드 AI를 위한 기능별 SKILL.md, API 색인 및 통합 가이드 작성; 오래된 Bill API 미구현 안내 교정 | [x] |
 | TASK-37 | 공통 선택 탭의 목록별 활성/비활성 필터와 모드·카테고리·항목 열 통합 | [x] |
 | TASK-38 | EDP 제작 재료 탭의 카테고리 계층 UI를 공통 ModCategoryTreeDrawer API로 분리하고 Framework 공통 탭에서 재사용 | [~] |
+| TASK-39 | 외부 모드가 자체 Def를 직접 편집하도록 단일/소수 대상용 EquipmentSettingsFocusedHost API 설계·구현 및 선택적 통합 가이드 추가 | [ ] |
 
 ## 4. 설계
 
@@ -121,6 +123,24 @@
 - EquipmentRecipeUtilities: 기존 implied / explicit RecipeDef의 작업대 사용자 일괄 등록.
 - 후속 예정 Bill 기본값 API: 새 Bill에만 RepeatCount / TargetCount / Forever 기본값 적용. recipeUsers 연결과는 별도 기능이며 현재 미구현.
 - ApparelAppearance: 별도 기능 플래그 아래 CompColorable / body render / ingredient color 옵션.
+
+
+
+### 외부 모드 소유 Def 전용 Focused Host 설계 (REQ-27)
+
+목표는 소비 모드의 자체 Mod Options에서 Lilly Framework 공통 설정 창을 열되, 다른 모드의 장비/의류 전체를 편집하는 프리셋 창과 분리해 **소비 모드가 소유한 단일 또는 소수 ThingDef만** 대상으로 다루는 것이다.
+
+- 호스트는 소비 모드의 ModSettings 안에 EquipmentSettingsProfile을 저장한다. Framework는 소비 모드의 프로필 소유권이나 저장 경로를 가져오지 않는다.
+- 호스트의 GetTargets()는 허용한 Def만 반환한다. DefName 단독이 아니라 PackageId + DefName을 확인해 다른 모드의 동명 Def가 대상에 포함되지 않게 한다.
+- TargetPicker를 기본적으로 비활성화한다. 대상 선택 UI 없이 GetTargets()에서 반환한 Def 전체를 곧바로 설정 창의 적용 대상으로 사용한다.
+- EnabledFeatures는 필요한 탭만 켠다. 제작 작업대 선택만 필요한 경우 EquipmentSettingsFeatures.RecipeWorktables만 사용한다. 추가로 CraftingMaterials / CraftingOptions 등이 필요할 때만 해당 기능을 명시적으로 추가한다.
+- RecipeWorktables 적용은 대상 ThingDef.recipeMaker.recipeUsers를 선택한 작업대 Def 목록으로 변경하고, 기존 implied RecipeDef 및 관련 캐시를 동기화한다.
+- **작업대 선택과 배치된 작업대의 BillStack 편집은 별개다.** 이 탭은 해당 레시피를 어느 작업대 종류에서 제작할 수 있는지 결정한다. 맵에 설치된 모든 작업대에 Bill을 자동 생성·삭제하거나 재등록하지 않는다. Bill 자동 추가는 별도 요구가 명확할 때만 소비 모드 소유 정책으로 구현한다.
+- 전용 작업대가 기본값인 소비 모드는 XML의 recipeUsers에 자기 작업대를 유지한다. Framework 설정 창을 열지 않거나 Framework가 설치되지 않은 환경에서도 기본 제작 기능이 동작해야 한다. 선택적 Framework UI가 추가되더라도 기본 레시피 경로를 대체하지 않는다.
+- Focused Host는 기존 EquipmentSettingsHostBase의 Modify 스냅샷/복원, EquipmentSettingsApplier, EquipmentSettingsWindow를 재사용한다. 반복되는 delegate/target 검증 코드를 줄이는 EquipmentSettingsFocusedHost 또는 동등한 공개 진입점을 공통 API로 제공한다.
+- 이 기능은 Framework 공통 API 설계만 담당한다. 특정 소비 모드의 DefName, UI 버튼, 선택적 어셈블리 로딩 및 설정 마이그레이션은 소비 모드 통합 범위로 남긴다.
+
+현재 구현된 IEquipmentSettingsHost + EquipmentSettingsHostBase 조합으로도 같은 형태의 호스트를 직접 작성할 수 있다. REQ-27의 추가 산출물은 이를 더 간단하고 일관되게 제공하는 공통 Focused Host API와 그 계약/검증이다. 이 설계 단계에서는 기존 API나 소비 모드 코드를 변경하지 않는다.
 
 ### 탭 배치 규칙
 - First: 모든 공통 탭 앞.
