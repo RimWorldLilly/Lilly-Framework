@@ -207,16 +207,17 @@ Find.WindowStack.Add(new EquipmentSettingsWindow(new FocusedRecipeHost(mod)));
 
 ### 다른 창에서 재사용하는 모드 / 카테고리 계층 선택기
 
-공통 선택 목록의 모드·카테고리 탐색은 독립 공개 UI 컴포넌트인 `Lilly.Framework.UI.ModCategoryTreeDrawer`를 사용합니다. EDP 제작 재료 탭처럼 왼쪽 카테고리 창에 계층을 들여쓰기하여 표시하고, 선택한 부모 카테고리의 모든 하위 항목을 오른쪽 목록에 표시합니다. 모드 열은 별도 탐색 열로 앞에 배치됩니다. 카테고리를 여러 단계로 전환하는 버튼을 만들거나 소비 모드마다 계단식 UI를 다시 구현하지 않습니다.
+공통 선택 목록의 모드·카테고리 탐색은 독립 공개 UI 컴포넌트인 `Lilly.Framework.UI.ModCategoryTreeDrawer`를 사용합니다. EDP 제작 재료 탭처럼 왼쪽 카테고리 창에 부모·자식 트리를 표시하고, 선택한 부모 카테고리의 모든 하위 항목을 오른쪽 목록에 표시합니다. 가지가 있는 카테고리는 바닐라 Reveal/Collapse 화살표로 접고 펼칩니다. 모드 열은 별도 탐색 열로 앞에 배치됩니다. 카테고리를 여러 단계로 전환하는 버튼을 만들거나 소비 모드마다 트리 UI를 다시 구현하지 않습니다. 독립 창/탭에서 사용하는 전체 API는 [Category tree picker SKILL](../category-tree-picker/SKILL.md)을 참조합니다.
 
 주요 API:
 - `ModCategoryTreeNode(key, label, parentKey)`: 임의의 카테고리 트리 노드. 부모는 `parentKey`로 연결합니다.
 - `ModCategoryTreeItem<TValue>`: 항목의 안정 키, 표시 이름, 모드 키/이름, 값, 카테고리 키, 검색용 문자열을 전달합니다.
-- `ModCategoryTreeState`: 검색문, 활성 상태 필터, 선택된 모드/카테고리 및 각 열의 스크롤을 보관합니다. 반드시 창별 필드로 하나씩 생성합니다. `sourceItems`와 `sourceCategories`를 동일한 `List` 인스턴스로 유지하면 정렬·카테고리 조회·기본 탐색 데이터를 상태별로 캐시합니다.
+- `ModCategoryTreeState`: 검색문, 활성 상태 필터, 선택된 모드/카테고리, 각 열의 스크롤 및 접힌 카테고리 키를 보관합니다. 반드시 독립 선택기마다 필드로 하나씩 생성합니다. 기본은 모두 펼침이고 `CollapsedCategoryKeys`에 들어간 키만 접힙니다. `sourceItems`와 `sourceCategories`를 동일한 `List` 인스턴스로 유지하면 정렬·카테고리 조회·기본 탐색 데이터를 상태별로 캐시합니다.
 - `ModCategoryTreeFactory.FromThingCategories`: ThingCategoryDef 목록과 조상으로 계층 노드를 자동 생성합니다. Vanilla Root는 탐색 트리에서 제외합니다.
 - `ModCategoryTreeFactory.GetThingCategoryKeys`: 항목에 직접 연결된 ThingCategoryDef의 안정 키를 반환합니다.
 - `ModCategoryTreeDrawer.DrawSearchAndFilter`: 검색과 전체 / 활성화됨 / 비활성화됨 필터 UI를 그립니다.
-- `ModCategoryTreeDrawer.Draw`: 모드 / 계층 카테고리 / 항목의 3열 UI를 렌더링합니다. 항목 선택, 그룹 선택 개수, 현재 표시 결과 전체 선택/해제, 사용자 지정 항목 행을 지원합니다.
+- `ModCategoryTreeDrawer.Draw`: 모드 / 계층 카테고리 / 항목의 3열 UI를 렌더링합니다. `showModColumn: false`로 카테고리 / 항목 2열을 구성할 수 있습니다. 항목 선택, 그룹 선택 개수, 현재 표시 결과 전체 선택/해제, 사용자 지정 항목 행을 지원합니다.
+- `SetCategoryExpanded`, `IsCategoryExpanded`, `SetAllCategoriesExpanded`는 접힘 상태를 관리합니다. 검색 중에는 일치하는 조상 경로를 임시 확장하며 접힘 설정 자체는 보존합니다.
 - 재사용 중인 `List`의 내부 항목을 수정했다면 다음 `Draw` 전에 `state.InvalidateDataCache()`를 호출합니다. 새로운 `List` 인스턴스를 전달하면 캐시는 자동으로 다시 만들어집니다.
 
 예시:
