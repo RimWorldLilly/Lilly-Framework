@@ -1,0 +1,208 @@
+{
+  "$schema": "./consumer.schema.json",
+  "displayName": "Lilly-Random-Apparel",
+  "packageId": "Lilly.RandomApparel",
+  "repository": "https://github.com/RimWorldLilly/Lilly-Random-Apparel",
+  "status": "active",
+  "framework": {
+    "packageId": "Lilly.Framework",
+    "lastVerifiedVersion": ""
+  },
+  "apis": [
+    {
+      "symbol": "Lilly.Framework.Integration.EquipmentSettingsPresetHostBase",
+      "members": [
+        "WindowTitle",
+        "Content",
+        "PresetLibrary",
+        "EnabledFeatures",
+        "GetCustomTabs()",
+        "GetTargets()",
+        "WriteSettings()"
+      ],
+      "usage": "랜덤 의류 Def 전용 공통 장비 설정 호스트를 구현하고 프리셋 적용·저장 경로를 Framework에 연결합니다.",
+      "callSiteFiles": [
+        "Source/Integration/RandomApparelFrameworkSettingsHost.cs",
+        "Source/LillyRandomApparelMod.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Integration.IEquipmentSettingsWindowLifecycleHost",
+      "members": [
+        "OnEquipmentSettingsWindowOpened()",
+        "OnEquipmentSettingsWindowClosing()"
+      ],
+      "usage": "공통 설정 창이 열리고 닫힐 때 텍스처 풀 편집용 임시 상태를 초기화합니다.",
+      "callSiteFiles": [
+        "Source/Integration/RandomApparelFrameworkSettingsHost.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Integration.IEquipmentSettingsWorktableProvider",
+      "members": [
+        "GetAdditionalWorktables()"
+      ],
+      "usage": "랜덤 의류 전용 재봉 작업대를 공통 작업대 선택 목록에 추가합니다.",
+      "callSiteFiles": [
+        "Source/Integration/RandomApparelFrameworkSettingsHost.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Integration.IEquipmentSettingsTargetPickerProvider",
+      "members": [
+        "GetTargetPickerTargets()",
+        "SelectAllTargetsByDefault"
+      ],
+      "usage": "프리셋 연결 후보와 실제 설정 적용 대상을 분리하고 최초 전체 선택 정책을 지정합니다.",
+      "callSiteFiles": [
+        "Source/Integration/RandomApparelFrameworkSettingsHost.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.UI.EquipmentSettingsWindow",
+      "members": [
+        "constructor(host)"
+      ],
+      "usage": "랜덤 의류 공통 설정 및 프리셋 창을 생성합니다.",
+      "callSiteFiles": [
+        "Source/LillyRandomApparelMod.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.UI.EquipmentSettingsTab",
+      "members": [
+        "constructor"
+      ],
+      "usage": "텍스처 풀 편집기를 공통 설정 창의 사용자 정의 탭으로 추가합니다.",
+      "callSiteFiles": [
+        "Source/Integration/RandomApparelFrameworkSettingsHost.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.UI.EquipmentSettingsTabPlacement",
+      "members": [
+        "After"
+      ],
+      "usage": "사용자 정의 텍스처 풀 탭을 RecipeWorktables 탭 뒤에 배치합니다.",
+      "callSiteFiles": [
+        "Source/Integration/RandomApparelFrameworkSettingsHost.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.UI.EquipmentSettingsTabIds",
+      "members": [
+        "RecipeWorktables"
+      ],
+      "usage": "사용자 정의 탭의 삽입 기준으로 공통 RecipeWorktables 탭 ID를 사용합니다.",
+      "callSiteFiles": [
+        "Source/Integration/RandomApparelFrameworkSettingsHost.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.UI.EquipmentSettingsContext",
+      "members": [
+        "callback parameter type"
+      ],
+      "usage": "사용자 정의 탭 그리기 콜백의 공통 컨텍스트 인자 타입으로 사용합니다.",
+      "callSiteFiles": [
+        "Source/Integration/RandomApparelFrameworkSettingsHost.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.EquipmentSettingsFeatures",
+      "members": [
+        "Stats",
+        "RecipeWorktables",
+        "TargetPicker"
+      ],
+      "usage": "공통 설정 창에 스탯, 제작 작업대, 적용 대상 선택 기능을 활성화합니다.",
+      "callSiteFiles": [
+        "Source/Integration/RandomApparelFrameworkSettingsHost.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentPresetLibrary",
+      "members": [
+        "EnsureDefaults()",
+        "ActivePresetId",
+        "GetDefaultPreset()"
+      ],
+      "usage": "프리셋 라이브러리를 ModSettings에 저장하고 활성·기본 프리셋을 읽어 설정과 마이그레이션을 처리합니다.",
+      "callSiteFiles": [
+        "Source/Integration/RandomApparelFrameworkSettingsHost.cs",
+        "Source/LillyRandomApparelMod.cs",
+        "Source/RandomApparelSettings.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentSettingsProfile",
+      "members": [
+        "StatBases",
+        "StatFactors",
+        "StatOffsets",
+        "RecipeUserMode",
+        "RecipeUserDefNames"
+      ],
+      "usage": "기존 랜덤 의류 스탯 설정을 공통 프로필에 마이그레이션하고 기본 작업대를 설정합니다.",
+      "callSiteFiles": [
+        "Source/LillyRandomApparelMod.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentStatValue",
+      "members": [
+        "constructor",
+        "StatDefName",
+        "Mode",
+        "Value"
+      ],
+      "usage": "기존 활성화된 스탯 항목을 Framework 프로필의 스탯 값 모델로 변환합니다.",
+      "callSiteFiles": [
+        "Source/LillyRandomApparelMod.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentStatMode",
+      "members": [
+        "KeepOriginal",
+        "SetValue"
+      ],
+      "usage": "마이그레이션 대상 스탯 항목에 값 지정 모드를 적용합니다.",
+      "callSiteFiles": [
+        "Source/LillyRandomApparelMod.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentRecipeUserMode",
+      "members": [
+        "KeepOriginal",
+        "Replace"
+      ],
+      "usage": "기본 프리셋에 랜덤 의류 전용 재봉 작업대를 설정합니다.",
+      "callSiteFiles": [
+        "Source/LillyRandomApparelMod.cs"
+      ],
+      "required": true
+    }
+  ],
+  "verification": {
+    "build": "not-run",
+    "runtime": "not-run",
+    "lastChecked": "2026-12-27"
+  },
+  "notes": "main 브랜치의 Source/LillyRandomApparel.csproj가 Lilly.Framework.dll을 참조하고 About/About.xml이 Lilly.Framework를 필수 의존성으로 선언합니다. 직접 구현한 Framework 호스트, 확장 인터페이스, 탭 콜백 및 프리셋 모델 참조를 등록했습니다. 이 등록 작업에서는 소비 모드 빌드와 RimWorld 런타임 테스트를 실행하지 않았으므로 Framework 버전 검증값은 비워 두었습니다."
+}

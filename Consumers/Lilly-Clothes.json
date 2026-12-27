@@ -1,0 +1,308 @@
+{
+  "$schema": "./consumer.schema.json",
+  "displayName": "Lilly-Clothes",
+  "packageId": "Lilly.Clothes",
+  "repository": "https://github.com/RimWorldLilly/Lilly-Clothes",
+  "status": "active",
+  "framework": {
+    "packageId": "Lilly.Framework",
+    "lastVerifiedVersion": ""
+  },
+  "apis": [
+    {
+      "symbol": "Lilly.Framework.Integration.EquipmentSettingsPresetHostBase",
+      "members": [
+        "WindowTitle",
+        "Content",
+        "PresetLibrary",
+        "EnabledFeatures",
+        "GetTargets()",
+        "ApplyTargets(IReadOnlyList<ThingDef>)",
+        "WriteSettings()"
+      ],
+      "usage": "모드 소유 의류 Def를 대상으로 공통 장비 설정 및 프리셋 호스트를 구현하고 실제 설정을 적용합니다.",
+      "callSiteFiles": [
+        "Source/LillyClothesFrameworkSettingsHost.cs",
+        "Source/LillyClothesMod.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.UI.EquipmentSettingsWindow",
+      "members": [
+        "constructor(host)"
+      ],
+      "usage": "공통 장비 설정 UI 창을 생성합니다.",
+      "callSiteFiles": [
+        "Source/LillyClothesMod.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.EquipmentSettingsFeatures",
+      "members": [
+        "Apparel",
+        "ApparelAppearance"
+      ],
+      "usage": "공통 UI에서 의류 설정 및 외형 설정 기능을 활성화합니다.",
+      "callSiteFiles": [
+        "Source/LillyClothesFrameworkSettingsHost.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Application.EquipmentSettingsApplier",
+      "members": [
+        "RefreshSharedCaches(...)"
+      ],
+      "usage": "의류 Def 설정 적용 후 공유 렌더링 및 장비 캐시를 갱신합니다.",
+      "callSiteFiles": [
+        "Source/LillyClothesFrameworkSettingsHost.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentPresetLibrary",
+      "members": [
+        "EnsureDefaults()",
+        "Categories",
+        "Presets",
+        "DefaultPresetId",
+        "ActivePresetId",
+        "TargetAssignments",
+        "SharedTemplates"
+      ],
+      "usage": "Framework 프리셋 라이브러리를 ModSettings에 보관하고 기존 의류 프리셋·대상 할당·탭 템플릿·목록 템플릿·스탯 템플릿을 마이그레이션합니다.",
+      "callSiteFiles": [
+        "Source/LillyClothesFrameworkSettingsHost.cs",
+        "Source/LillyClothesMod.cs",
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs",
+        "Source/LillyClothesSettings.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentSettingsProfile",
+      "members": [
+        "EnsureDefaults()",
+        "Name",
+        "StatBases",
+        "StatFactors",
+        "StatOffsets",
+        "ThingCategoryMode",
+        "ThingCategoryDefNames",
+        "TradeTagMode",
+        "TradeTags",
+        "CraftingCosts",
+        "RecipeUserMode",
+        "RecipeUserDefNames",
+        "ApparelTags",
+        "BodyPartGroupDefNames",
+        "ApparelLayerDefNames",
+        "LayerDrawOrders",
+        "CustomApparelLayers",
+        "RemoveCompColorable",
+        "HideBaseBodyWhenWorn",
+        "UseIngredientsForColor"
+      ],
+      "usage": "기존 Lilly-Clothes 의류 프리셋을 Framework의 공통 설정 프로필로 변환합니다.",
+      "callSiteFiles": [
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentPresetCategory",
+      "members": [
+        "constructor",
+        "Id",
+        "Name"
+      ],
+      "usage": "기존 프리셋 카테고리를 Framework 카테고리 모델로 변환합니다.",
+      "callSiteFiles": [
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentPresetDefinition",
+      "members": [
+        "constructor",
+        "Id",
+        "Description"
+      ],
+      "usage": "기존 의류 프리셋과 프로필을 Framework 프리셋 정의로 변환합니다.",
+      "callSiteFiles": [
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentPresetTargetAssignment",
+      "members": [
+        "constructor"
+      ],
+      "usage": "기존 대상 의류와 프리셋 연결을 PackageId 기반 Framework 대상 할당으로 변환합니다.",
+      "callSiteFiles": [
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentSettingsTemplate",
+      "members": [
+        "Id",
+        "Name",
+        "TabId",
+        "Snapshot"
+      ],
+      "usage": "기존 탭별 프리셋 템플릿을 Framework 탭 스냅샷 모델로 변환합니다.",
+      "callSiteFiles": [
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentSharedTemplateLibrary",
+      "members": [
+        "TabTemplates",
+        "ListTemplates",
+        "CommonStatTemplates"
+      ],
+      "usage": "탭·목록·공통 스탯 템플릿 컬렉션을 Framework 프리셋 라이브러리 내에 보관합니다.",
+      "callSiteFiles": [
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentNamedListTemplate",
+      "members": [
+        "Id",
+        "Name",
+        "ListType",
+        "Values"
+      ],
+      "usage": "기존 Def 및 태그 목록 프리셋을 Framework 명명 목록 템플릿으로 변환합니다.",
+      "callSiteFiles": [
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentCommonStatTemplate",
+      "members": [
+        "Id",
+        "Name",
+        "ClearOriginalStats",
+        "StatBases",
+        "StatFactors",
+        "StatOffsets"
+      ],
+      "usage": "기존 공통 스탯 프리셋을 Framework 공통 스탯 템플릿으로 변환합니다.",
+      "callSiteFiles": [
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentStatValue",
+      "members": [
+        "constructor",
+        "StatDefName",
+        "Mode",
+        "Value"
+      ],
+      "usage": "StatDef별 원본 유지·값 지정·원본 제거 상태를 Framework 스탯 모델로 변환합니다.",
+      "callSiteFiles": [
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentStatMode",
+      "members": [
+        "KeepOriginal",
+        "SetValue",
+        "RemoveOriginal"
+      ],
+      "usage": "기존 스탯 설정의 적용 모드를 Framework 열거형으로 매핑합니다.",
+      "callSiteFiles": [
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentCraftingCost",
+      "members": [
+        "constructor",
+        "ThingDefName",
+        "Count"
+      ],
+      "usage": "의류 제작 재료와 수량을 Framework 제작 비용 모델로 변환합니다.",
+      "callSiteFiles": [
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentRecipeUserMode",
+      "members": [
+        "KeepOriginal",
+        "Add",
+        "Replace",
+        "None"
+      ],
+      "usage": "기존 레시피 작업대 설정 모드를 Framework 작업대 모드로 매핑합니다.",
+      "callSiteFiles": [
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentListMode",
+      "members": [
+        "KeepOriginal",
+        "Add",
+        "Replace"
+      ],
+      "usage": "ThingCategory, Trade Tag, Apparel Tag, BodyPartGroup 및 ApparelLayer 목록 설정 모드를 Framework 열거형으로 매핑합니다.",
+      "callSiteFiles": [
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentLayerDrawOrderSetting",
+      "members": [
+        "constructor",
+        "ApparelLayerDefName",
+        "DrawOrder"
+      ],
+      "usage": "수동 의류 레이어 그리기 순서 설정을 Framework 모델로 변환합니다.",
+      "callSiteFiles": [
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Settings.EquipmentCustomApparelLayer",
+      "members": [
+        "DefName",
+        "Label",
+        "DrawOrder"
+      ],
+      "usage": "사용자 정의 의류 레이어 설정을 Framework 프로필에 변환합니다.",
+      "callSiteFiles": [
+        "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
+      ],
+      "required": true
+    }
+  ],
+  "verification": {
+    "build": "not-run",
+    "runtime": "not-run",
+    "lastChecked": "2026-12-27"
+  },
+  "notes": "main 브랜치의 Source/LillyClothes.csproj가 Lilly.Framework.dll을 참조하고 About/About.xml이 Lilly.Framework를 필수 의존성으로 선언합니다. API 호출 파일은 등록 당시 소스에서 확인했습니다. 이 등록 작업에서는 소비 모드 빌드와 RimWorld 런타임 테스트를 실행하지 않았으므로 Framework 버전 검증값은 비워 두었습니다."
+}

@@ -2,10 +2,25 @@
 
 이 디렉터리는 **Lilly Framework의 공개 API를 실제로 사용하는 다른 모드와 사용 지점**을 기록하는 중앙 등록부입니다. 목적은 Framework 업데이트 전에 영향받는 소비 모드를 찾아 API 호환성 파손을 예방하는 것입니다.
 
+## 현재 확인된 소비 모드
+
+아래 모드는 GitHub main 브랜치의 프로젝트 참조, About 의존성 선언 및 C# 호출부를 확인해 등록했습니다.
+
+| 모드 | PackageId | 실제 사용 API |
+|---|---|---|
+| [Lilly-Clothes](https://github.com/RimWorldLilly/Lilly-Clothes) | `Lilly.Clothes` | EquipmentSettingsPresetHostBase, EquipmentSettingsWindow, EquipmentPresetLibrary 및 프로필·템플릿 모델, EquipmentSettingsApplier |
+| [Lilly-Random-Apparel](https://github.com/RimWorldLilly/Lilly-Random-Apparel) | `Lilly.RandomApparel` | EquipmentSettingsPresetHostBase, 창 생명주기·작업대·TargetPicker 확장 인터페이스, 사용자 정의 탭, EquipmentPresetLibrary 및 스탯·작업대 모델 |
+
+두 모드 모두 프로젝트에서 `Lilly.Framework.dll`을 참조하고 `About/About.xml`에서 `Lilly.Framework`를 필수 의존성으로 선언합니다. 세부 API 멤버와 호출 소스 경로는 각각의 JSON 파일을 확인합니다.
+
+이 점검에서는 `Lilly-Bill-Presets`, `Lilly-Equipment-Def-Preset-Creator`, `Lilly-Custom-Storyteller`, `Lilly-Multi-Storyteller`, `Lilly-Apparel-Layer-Manager`, 수송·포장 관련 저장소 등도 확인했습니다. 현재 확인한 프로젝트 파일과 소스에서는 직접 Framework API 참조를 확인하지 못해 등록하지 않았습니다. 이후 Framework 참조가 추가되면 즉시 별도 JSON을 등록해야 합니다.
+
+등록 작업은 소스 참조 확인이며 소비 모드 빌드나 RimWorld 게임 내 검증을 수행했다는 뜻은 아닙니다. 따라서 현재 등록 파일의 Framework 검증 버전은 비워 두고 빌드·런타임 검증은 `not-run`으로 기록했습니다.
+
 ## 파일 규칙
 
 - 모드마다 JSON 파일 하나를 만듭니다: `Consumers/<모드명>.json`.
-- 파일명은 모드 저장소의 모드명으로 구분하기 쉽게 작성합니다. 정확한 식별자는 파일 안의 `packageId`를 사용합니다.
+- 파일명은 GitHub 저장소의 모드명으로 구분하기 쉽게 작성합니다. 정확한 식별자는 파일 안의 `packageId`를 사용합니다.
 - 새 파일을 만들 때는 [`_TEMPLATE.json`](_TEMPLATE.json)을 복사하고 필요 값을 모두 실제 값으로 교체합니다.
 - 등록 양식은 [`consumer.schema.json`](consumer.schema.json)을 기준으로 합니다.
 - 이 디렉터리가 Framework 호환성 확인을 위한 기준 등록부입니다. 같은 내용을 소비 모드 저장소에 별도 복제해 중복 관리하지 않습니다.
