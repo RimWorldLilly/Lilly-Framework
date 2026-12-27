@@ -1,3 +1,6 @@
+v1.1.162
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.160
 - [문서/호환성] 소비 모드별 실제 Framework API 사용 등록부와 API 변경 영향 확인 절차 추가
 - [문서/통합] 소비 모드 통합 시 Consumers 등록 파일 작성·갱신을 필수 절차로 지정
