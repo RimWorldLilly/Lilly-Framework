@@ -1,0 +1,88 @@
+{
+  "$schema": "./consumer.schema.json",
+  "displayName": "Colony Manager Redux",
+  "packageId": "Lilly.ColonyManagerRedux",
+  "repository": "https://github.com/RimWorldLilly/colony-manager-redux",
+  "status": "active",
+  "framework": {
+    "packageId": "Lilly.Framework",
+    "lastVerifiedVersion": "1.1.182"
+  },
+  "apis": [
+    {
+      "symbol": "Lilly.Framework.UI.ModCategoryTreeDrawer",
+      "members": [
+        "DrawSearchAndFilter(Rect, ModCategoryTreeState)",
+        "Draw<TValue>(...)"
+      ],
+      "usage": "Renders the mod / hierarchical ThingCategory / resource picker used for global production reserved-stock defaults and per-job ingredient overrides.",
+      "callSiteFiles": [
+        "Source/ColonyManagerRedux.Managers/Windows/Window_ReservedResourcePicker.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.UI.ModCategoryTreeFactory",
+      "members": [
+        "FromThingCategories(IEnumerable<ThingCategoryDef>)",
+        "GetThingCategoryKeys(IEnumerable<ThingCategoryDef>)"
+      ],
+      "usage": "Builds the category tree from actual ThingCategoryDef parent links, including ancestor categories.",
+      "callSiteFiles": [
+        "Source/ColonyManagerRedux.Managers/Windows/Window_ReservedResourcePicker.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.UI.ModCategoryTreeState",
+      "members": [
+        "ModCategoryTreeState()"
+      ],
+      "usage": "Owns search, mod/category navigation, selection filtering and scroll state for the resource picker.",
+      "callSiteFiles": [
+        "Source/ColonyManagerRedux.Managers/Windows/Window_ReservedResourcePicker.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.UI.ModCategoryTreeItem<ThingDef>",
+      "members": [
+        "ModCategoryTreeItem(...)"
+      ],
+      "usage": "Represents each storable ThingDef with its owning mod, category membership and stable key.",
+      "callSiteFiles": [
+        "Source/ColonyManagerRedux.Managers/Windows/Window_ReservedResourcePicker.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Core.DefIdentity",
+      "members": [
+        "GetKey(Def)"
+      ],
+      "usage": "Creates collision-safe PackageId|DefName selection keys for resources.",
+      "callSiteFiles": [
+        "Source/ColonyManagerRedux.Managers/Windows/Window_ReservedResourcePicker.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Core.DefSelectionUtility",
+      "members": [
+        "GetModGroupKey(Def)",
+        "GetModGroupLabel(Def)"
+      ],
+      "usage": "Groups resources under their owning mod in the framework picker.",
+      "callSiteFiles": [
+        "Source/ColonyManagerRedux.Managers/Windows/Window_ReservedResourcePicker.cs"
+      ],
+      "required": true
+    }
+  ],
+  "verification": {
+    "build": "not-run",
+    "runtime": "not-run",
+    "lastChecked": "2026-12-27"
+  },
+  "notes": "The framework API consumer was already present in the per-job reserved-resource picker. This integration reuses the same API for the global Mod Options reserved-stock list. The selected resource list is still owned and serialized by Colony Manager Redux; Lilly Framework owns only the common picker UI and navigation state."
+}
