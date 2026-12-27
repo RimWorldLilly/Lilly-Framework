@@ -829,8 +829,19 @@ namespace Lilly.Framework.UI
                 else
                     Widgets.DrawBoxSolidWithOutline(tabRect, new Color(0.13f, 0.15f, 0.18f, 1f), new Color(0.34f, 0.38f, 0.43f, 1f));
 
-                if (Widgets.ButtonInvisible(tabRect))
+                bool rightClickTab = host is IEquipmentSettingsTabApplyHost
+                    && Event.current.type == EventType.MouseDown
+                    && Event.current.button == 1
+                    && Mouse.IsOver(tabRect);
+                if (rightClickTab)
+                {
+                    Find.WindowStack.Add(new EquipmentTabApplyChecklistWindow(host, tabs));
+                    Event.current.Use();
+                }
+                else if (Widgets.ButtonInvisible(tabRect))
+                {
                     selectedTabId = tabs[i].Id;
+                }
 
                 Color old = GUI.color;
                 TextAnchor oldAnchor = Text.Anchor;
@@ -838,7 +849,10 @@ namespace Lilly.Framework.UI
                 Text.Anchor = TextAnchor.MiddleCenter;
                 Rect tabLabelRect = tabRect.ContractedBy(2f);
                 Widgets.Label(tabLabelRect, Text.ClampTextWithEllipsis(tabLabelRect, tabs[i].Label));
-                TooltipHandler.TipRegion(tabLabelRect, tabs[i].Label);
+                string tabTooltip = tabs[i].Label;
+                if (host is IEquipmentSettingsTabApplyHost)
+                    tabTooltip += "\n" + "LillyFramework_TabRightClickHint".Translate();
+                TooltipHandler.TipRegion(tabLabelRect, tabTooltip);
                 GUI.color = old;
                 Text.Anchor = oldAnchor;
             }
@@ -856,16 +870,6 @@ namespace Lilly.Framework.UI
             }
 
             float contentY = tabY + rows * tabHeight + (rows - 1) * tabGap + 5f;
-            bool showTabApplyToggle = selectedTab != null
-                && selectedTab.Id != EquipmentSettingsTabIds.TargetPicker
-                && EquipmentSettingsTabRegistry.CommonTabIds.Contains(selectedTab.Id)
-                && host is IEquipmentSettingsTabApplyHost;
-            if (showTabApplyToggle)
-            {
-                Rect applyToggleRect = new Rect(inner.x, contentY, 82f, 25f);
-                DrawTabApplyToggle(applyToggleRect, selectedTab);
-                contentY = applyToggleRect.yMax + 5f;
-            }
             Rect contentRect = new Rect(inner.x, contentY, inner.width,
                 Mathf.Max(60f, inner.yMax - contentY));
             if (!selectedTab.UseFrameworkScroll)
@@ -885,26 +889,6 @@ namespace Lilly.Framework.UI
             selectedTab.DrawContent(new Rect(0f, 0f, viewRect.width, viewRect.height), context);
             scrollByTab[selectedTab.Id] = scroll;
             Widgets.EndScrollView();
-        }
-
-        private void DrawTabApplyToggle(Rect rect, EquipmentSettingsTab tab)
-        {
-            if (tab == null
-                || tab.Id == EquipmentSettingsTabIds.TargetPicker
-                || !EquipmentSettingsTabRegistry.CommonTabIds.Contains(tab.Id)
-                || !(host is IEquipmentSettingsTabApplyHost))
-                return;
-
-            bool tabEnabled = host.Profile.IsTabEnabled(tab.Id);
-            if (Widgets.ButtonText(rect,
-                (tabEnabled ? "LillyFramework_TabApplyEnabledShort" : "LillyFramework_TabApplyDisabledShort").Translate()))
-            {
-                host.Profile.SetTabEnabled(tab.Id, !tabEnabled);
-                host.WriteSettings();
-            }
-            TooltipHandler.TipRegion(rect,
-                (tabEnabled ? "LillyFramework_TabApplyEnabledTooltip"
-                    : "LillyFramework_TabApplyDisabledTooltip").Translate());
         }
 
         private void DrawCurrentTabTemplateActions(Rect rect, EquipmentSettingsTab tab)

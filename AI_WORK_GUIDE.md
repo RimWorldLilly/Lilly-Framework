@@ -17,7 +17,7 @@
 
 공통 UI 배치 규칙: 모든 버튼·토글·필터·라벨 열·입력 필드는 고정 폭 또는 명시적인 최대 폭을 사용한다. 긴 버튼 문구는 짧게 표시하고 전체 설명은 툴팁으로 제공한다. 검색은 고정 폭의 검색 라벨 / 입력 / 필터 그룹으로 구성하며 한 줄 전체를 채우지 않는다. 설정 방식과 값 입력을 한 줄에 배치할 수 있으면 두 줄로 분리하지 않는다. 공통 탭별 저장·불러오기는 하단의 현재 탭 도구 모음만 사용하며 목록 내부의 중복 Save/Load 컨트롤을 만들지 않는다.
 
-공통 탭은 EquipmentSettingsProfile.DisabledTabIds로 일괄 적용 포함 여부를 저장한다. 현재 탭 적용은 이전에 적용된 탭의 기능 마스크와 현재 탭을 합쳐 복원하며, 활성 탭 일괄 적용은 각 대상 프로필의 포함 상태를 기준으로 다시 계산한다. 직접 IEquipmentSettingsHost를 구현하는 호스트는 IEquipmentSettingsTabApplyHost 지원 여부와 적용 후처리 경로를 함께 확인한다.
+공통 탭은 EquipmentSettingsProfile.DisabledTabIds로 일괄 적용 포함 여부를 저장한다. UI에서는 탭 상단에 적용 포함/제외 버튼을 만들지 않는다. 공통 탭을 우클릭하면 체크박스 목록 창을 열어 일괄 적용 대상 탭을 선택하며, 변경 즉시 기존 DisabledTabIds를 갱신하고 호스트 설정을 저장한다. 현재 탭 적용은 이전에 적용된 탭의 기능 마스크와 현재 탭을 합쳐 복원하며, 활성 탭 일괄 적용은 각 대상 프로필의 체크 상태를 기준으로 다시 계산한다. 직접 IEquipmentSettingsHost를 구현하는 호스트는 IEquipmentSettingsTabApplyHost 지원 여부와 적용 후처리 경로를 함께 확인한다.
 
 작업 시작 시 루트 README.md 전체, 이 파일, [RimWorldModBase 공통 개발 지침](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)을 읽는다. Framework API를 소비 모드에 통합할 때는 [Skills/README.md](Skills/README.md)와 [소비 모드 통합 가이드](Skills/INTEGRATION_GUIDE.md)를 먼저 읽고, 해당 기능의 SKILL.md 및 실제 Source 구현을 확인한다.
 
@@ -115,7 +115,7 @@
 - 기본 Modify 호스트는 이전 적용 집합에서 선택 해제된 Def를 원본 스냅샷으로 복원하고, 현재 선택된 대상에만 활성화된 기능을 적용한다.
 - EquipmentSettingsFeatures에 없는 공통 기능은 편집기에서 제외되고 해당 설정도 Def에 적용하지 않는다. 프로필 값은 지우지 않으므로 기능을 다시 활성화하면 복원된다.
 - TargetPicker를 켜면 EquipmentSettingsTabIds.TargetPicker 공통 탭을 표시하고, UI에서 선택한 대상만 ApplyTargets로 전달한다. 끄면 적용 대상 탭을 숨기고 호스트가 반환한 대상 전체를 사용한다. TargetPicker 탭에는 프로필 스냅샷 복사·붙여넣기 및 탭 템플릿 작업을 노출하지 않는다.
-- 공통 설정 탭의 현재 탭 복사 / 현재 탭 붙여넣기 / 현재 탭 저장 / 현재 탭 불러오기는 탭별 본문에서 제거하고 공용 하단 도구 모음으로 이동한다. 도구 모음은 선택 대상에 현재 프리셋 지정 버튼 바로 왼쪽에 배치하고, 적용 포함 / 제외 토글은 현재 탭 상단에 유지한다.
+- 공통 설정 탭의 현재 탭 복사 / 현재 탭 붙여넣기 / 현재 탭 저장 / 현재 탭 불러오기는 탭별 본문에서 제거하고 공용 하단 도구 모음으로 이동한다. 도구 모음은 선택 대상에 현재 프리셋 지정 버튼 바로 왼쪽에 배치한다. 탭 상단에는 적용 포함 / 제외 버튼을 만들지 않는다. 탭을 우클릭하면 공통 탭 체크 목록 창을 열어 일괄 적용에 포함할 탭을 변경한다.
 - 프리셋 호스트의 Apply 창에서는 선택 대상을 활성 프리셋에 일괄 연결한 뒤 적용할 수 있다.
 
 ## 4. 탭 확장 규약

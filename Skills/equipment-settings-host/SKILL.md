@@ -104,7 +104,7 @@ GetTargets는 기본적으로 본인 모드 Def만 반환하도록 범위를 정
 
 ### 탭별 독립 적용
 
-`EquipmentSettingsProfile.DisabledTabIds`는 일괄 적용에서 제외할 공통 탭 ID 목록입니다. 기본값은 빈 목록이므로 기존 프로필은 모든 지원 탭을 적용합니다. 탭별 복사 / 붙여넣기 및 템플릿은 각 탭의 설정값만 다루며, 적용 포함 여부는 프로필의 독립 상태로 유지됩니다. UI에서는 현재 탭 복사 / 현재 탭 붙여넣기 / 현재 탭 저장 / 현재 탭 불러오기를 공용 하단 도구 모음에 배치하고, 현재 프리셋 지정 버튼 바로 왼쪽에 표시합니다. 적용 포함 / 제외 토글은 탭 상단에 소형 고정 폭 버튼으로 둡니다. ThingCategory, Trade Tags, Apparel Tags, Body Parts, Stuff Categories, Apparel Layers, Stats, Crafting Materials, RecipeWorktables 안에는 현재 탭 Save/Load와 중복되는 목록별 Save/Load UI를 추가하지 않습니다. 적용 방식·검색·필터는 고정 폭의 한 줄 도구 그룹으로 배치하고, 검색창이 행 전체를 차지하지 않게 합니다. 버튼 라벨은 짧게 유지하며 전체 설명은 툴팁에 둡니다. 스탯 모드 버튼과 값 입력은 같은 행에 배치합니다.
+`EquipmentSettingsProfile.DisabledTabIds`는 일괄 적용에서 제외할 공통 탭 ID 목록입니다. 기본값은 빈 목록이므로 기존 프로필은 모든 지원 탭을 적용합니다. 탭별 복사 / 붙여넣기 및 템플릿은 각 탭의 설정값만 다루며, 적용 포함 여부는 프로필의 독립 상태로 유지됩니다. UI에서는 현재 탭 복사 / 현재 탭 붙여넣기 / 현재 탭 저장 / 현재 탭 불러오기를 공용 하단 도구 모음에 배치하고, 현재 프리셋 지정 버튼 바로 왼쪽에 표시합니다. 탭 상단에 적용 포함 / 제외 버튼을 만들지 않습니다. 탭을 우클릭하면 공통 탭 체크 목록 창을 열고 체크를 즉시 DisabledTabIds에 저장합니다. ThingCategory, Trade Tags, Apparel Tags, Body Parts, Stuff Categories, Apparel Layers, Stats, Crafting Materials, RecipeWorktables 안에는 현재 탭 Save/Load와 중복되는 목록별 Save/Load UI를 추가하지 않습니다. 적용 방식·검색·필터는 고정 폭의 한 줄 도구 그룹으로 배치하고, 검색창이 행 전체를 차지하지 않게 합니다. 버튼 라벨은 짧게 유지하며 전체 설명은 툴팁에 둡니다. 스탯 모드 버튼과 값 입력은 같은 행에 배치합니다.
 
 `EquipmentSettingsHostBase`는 `IEquipmentSettingsTabApplyHost`를 구현합니다.
 
@@ -112,7 +112,7 @@ GetTargets는 기본적으로 본인 모드 Def만 반환하도록 범위를 정
 - `ApplyTargetsForEnabledTabs(targets)`: 각 대상에 연결된 프로필의 적용 포함 탭을 다시 계산해 적용합니다. 제외된 탭은 원본 스냅샷으로 복원됩니다.
 - 기본 `ApplyTargets(targets)` 역시 프로필별 적용 포함 상태를 사용합니다. 세이브 로드 / 설정 복원 시에도 제외된 탭이 다시 적용되지 않습니다.
 
-`EquipmentSettingsWindow`는 각 공통 탭의 작업 줄에서 `적용 포함`을 독립적으로 저장하고, 하단에서 `현재 탭만 적용` 또는 `활성 탭 일괄 적용`을 실행합니다. 현재 탭 적용은 누적 방식이고, 활성 탭 일괄 적용은 체크 상태를 기준으로 하는 정확한 재계산 방식입니다. 따라서 일부 탭을 제외한 뒤 제외 상태를 실제 Def에 반영하려면 활성 탭 일괄 적용을 실행해야 합니다.
+`EquipmentSettingsWindow`는 탭을 우클릭해 열린 체크 목록에서 각 공통 탭의 일괄 적용 포함 상태를 독립적으로 저장하고, 하단에서 `현재 탭만 적용` 또는 `활성 탭 일괄 적용`을 실행합니다. 현재 탭 적용은 누적 방식이고, 활성 탭 일괄 적용은 체크 상태를 기준으로 하는 정확한 재계산 방식입니다. 따라서 체크를 해제한 탭의 제외 상태를 실제 Def에 반영하려면 활성 탭 일괄 적용을 실행해야 합니다.
 
 `IEquipmentSettingsHost`를 직접 구현하고 `EquipmentSettingsHostBase`를 상속하지 않는 호스트는 `IEquipmentSettingsTabApplyHost`도 구현해야 독립 적용 UI를 제공합니다. 소비 모드가 `ApplyTargets`를 재정의하더라도 `base.ApplyTargets(targets)`를 호출하면 탭별 기능 마스크가 보존됩니다. `EquipmentSettingsHostBase`의 인터페이스 진입점은 기존 가상 `ApplyTargets` 호출을 통과하므로 소비 모드의 후처리 경로도 유지됩니다.
 
