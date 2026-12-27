@@ -104,7 +104,7 @@ GetTargets는 기본적으로 본인 모드 Def만 반환하도록 범위를 정
 
 ### 탭별 독립 적용
 
-`EquipmentSettingsProfile.DisabledTabIds`는 일괄 적용에서 제외할 공통 탭 ID 목록입니다. 기본값은 빈 목록이므로 기존 프로필은 모든 지원 탭을 적용합니다. 탭별 복사 / 붙여넣기 및 템플릿은 각 탭의 설정값만 다루며, 적용 포함 여부는 프로필의 독립 상태로 유지됩니다.
+`EquipmentSettingsProfile.DisabledTabIds`는 일괄 적용에서 제외할 공통 탭 ID 목록입니다. 기본값은 빈 목록이므로 기존 프로필은 모든 지원 탭을 적용합니다. 탭별 복사 / 붙여넣기 및 템플릿은 각 탭의 설정값만 다루며, 적용 포함 여부는 프로필의 독립 상태로 유지됩니다. UI에서는 현재 탭 복사 / 현재 탭 붙여넣기 / 현재 탭 저장 / 현재 탭 불러오기를 공용 하단 도구 모음에 배치하고, 현재 프리셋 지정 버튼 바로 왼쪽에 표시합니다. 적용 포함 / 제외 토글은 탭 상단에 둡니다. RecipeWorktables 전용 목록 저장 / 불러오기는 중복이므로 표시하지 않고, 적용 방식은 검색 입력 왼쪽에 같은 행으로 배치합니다.
 
 `EquipmentSettingsHostBase`는 `IEquipmentSettingsTabApplyHost`를 구현합니다.
 

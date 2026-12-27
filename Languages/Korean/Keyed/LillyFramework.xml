@@ -11,6 +11,10 @@
   <LillyFramework_Paste>붙여넣기</LillyFramework_Paste>
   <LillyFramework_SaveTemplate>저장</LillyFramework_SaveTemplate>
   <LillyFramework_LoadTemplate>불러오기</LillyFramework_LoadTemplate>
+  <LillyFramework_CopyCurrentTab>현재 탭 복사</LillyFramework_CopyCurrentTab>
+  <LillyFramework_PasteCurrentTab>현재 탭 붙여넣기</LillyFramework_PasteCurrentTab>
+  <LillyFramework_SaveCurrentTab>현재 탭 저장</LillyFramework_SaveCurrentTab>
+  <LillyFramework_LoadCurrentTab>현재 탭 불러오기</LillyFramework_LoadCurrentTab>
   <LillyFramework_TabApplyEnabled>적용 포함</LillyFramework_TabApplyEnabled>
   <LillyFramework_TabApplyDisabled>적용 제외</LillyFramework_TabApplyDisabled>
   <LillyFramework_TabApplyEnabledTooltip>활성 탭 일괄 적용에 이 탭의 설정을 포함합니다.</LillyFramework_TabApplyEnabledTooltip>

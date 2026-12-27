@@ -169,14 +169,16 @@ namespace Lilly.Framework.UI
             if (tabs.All(tab => tab.Id != selectedTabId))
                 selectedTabId = tabs[0].Id;
 
-            float footerHeight = 34f;
+            float footerHeight = 60f;
             float bodyY = content.y + 32f;
             Rect body = new Rect(content.x, bodyY, content.width, content.height - 32f - footerHeight);
             Rect footer = new Rect(content.x, body.yMax + 4f, content.width, footerHeight);
 
             DrawEditor(body, tabs, context, allTargets);
 
-            DrawFooter(footer, selectedTargets);
+            EquipmentSettingsTab footerTab = tabs.FirstOrDefault(tab =>
+                string.Equals(tab.Id, selectedTabId, StringComparison.Ordinal));
+            DrawFooter(footer, selectedTargets, footerTab);
             PersistTargetSelectionIfNeeded();
         }
 
@@ -847,11 +849,17 @@ namespace Lilly.Framework.UI
                 return;
             }
 
-            float actionY = tabY + rows * tabHeight + (rows - 1) * tabGap + 5f;
-            Rect actionRect = new Rect(inner.x, actionY, inner.width, 25f);
-            DrawTabActions(actionRect, selectedTab);
-
-            float contentY = actionRect.yMax + 5f;
+            float contentY = tabY + rows * tabHeight + (rows - 1) * tabGap + 5f;
+            bool showTabApplyToggle = selectedTab != null
+                && selectedTab.Id != EquipmentSettingsTabIds.TargetPicker
+                && EquipmentSettingsTabRegistry.CommonTabIds.Contains(selectedTab.Id)
+                && host is IEquipmentSettingsTabApplyHost;
+            if (showTabApplyToggle)
+            {
+                Rect applyToggleRect = new Rect(inner.x, contentY, inner.width, 25f);
+                DrawTabApplyToggle(applyToggleRect, selectedTab);
+                contentY = applyToggleRect.yMax + 5f;
+            }
             Rect contentRect = new Rect(inner.x, contentY, inner.width,
                 Mathf.Max(60f, inner.yMax - contentY));
             if (!selectedTab.UseFrameworkScroll)
@@ -873,7 +881,27 @@ namespace Lilly.Framework.UI
             Widgets.EndScrollView();
         }
 
-        private void DrawTabActions(Rect rect, EquipmentSettingsTab tab)
+        private void DrawTabApplyToggle(Rect rect, EquipmentSettingsTab tab)
+        {
+            if (tab == null
+                || tab.Id == EquipmentSettingsTabIds.TargetPicker
+                || !EquipmentSettingsTabRegistry.CommonTabIds.Contains(tab.Id)
+                || !(host is IEquipmentSettingsTabApplyHost))
+                return;
+
+            bool tabEnabled = host.Profile.IsTabEnabled(tab.Id);
+            if (Widgets.ButtonText(rect,
+                (tabEnabled ? "LillyFramework_TabApplyEnabled" : "LillyFramework_TabApplyDisabled").Translate()))
+            {
+                host.Profile.SetTabEnabled(tab.Id, !tabEnabled);
+                host.WriteSettings();
+            }
+            TooltipHandler.TipRegion(rect,
+                (tabEnabled ? "LillyFramework_TabApplyEnabledTooltip"
+                    : "LillyFramework_TabApplyDisabledTooltip").Translate());
+        }
+
+        private void DrawCurrentTabTemplateActions(Rect rect, EquipmentSettingsTab tab)
         {
             if (tab == null
                 || tab.Id == EquipmentSettingsTabIds.TargetPicker
@@ -881,53 +909,39 @@ namespace Lilly.Framework.UI
                 return;
 
             const float gap = 4f;
-            const float buttonWidth = 76f;
-            bool supportsTabApply = host is IEquipmentSettingsTabApplyHost;
-            const float includeWidth = 116f;
-            float nameWidth = Mathf.Max(72f,
-                rect.width - buttonWidth * 4f - gap * 5f
-                - (supportsTabApply ? includeWidth : 0f));
+            const float copyWidth = 120f;
+            const float pasteWidth = 142f;
+            const float saveWidth = 120f;
+            const float loadWidth = 142f;
+            const float maximumNameWidth = 145f;
+            float fixedWidth = copyWidth + pasteWidth + saveWidth + loadWidth + gap * 4f;
+            float nameWidth = Mathf.Clamp(rect.width - fixedWidth, 80f, maximumNameWidth);
             float x = rect.x;
 
-            if (supportsTabApply)
-            {
-                bool tabEnabled = host.Profile.IsTabEnabled(tab.Id);
-                Rect includeRect = new Rect(x, rect.y, includeWidth, rect.height);
-                if (Widgets.ButtonText(includeRect,
-                    (tabEnabled ? "LillyFramework_TabApplyEnabled" : "LillyFramework_TabApplyDisabled").Translate()))
-                {
-                    host.Profile.SetTabEnabled(tab.Id, !tabEnabled);
-                    host.WriteSettings();
-                }
-                TooltipHandler.TipRegion(includeRect,
-                    (tabEnabled ? "LillyFramework_TabApplyEnabledTooltip"
-                        : "LillyFramework_TabApplyDisabledTooltip").Translate());
-                x += includeWidth + gap;
-            }
-
-            if (Widgets.ButtonText(new Rect(x, rect.y, buttonWidth, rect.height),
-                "LillyFramework_Copy".Translate()))
+            Rect copyRect = new Rect(x, rect.y, copyWidth, rect.height);
+            if (Widgets.ButtonText(copyRect, "LillyFramework_CopyCurrentTab".Translate()))
             {
                 copiedTab = host.Profile.CreateTabSnapshot(tab.Id);
                 copiedTabId = tab.Id;
             }
-            x += buttonWidth + gap;
+            x += copyWidth + gap;
 
             bool canPaste = copiedTab != null && copiedTabId == tab.Id;
-            if (Widgets.ButtonText(new Rect(x, rect.y, buttonWidth, rect.height),
-                "LillyFramework_Paste".Translate(), true, true, canPaste))
+            Rect pasteRect = new Rect(x, rect.y, pasteWidth, rect.height);
+            if (Widgets.ButtonText(pasteRect,
+                "LillyFramework_PasteCurrentTab".Translate(), true, true, canPaste))
             {
                 host.Profile.CopyTabFrom(copiedTab, tab.Id);
                 host.WriteSettings();
             }
-            x += buttonWidth + gap;
+            x += pasteWidth + gap;
 
             templateNameBuffer = Widgets.TextField(
                 new Rect(x, rect.y, nameWidth, rect.height), templateNameBuffer);
             x += nameWidth + gap;
 
-            if (Widgets.ButtonText(new Rect(x, rect.y, buttonWidth, rect.height),
-                "LillyFramework_SaveTemplate".Translate()))
+            Rect saveRect = new Rect(x, rect.y, saveWidth, rect.height);
+            if (Widgets.ButtonText(saveRect, "LillyFramework_SaveCurrentTab".Translate()))
             {
                 string name = (templateNameBuffer ?? string.Empty).Trim();
                 if (name.Length == 0)
@@ -955,10 +969,10 @@ namespace Lilly.Framework.UI
                 templateNameBuffer = string.Empty;
                 host.WriteSettings();
             }
-            x += buttonWidth + gap;
+            x += saveWidth + gap;
 
-            if (Widgets.ButtonText(new Rect(x, rect.y, buttonWidth, rect.height),
-                "LillyFramework_LoadTemplate".Translate()))
+            Rect loadRect = new Rect(x, rect.y, loadWidth, rect.height);
+            if (Widgets.ButtonText(loadRect, "LillyFramework_LoadCurrentTab".Translate()))
             {
                 List<EquipmentSettingsTemplate> templateStore;
                 if (EquipmentSettingsSaveTemplateStorage.TryGetForCurrentGame(
@@ -986,14 +1000,49 @@ namespace Lilly.Framework.UI
             }
         }
 
-        private void DrawFooter(Rect rect, List<ThingDef> selectedTargets)
+        private void DrawFooter(
+            Rect rect, List<ThingDef> selectedTargets, EquipmentSettingsTab selectedTab)
         {
             int targetCount = selectedTargets?.Count ?? 0;
             const float buttonGap = 5f;
+            const float rowHeight = 25f;
             const float currentApplyWidth = 132f;
             const float enabledApplyWidth = 148f;
             const float legacyApplyWidth = 145f;
             float assignWidth = host is IEquipmentSettingsPresetLibraryHost ? 190f : 0f;
+
+            if (host is IEquipmentSettingsPresetLibraryHost presetHost)
+            {
+                Rect assignRect = new Rect(rect.xMax - assignWidth, rect.y, assignWidth, rowHeight);
+                Rect tabActionsRect = new Rect(
+                    rect.x, rect.y, Mathf.Max(0f, assignRect.x - rect.x - buttonGap), rowHeight);
+                DrawCurrentTabTemplateActions(tabActionsRect, selectedTab);
+
+                if (Widgets.ButtonText(assignRect,
+                    "LillyFramework_AssignTargetsToActivePreset".Translate(),
+                    true, true, selectedTargets != null && selectedTargets.Count > 0))
+                {
+                    presetHost.PresetLibrary.EnsureDefaults();
+                    EquipmentPresetDefinition preset = presetHost.PresetLibrary.GetActivePreset();
+                    if (preset != null)
+                    {
+                        foreach (ThingDef target in selectedTargets ?? new List<ThingDef>())
+                            presetHost.PresetLibrary.AssignTarget(target, preset.Id);
+                        host.WriteSettings();
+                        Messages.Message("LillyFramework_TargetsAssigned".Translate(
+                            selectedTargets.Count, preset.Name), MessageTypeDefOf.PositiveEvent, false);
+                    }
+                }
+                TooltipHandler.TipRegion(assignRect,
+                    "LillyFramework_AssignTargetsToActivePresetTooltip".Translate());
+            }
+            else
+            {
+                DrawCurrentTabTemplateActions(
+                    new Rect(rect.x, rect.y, rect.width, rowHeight), selectedTab);
+            }
+
+            Rect applyRow = new Rect(rect.x, rect.y + 30f, rect.width, rowHeight);
             IEquipmentSettingsTabApplyHost tabApplyHost = host as IEquipmentSettingsTabApplyHost;
             bool supportsTabApply = tabApplyHost != null;
             EquipmentSettingsFeatures currentFeature =
@@ -1002,14 +1051,12 @@ namespace Lilly.Framework.UI
                 && currentFeature != EquipmentSettingsFeatures.None
                 && (host.EnabledFeatures & currentFeature) == currentFeature;
 
-            float right = rect.xMax;
-            float statusX = rect.x;
+            float right = applyRow.xMax;
             if (supportsTabApply)
             {
                 Rect enabledApplyRect = new Rect(
-                    right - enabledApplyWidth, rect.y, enabledApplyWidth, rect.height);
+                    right - enabledApplyWidth, applyRow.y, enabledApplyWidth, applyRow.height);
                 right = enabledApplyRect.x - buttonGap;
-
                 if (Widgets.ButtonText(enabledApplyRect,
                     "LillyFramework_ApplyEnabledTabs".Translate(), true, true, true))
                 {
@@ -1025,7 +1072,7 @@ namespace Lilly.Framework.UI
                 if (canApplyCurrentTab)
                 {
                     Rect currentApplyRect = new Rect(
-                        right - currentApplyWidth, rect.y, currentApplyWidth, rect.height);
+                        right - currentApplyWidth, applyRow.y, currentApplyWidth, applyRow.height);
                     right = currentApplyRect.x - buttonGap;
                     if (Widgets.ButtonText(currentApplyRect,
                         "LillyFramework_ApplyCurrentTab".Translate(), true, true, true))
@@ -1046,9 +1093,11 @@ namespace Lilly.Framework.UI
             }
             else
             {
-                Rect applyRect = new Rect(right - legacyApplyWidth, rect.y, legacyApplyWidth, rect.height);
+                Rect applyRect = new Rect(
+                    right - legacyApplyWidth, applyRow.y, legacyApplyWidth, rowHeight);
                 right = applyRect.x - buttonGap;
-                if (Widgets.ButtonText(applyRect, "LillyFramework_Apply".Translate(), true, true, true))
+                if (Widgets.ButtonText(applyRect,
+                    "LillyFramework_Apply".Translate(), true, true, true))
                 {
                     host.Profile.EnsureDefaults();
                     host.ApplyTargets(selectedTargets);
@@ -1058,33 +1107,10 @@ namespace Lilly.Framework.UI
                 }
             }
 
-            if (host is IEquipmentSettingsPresetLibraryHost presetHost)
-            {
-                Rect assignRect = new Rect(rect.x, rect.y, assignWidth, rect.height);
-                if (Widgets.ButtonText(assignRect,
-                    "LillyFramework_AssignTargetsToActivePreset".Translate(),
-                    true, true, selectedTargets != null && selectedTargets.Count > 0))
-                {
-                    presetHost.PresetLibrary.EnsureDefaults();
-                    EquipmentPresetDefinition preset = presetHost.PresetLibrary.GetActivePreset();
-                    if (preset != null)
-                    {
-                        foreach (ThingDef target in selectedTargets ?? new List<ThingDef>())
-                            presetHost.PresetLibrary.AssignTarget(target, preset.Id);
-                        host.WriteSettings();
-                        Messages.Message("LillyFramework_TargetsAssigned".Translate(
-                            selectedTargets.Count, preset.Name), MessageTypeDefOf.PositiveEvent, false);
-                    }
-                }
-                TooltipHandler.TipRegion(assignRect,
-                    "LillyFramework_AssignTargetsToActivePresetTooltip".Translate());
-                statusX = assignRect.xMax + buttonGap;
-            }
-
             int enabledTabCount = EquipmentSettingsFeatureUtility.CountEnabledTabs(
                 host.EnabledFeatures, host.Profile.DisabledTabIds);
-            float statusWidth = Mathf.Max(0f, right - statusX);
-            Widgets.Label(new Rect(statusX, rect.y, statusWidth, rect.height),
+            float statusWidth = Mathf.Max(0f, right - applyRow.x);
+            Widgets.Label(new Rect(applyRow.x, applyRow.y, statusWidth, applyRow.height),
                 "LillyFramework_ApplyStatus".Translate(targetCount, enabledTabCount));
         }
     }

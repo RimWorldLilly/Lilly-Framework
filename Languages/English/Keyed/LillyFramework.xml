@@ -11,6 +11,10 @@
   <LillyFramework_Paste>Paste</LillyFramework_Paste>
   <LillyFramework_SaveTemplate>Save</LillyFramework_SaveTemplate>
   <LillyFramework_LoadTemplate>Load</LillyFramework_LoadTemplate>
+  <LillyFramework_CopyCurrentTab>Copy current tab</LillyFramework_CopyCurrentTab>
+  <LillyFramework_PasteCurrentTab>Paste current tab</LillyFramework_PasteCurrentTab>
+  <LillyFramework_SaveCurrentTab>Save current tab</LillyFramework_SaveCurrentTab>
+  <LillyFramework_LoadCurrentTab>Load current tab</LillyFramework_LoadCurrentTab>
   <LillyFramework_TabApplyEnabled>Include in apply</LillyFramework_TabApplyEnabled>
   <LillyFramework_TabApplyDisabled>Exclude from apply</LillyFramework_TabApplyDisabled>
   <LillyFramework_TabApplyEnabledTooltip>Include this tab when applying all enabled tabs.</LillyFramework_TabApplyEnabledTooltip>

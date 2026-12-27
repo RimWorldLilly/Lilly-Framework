@@ -893,12 +893,8 @@ namespace Lilly.Framework.UI
             Rect rect, EquipmentSettingsProfile profile, EquipmentSettingsContext context)
         {
             float y = rect.y;
-            DrawRecipeModeRow(rect.width, ref y, profile);
             ModCategoryTreeState searchState = GetSelectionTreeState("RecipeWorktables", context);
-            DrawListTemplateToolbar(new Rect(rect.x, y, rect.width, 24f),
-                "RecipeWorktables", profile.RecipeUserDefNames, context, searchState);
-            string search = searchState.SearchText ?? string.Empty;
-            y += 29f;
+            DrawRecipeModeRow(rect, ref y, profile, searchState, out string search);
             cachedWorktables ??= DefDatabase<ThingDef>.AllDefsListForReading
                 .Where(def => def != null && def.IsWorkTable)
                 .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
@@ -931,14 +927,23 @@ namespace Lilly.Framework.UI
                 items, search, context, useListTemplateToolbar: false, showStatusFilterButtons: true);
         }
 
-        private static void DrawRecipeModeRow(float width, ref float y, EquipmentSettingsProfile profile)
+        private static void DrawRecipeModeRow(
+            Rect rect, ref float y, EquipmentSettingsProfile profile,
+            ModCategoryTreeState searchState, out string search)
         {
-            Widgets.Label(new Rect(0f, y, 150f, 25f), "LillyFramework_RecipeUserMode".Translate());
-            Rect button = new Rect(155f, y, Mathf.Max(120f, width - 155f), 25f);
+            Widgets.Label(new Rect(rect.x, y, 150f, 25f),
+                "LillyFramework_RecipeUserMode".Translate());
+            float modeWidth = Mathf.Clamp(rect.width * 0.28f, 190f, 260f);
+            Rect button = new Rect(rect.x + 155f, y, modeWidth, 25f);
             if (Widgets.ButtonText(button, RecipeModeLabel(profile.RecipeUserMode)))
                 profile.RecipeUserMode = (EquipmentRecipeUserMode)(((int)profile.RecipeUserMode + 1)
                     % Enum.GetValues(typeof(EquipmentRecipeUserMode)).Length);
-            y += 30f;
+
+            float searchX = button.xMax + 8f;
+            ModCategoryTreeDrawer.DrawSearchOnly(
+                new Rect(searchX, y, Mathf.Max(0f, rect.xMax - searchX), 24f), searchState);
+            search = searchState?.SearchText ?? string.Empty;
+            y += 29f;
         }
 
         private static string RecipeModeLabel(EquipmentRecipeUserMode mode)
