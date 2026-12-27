@@ -1,3 +1,7 @@
+v1.1.150
+- [개선/Stats] 스텟 항목명을 표시 라벨 한 줄로 축약하고 DefName은 툴팁에서 확인하도록 변경
+- [문서] Stats 항목명 표시 및 DefName 툴팁 규칙 반영
+
 v1.1.149
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

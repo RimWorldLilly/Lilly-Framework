@@ -153,7 +153,7 @@ The shared `EquipmentSettingsWindow` target picker uses three columns: **mods / 
 
 ## Shared list navigation and selection-state filters
 
-In addition to the TargetPicker, common settings tabs use per-list selection-state filters. The button beside each list's search field cycles through **All → Enabled → Disabled**. Changing this view filter does not modify the profile; the item controls remain responsible for changing saved values.
+In addition to the TargetPicker, common settings tabs use per-list selection-state filters. The button beside each list's search field cycles through **All → Enabled → Disabled**. Changing this view filter does not modify the profile; the item controls remain responsible for changing saved values. Stat item names display only the localized label on one line; the DefName remains available in the item's tooltip.
 
 Crafting materials, Stats, ThingCategoryDefs, recipe worktables, Trade Tags, and Apparel Tags use mod / category / item columns when category metadata is available. Trade Tag and Apparel Tag category groups are formed from the union of ThingCategory hierarchies belonging to ThingDefs that carry the tag.
 

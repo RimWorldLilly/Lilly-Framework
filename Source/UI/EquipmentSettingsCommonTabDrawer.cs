@@ -197,7 +197,7 @@ namespace Lilly.Framework.UI
                     float cellWidth = Mathf.Max(0f, (itemRect.width - labelWidth - 8f) / 3f);
                     Rect statLabelRect = new Rect(itemRect.x + 4f, itemRect.y + 3f,
                         labelWidth - 8f, itemRect.height - 6f);
-                    string statLabel = (stat.label ?? stat.defName) + "\n" + stat.defName;
+                    string statLabel = stat.label ?? stat.defName;
                     Widgets.Label(statLabelRect, Text.ClampTextWithEllipsis(statLabelRect, statLabel));
                     TooltipHandler.TipRegion(statLabelRect,
                         stat.LabelCap + " [" + stat.defName + "]\n" + (stat.modContentPack?.Name ?? "Core"));
