@@ -1,3 +1,6 @@
+v1.1.129
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.123
 - [추가/UI API] 커스텀 탭별 Framework 스크롤 래퍼 사용 여부를 선택하는 useFrameworkScroll 옵션 추가.
 - [추가/호스트 수명주기] IEquipmentSettingsWindowLifecycleHost 열기·닫기 콜백 추가.
