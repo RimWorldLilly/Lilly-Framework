@@ -124,6 +124,8 @@ GetTargets는 기본적으로 본인 모드 Def만 반환하도록 범위를 정
 public sealed class FocusedRecipeHost : EquipmentSettingsHostBase
 {
     private readonly MyMod mod;
+    public FocusedRecipeHost(MyMod mod) => this.mod = mod;
+
     public override string WindowTitle => "My Recipe Worktable Settings";
     public override ModContentPack Content => mod.Content;
     public override EquipmentSettingsProfile Profile => mod.Settings.RecipeProfile;
