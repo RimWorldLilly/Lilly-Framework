@@ -926,9 +926,22 @@ namespace Lilly.Framework.UI
                 return false;
 
             int ancestorIndex = rows.FindIndex(row => row.Key == ancestorKey);
-            int candidateIndex = rows.FindIndex(row => row.Key == candidateKey);
-            return ancestorIndex >= 0 && candidateIndex > ancestorIndex
-                && rows[candidateIndex].Depth > rows[ancestorIndex].Depth;
+            if (ancestorIndex < 0)
+                return false;
+
+            int ancestorDepth = rows[ancestorIndex].Depth;
+            for (int i = ancestorIndex + 1; i < rows.Count; i++)
+            {
+                // A flattened tree stores one subtree contiguously. Stop at the
+                // next sibling/ancestor before considering deeper rows in another branch.
+                if (rows[i].Depth <= ancestorDepth)
+                    break;
+
+                if (string.Equals(rows[i].Key, candidateKey, StringComparison.Ordinal))
+                    return true;
+            }
+
+            return false;
         }
 
         private static void DrawNavigationRow<TValue>(
