@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RimWorldLilly/Lilly-Framework/blob/main/Consumers/consumer.schema.json",
+  "title": "Lilly Framework consumer record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "displayName",
+    "packageId",
+    "repository",
+    "status",
+    "framework",
+    "apis",
+    "verification",
+    "notes"
+  ],
+  "properties": {
+    "$schema": {"type": "string"},
+    "displayName": {"type": "string", "minLength": 1},
+    "packageId": {"type": "string", "minLength": 1},
+    "repository": {"type": "string", "format": "uri"},
+    "status": {
+      "type": "string",
+      "enum": ["in-progress", "active", "retired"]
+    },
+    "framework": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["packageId", "lastVerifiedVersion"],
+      "properties": {
+        "packageId": {"const": "Lilly.Framework"},
+        "lastVerifiedVersion": {"type": "string"}
+      }
+    },
+    "apis": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["symbol", "members", "usage", "callSiteFiles", "required"],
+        "properties": {
+          "symbol": {"type": "string", "minLength": 1},
+          "members": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1}
+          },
+          "usage": {"type": "string", "minLength": 1},
+          "callSiteFiles": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1}
+          },
+          "required": {"type": "boolean"}
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["build", "runtime", "lastChecked"],
+      "properties": {
+        "build": {"type": "string", "enum": ["passed", "failed", "not-run"]},
+        "runtime": {"type": "string", "enum": ["passed", "failed", "not-run"]},
+        "lastChecked": {
+          "type": "string",
+          "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "notes": {"type": "string"}
+  }
+}

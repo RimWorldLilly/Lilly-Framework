@@ -1,6 +1,6 @@
 [AI Work Guide](AI_WORK_GUIDE.md) | [Shared development rules](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)
 
-[한국어](README.ko.md) | [API skill guides](Skills/README.md) | [Consumer integration guide](Skills/INTEGRATION_GUIDE.md)
+[한국어](README.ko.md) | [API skill guides](Skills/README.md) | [Consumer integration guide](Skills/INTEGRATION_GUIDE.md) | [Consumer API usage registry](Consumers/README.md)
 
 # Lilly Framework
 

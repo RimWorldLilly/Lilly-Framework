@@ -229,3 +229,16 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 
 
 - IEquipmentSettingsTargetPickerProvider also exposes SelectAllTargetsByDefault. Hosts with broad, cross-mod candidate lists should return false to avoid selecting every Def on first open; new candidates follow this policy. Previously saved selections are preserved. Hosts without the provider keep the original select-all behavior.
+
+## 소비 모드 API 사용 현황 및 공개 API 호환성 규칙
+
+- 중앙 등록부는 이 저장소의 `Consumers/` 디렉터리입니다. 소비 모드마다 `Consumers/<모드명>.json` 파일을 하나씩 둡니다. 파일명은 GitHub 저장소의 모드명으로 하고, 정확한 식별자는 JSON의 `packageId`에 기록합니다.
+- 신규 소비 모드가 Framework API를 실제 코드에서 사용하기 시작하면 통합 작업과 함께 등록 파일을 만듭니다. 통합 중이면 `status: in-progress`, 사용 코드 통합이 끝나면 `status: active`로 둡니다. 더 이상 Framework API를 사용하지 않으면 파일을 삭제하지 말고 `status: retired`로 보존합니다.
+- `apis`에는 문서 예시나 검토만 한 API가 아니라 소비 모드 소스 코드가 실제 참조하는 공개 타입과 멤버만 기록합니다. 각 항목에 정확한 정규화 API 심볼, 호출 멤버, 소비 모드 내 호출 파일 경로, 실제 사용 목적을 기록합니다.
+- Framework 버전, 빌드 검증, 게임 내 검증 상태를 구분해 기록합니다. 실행하지 않은 검증을 성공으로 표시하지 않습니다.
+- 소비 모드에서 API 호출을 추가·변경·제거하면 해당 JSON도 같은 작업에서 갱신합니다. 활성 API가 하나도 남지 않으면 파일을 `retired`로 변경합니다.
+- 공개 API의 시그니처, 상속 계약, 기본 동작 또는 의미를 변경하기 전에는 반드시 `Consumers/*.json`에서 영향받는 타입과 멤버를 검색합니다. 해당 모드의 실제 저장소와 `callSiteFiles`를 열어 등록 내역이 현재 코드와 일치하는지도 확인합니다.
+- 등록부는 영향 분석을 위한 추적 자료이며 코드 참조를 자동 탐지하는 완전한 의존성 분석기가 아닙니다. 누락되거나 오래된 등록부만 믿고 사용자가 없는 API라고 판단하지 않습니다. 필요하면 GitHub 소스 검색으로 추가 소비자를 확인합니다.
+- 활성 소비 모드가 사용하는 API를 깨뜨리는 변경은 기본적으로 금지합니다. 가능한 경우 기존 시그니처와 동작을 유지하는 호환 래퍼를 제공하고, 이전 API는 마이그레이션 기간 동안 Obsolete로 표시합니다.
+- 호환 유지가 불가능한 경우에는 영향받는 모든 활성 소비 모드의 이전 작업과 빌드·동작 검증 계획을 먼저 확정하고, API 제거 및 마이그레이션 지침을 CHANGELOG와 문서에 명시합니다. 소비 모드를 확인하지 않은 상태에서 선행 삭제하지 않습니다.
+- 등록 양식은 [Consumers/README.md](Consumers/README.md)와 [Consumers/_TEMPLATE.json](Consumers/_TEMPLATE.json)을 기준으로 합니다.

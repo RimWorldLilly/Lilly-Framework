@@ -90,3 +90,16 @@
 - Framework 공개 API: Source/Core, Source/Application, Source/Integration, Source/Settings, Source/Bills, Source/Storytellers, Source/Transport.
 - 공통 장비 설정 UI: Source/UI.
 - 전체 API 설명: [Skills 색인](README.md), [AI 작업 가이드](../AI_WORK_GUIDE.md), [한국어 README](../README.ko.md), [English README](../README.en.md).
+
+## 9. 소비 모드 API 사용 등록 및 변경 영향 추적
+
+Framework API를 실제 코드에 통합하기 시작하면 Framework 저장소의 `Consumers/`에 소비 모드별 파일을 등록합니다.
+
+- 파일 경로: `Consumers/<모드명>.json`. 한 모드당 파일 하나를 사용합니다.
+- 등록 양식: [Consumers/_TEMPLATE.json](../Consumers/_TEMPLATE.json). 필드와 상태 기준은 [Consumers/README.md](../Consumers/README.md)를 따릅니다.
+- 필수 기록: 모드 표시명, 정확한 PackageId, GitHub 저장소 URL, 통합 상태, 마지막으로 검증한 Framework 버전, 실제 참조하는 정규화 API 심볼과 멤버, 소비 모드 소스 내 호출 파일 경로, 실제 사용 목적, 빌드 및 런타임 검증 상태.
+- API를 실제 사용하지 않고 문서만 읽거나 예제만 검토한 경우에는 등록하지 않습니다. 구현 중 API 참조를 추가했다면 우선 `in-progress`로 등록하고 통합 완료 시 `active`로 변경합니다.
+- 소비 모드의 Framework API 사용을 바꾸는 작업은 소비 모드 코드와 등록 JSON을 같은 변경에서 함께 갱신합니다. Framework API를 더 이상 사용하지 않으면 `retired`로 보존합니다.
+- Framework 자체의 공개 API를 변경하기 전에는 이 등록부에서 영향을 받는 소비 모드를 찾고, 각 저장소의 실제 호출부를 확인합니다. 등록 내역과 코드가 다르면 실제 코드를 기준으로 등록부를 바로잡습니다.
+- 활성 소비 모드가 사용하는 공개 API의 호환성을 깨뜨리지 않는 것이 기본 원칙입니다. 기존 API 유지 또는 호환 래퍼를 우선하며, 제거가 불가피하면 소비 모드 이전과 검증 계획을 먼저 세우고 CHANGELOG에 마이그레이션 내용을 기록합니다.
+- 등록부가 비어 있거나 해당 API가 등록되지 않았다는 이유만으로 소비자가 없다고 단정하지 않습니다. 필요하면 GitHub에서 전체 소비 모드 소스 참조를 추가 검색합니다.

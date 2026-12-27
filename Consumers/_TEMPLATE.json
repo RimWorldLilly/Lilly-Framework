@@ -1,0 +1,18 @@
+{
+  "$schema": "./consumer.schema.json",
+  "displayName": "",
+  "packageId": "",
+  "repository": "",
+  "status": "in-progress",
+  "framework": {
+    "packageId": "Lilly.Framework",
+    "lastVerifiedVersion": ""
+  },
+  "apis": [],
+  "verification": {
+    "build": "not-run",
+    "runtime": "not-run",
+    "lastChecked": ""
+  },
+  "notes": ""
+}
