@@ -1,3 +1,6 @@
+v1.1.142
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.141
 - [개선/UI 배치] RecipeWorktables 검색 입력을 템플릿 불러오기 버튼 오른쪽으로 이동
 
