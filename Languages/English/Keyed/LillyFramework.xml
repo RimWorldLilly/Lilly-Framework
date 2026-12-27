@@ -124,7 +124,8 @@
   <LillyFramework_BackupSaved>Settings backup saved: {0}</LillyFramework_BackupSaved>
   <LillyFramework_BackupLoaded>Settings backup loaded: {0}</LillyFramework_BackupLoaded>
   <LillyFramework_BackupFailed>The settings backup operation failed. Check the log.</LillyFramework_BackupFailed>
-  <LillyFramework_AssignTargetsToActivePreset>Assign selected targets to active preset</LillyFramework_AssignTargetsToActivePreset>
+  <LillyFramework_AssignTargetsToActivePreset>Set current preset for selected targets</LillyFramework_AssignTargetsToActivePreset>
+  <LillyFramework_AssignTargetsToActivePresetTooltip>Sets the active preset as the settings profile for the selected equipment Defs. Any existing assignment is replaced. This does not apply the settings immediately.</LillyFramework_AssignTargetsToActivePresetTooltip>
   <LillyFramework_TargetsAssigned>Assigned {0} targets to preset '{1}'.</LillyFramework_TargetsAssigned>
   <LillyFramework_TargetPickerMods>Mods</LillyFramework_TargetPickerMods>
   <LillyFramework_TargetPickerCategories>Categories</LillyFramework_TargetPickerCategories>
@@ -140,6 +141,9 @@
   <LillyFramework_FilterAll>All</LillyFramework_FilterAll>
   <LillyFramework_FilterActive>Enabled</LillyFramework_FilterActive>
   <LillyFramework_FilterInactive>Disabled</LillyFramework_FilterInactive>
+  <LillyFramework_SelectionFilterAll>All</LillyFramework_SelectionFilterAll>
+  <LillyFramework_SelectionFilterChecked>Checked</LillyFramework_SelectionFilterChecked>
+  <LillyFramework_SelectionFilterUnchecked>Unchecked</LillyFramework_SelectionFilterUnchecked>
   <LillyFramework_SelectionMods>Mods</LillyFramework_SelectionMods>
   <LillyFramework_SelectionCategories>Categories</LillyFramework_SelectionCategories>
   <LillyFramework_SelectionItems>Items ({0})</LillyFramework_SelectionItems>

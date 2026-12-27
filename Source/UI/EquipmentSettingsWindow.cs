@@ -1003,6 +1003,7 @@ namespace Lilly.Framework.UI
                 && (host.EnabledFeatures & currentFeature) == currentFeature;
 
             float right = rect.xMax;
+            float statusX = rect.x;
             if (supportsTabApply)
             {
                 Rect enabledApplyRect = new Rect(
@@ -1077,13 +1078,13 @@ namespace Lilly.Framework.UI
                 }
                 TooltipHandler.TipRegion(assignRect,
                     "LillyFramework_AssignTargetsToActivePresetTooltip".Translate());
-                right = assignRect.xMax + buttonGap;
+                statusX = assignRect.xMax + buttonGap;
             }
 
             int enabledTabCount = EquipmentSettingsFeatureUtility.CountEnabledTabs(
                 host.EnabledFeatures, host.Profile.DisabledTabIds);
-            float statusWidth = Mathf.Max(100f, right - rect.x);
-            Widgets.Label(new Rect(rect.x, rect.y, statusWidth, rect.height),
+            float statusWidth = Mathf.Max(0f, right - statusX);
+            Widgets.Label(new Rect(statusX, rect.y, statusWidth, rect.height),
                 "LillyFramework_ApplyStatus".Translate(targetCount, enabledTabCount));
         }
     }

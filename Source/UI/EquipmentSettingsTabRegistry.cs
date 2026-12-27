@@ -194,7 +194,9 @@ namespace Lilly.Framework.UI
                     item.Label,
                     item.Draw,
                     EquipmentSettingsTabPlacement.Last,
-                    useFrameworkScroll: item.CustomTab?.UseFrameworkScroll ?? true))
+                    useFrameworkScroll: item.IsCommon
+                        ? false
+                        : (item.CustomTab?.UseFrameworkScroll ?? true)))
                 .ToList();
         }
     }

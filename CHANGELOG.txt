@@ -1,16 +1,15 @@
-v1.1.133
-- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+v1.1.132
+- [수정/UI 스크롤] 공통 설정 탭의 바깥 스크롤 래퍼를 끄고 모드 / 카테고리 / 항목 열이 각각 독립 세로 스크롤을 사용하도록 수정
+- [개선/UI 필터] Stats와 RecipeWorktables 항목 제목 오른쪽에 전체 / 체크됨 / 체크 안 됨 필터 버튼 추가
+- [개선/UI 배치] Stats 검색 입력을 비교 Def 및 템플릿 저장·불러오기 컨트롤 오른쪽으로 이동
+- [개선/프리셋] 대상 프리셋 지정 버튼을 적용 버튼 중 가장 왼쪽에 배치하고 문구와 툴팁을 명확히 수정
+- [문서] 열별 스크롤, 필터 배치 및 프리셋 지정 동작 기록
 
 v1.1.131
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
 v1.1.129
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
-
-v1.1.124
-- [추가/작업대 선택] IEquipmentSettingsWorktableProvider를 도입해 호스트 소유 전용 작업대를 Recipe Worktables 후보에 명시적으로 합칠 수 있도록 개선.
-- [수정/작업대 목록] 호스트 추가 작업대를 공통 캐시와 병합하고 중복 및 비작업대 Def를 제외.
-- [문서] 전용 작업대 후보 제공 API와 적용 범위 기록.
 
 v1.1.123
 - [추가/UI API] 커스텀 탭별 Framework 스크롤 래퍼 사용 여부를 선택하는 useFrameworkScroll 옵션 추가.

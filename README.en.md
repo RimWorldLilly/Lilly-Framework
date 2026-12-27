@@ -14,7 +14,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - Recipe worktable modes: Keep Original, Add, Replace, and None.
 - Melee and ranged weapon setting controls.
 - Optional custom ApparelLayerDef registration and per-Def draw-order overrides.
-- Per-list All / Enabled / Disabled filters and mod-grouped search. The public ModCategoryTreeDrawer renders a mod list, an indented hierarchical category tree, and the item list. Selecting a parent includes all descendant categories. Lists without category metadata automatically omit the category column; unavailable saved entries remain visible in the unfiltered view.
+- Per-list All / Enabled / Disabled filters and mod-grouped search. Stats and RecipeWorktables show All / Checked / Unchecked buttons beside the item heading; the Stats search field sits to the right of its comparison and template save/load controls. ModCategoryTreeDrawer renders mod / category / item columns with independent vertical scroll areas and no enclosing common-tab scroll view. Selecting a parent includes all descendant categories. Lists without category metadata automatically omit the category column; unavailable saved entries remain visible in the unfiltered view.
 - The shared target picker saves selection state per game save. Its top-level Select All and Clear All actions always affect every host target regardless of search, mod, or category filters; group and tile controls remain scoped. Reopening the window restores cleared and selected Defs; newly added Defs inherit the initial select-all behavior.
 - Per-tab copy/paste and per-save tab, list, material-cost, common-stat, and target-selection storage.
 - Independent apply inclusion per common settings tab. Applying the current tab preserves changes previously applied by other tabs; applying enabled tabs rebuilds the result from only included tabs and restores excluded settings to their originals. Existing profiles default to all tabs included.
@@ -171,10 +171,6 @@ A host may return multiple EquipmentSettingsTab objects.
 - Last: after all common tabs.
 
 Use a host-specific package identifier in custom tab IDs to avoid collisions. Each custom tab can provide a drawing callback and a visibility predicate. Anchors are resolved against the full common-tab order even when the anchor tab is hidden.
-
-## Supplying host-owned worktables
-
-Implement `IEquipmentSettingsWorktableProvider.GetAdditionalWorktables()` to explicitly merge host-owned worktables into the common Recipe Worktables list. Only Defs where `ThingDef.IsWorkTable` is true are accepted. Applying selected worktables continues to use the existing Recipe Worktables profile logic.
 
 ## Integrating a host mod
 

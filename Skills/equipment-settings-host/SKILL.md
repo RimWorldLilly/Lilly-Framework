@@ -48,26 +48,7 @@ public override void ExposeData()
 
 프로필은 Def 참조의 대부분을 DefName 문자열로 저장하므로 미설치 모드의 항목도 데이터에서 임의로 제거하지 않습니다. 비교 Def의 식별 등 동명 Def 구분이 필요한 필드는 PackageId도 함께 사용합니다. 공통 창의 의상 외형 체크박스는 값이 바뀌는 즉시 `Host.WriteSettings()`를 호출해 프리셋 프로필에 반영합니다.
 
-## 2. 전용 작업대 후보 제공
-
-호스트 소유의 전용 작업대를 Recipe Worktables 탭에 명시적으로 추가하려면 `IEquipmentSettingsWorktableProvider`를 구현합니다.
-
-~~~csharp
-public sealed class MySettingsHost : EquipmentSettingsHostBase,
-    IEquipmentSettingsWorktableProvider
-{
-    public IEnumerable<ThingDef> GetAdditionalWorktables()
-    {
-        ThingDef bench = DefDatabase<ThingDef>.GetNamedSilentFail("MyMod_TailoringBench");
-        if (bench != null && bench.IsWorkTable)
-            yield return bench;
-    }
-}
-~~~
-
-추가 후보는 실제 `ThingDef.IsWorkTable`인 항목만 허용됩니다. Framework의 공통 캐시가 초기화된 뒤에도 호스트 전용 작업대가 목록에 합쳐집니다. 선택값은 기존 Recipe Worktables 프로필 적용 경로에서 recipeMaker.recipeUsers 및 implied RecipeDef에 반영됩니다.
-
-## 3. Modify 호스트
+## 2. Modify 호스트
 
 ~~~csharp
 public sealed class MyEquipmentHost : EquipmentSettingsHostBase
@@ -177,13 +158,15 @@ Find.WindowStack.Add(new EquipmentSettingsWindow(new FocusedRecipeHost(mod)));
 
 ## 4. 공통 목록 탐색과 활성/비활성 필터
 
-공통 선택 탭의 검색 줄에는 각 목록별 상태 필터가 있습니다. 버튼을 누를 때마다 다음 순서로 전환됩니다.
+공통 선택 탭은 목록별 독립 상태 필터를 제공합니다. 일반 목록은 검색 줄의 필터 버튼을 사용하고, Stats와 RecipeWorktables는 항목 제목 오른쪽에 전체 / 체크됨 / 체크 안 됨 버튼을 나란히 표시합니다.
 
 1. **전체**: 활성 항목과 비활성 항목을 모두 표시.
-2. **활성화됨**: 현재 프로필에서 선택/설정된 항목만 표시.
-3. **비활성화됨**: 현재 프로필에서 선택/설정되지 않은 항목만 표시.
+2. **체크됨**: 현재 프로필에서 선택/설정된 항목만 표시.
+3. **체크 안 됨**: 현재 프로필에서 선택/설정되지 않은 항목만 표시.
 
-이 필터는 보기만 변경하며 프로필 값을 바꾸지 않습니다. 실제 설정 변경은 오른쪽 항목 열의 체크박스나 스탯 모드 컨트롤로 수행합니다. 각 공통 목록은 서로 독립적인 필터 상태를 가집니다.
+이 필터는 보기만 변경하며 프로필 값을 바꾸지 않습니다. 실제 설정 변경은 오른쪽 항목 열의 체크박스나 스탯 모드 컨트롤로 수행합니다. 각 공통 목록은 서로 독립적인 필터 상태를 가집니다. Stats 검색 입력은 비교 Def 및 템플릿 저장·불러오기 컨트롤 오른쪽에 둡니다.
+
+모드 / 카테고리 / 항목 각 열은 해당 열 내부에 독립 세로 스크롤을 둡니다. 공통 탭은 Framework 바깥 스크롤 래퍼를 끄고 실제 표시 영역 전체를 ModCategoryTreeDrawer에 전달합니다.
 
 ### 모드 / 카테고리 / 항목 열
 
