@@ -32,15 +32,15 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 
 ## Reusable mod and hierarchical category picker
 
-`Lilly.Framework.UI.ModCategoryTreeDrawer` is a reusable selector for other windows and tabs. Its default layout contains a mod list, an indented parent/child category tree, and an item list. Selecting a parent category includes items from all descendant categories, following the cascading category behavior used by the EDP crafting-material tab.
+`Lilly.Framework.UI.ModCategoryTreeDrawer` is reusable outside EquipmentSettingsWindow, including Mod Options, in-game Windows, preset editors, recipe selectors and stat selectors. Its standard layout contains mod / hierarchical category / item columns. Category branches use vanilla-style Reveal / Collapse disclosure arrows. Selecting a parent category includes all descendant items regardless of whether its branch is expanded.
 
-- `ModCategoryTreeState` stores search text, All/Enabled/Disabled filter, selected mod/category, and scroll positions. Keep one state instance as a field on each window. Reusing the same `List` instances for source items and categories enables cached ordering, category lookup, and default navigation data; call `InvalidateDataCache()` after mutating a reused list in place.
+- `ModCategoryTreeState` stores search text, All/Enabled/Disabled filter, selected mod/category, per-column scroll positions, and collapsed category keys. Keep one state instance per independent picker/window. The default state keeps all branches expanded; only keys in `CollapsedCategoryKeys` are collapsed. Reusing the same `List` instances for source items and categories enables cached ordering, category lookup, and default navigation data; call `InvalidateDataCache()` after mutating a reused list in place.
 - `ModCategoryTreeNode` defines a category by `Key`, `Label`, and `ParentKey`.
 - `ModCategoryTreeItem<T>` supplies the stable item key, label, mod key/name, value, and category memberships.
 - `ModCategoryTreeFactory.FromThingCategories` builds nodes from ThingCategoryDef and its ancestors.
 - `ModCategoryTreeFactory.GetThingCategoryKeys` returns direct ThingCategoryDef membership keys for a ThingDef.
 - `ModCategoryTreeDrawer.DrawSearchAndFilter` draws the search field and All/Enabled/Disabled filter in a fixed-width group. Its preferred width is `SearchAndFilterPreferredWidth = 368f`; search-only rows use `SearchOnlyPreferredWidth = 300f`.
-- `ModCategoryTreeDrawer.Draw` draws the three columns, group selection counts, bulk actions scoped to visible items, and default or custom item rows.
+- `ModCategoryTreeDrawer.Draw` draws the three columns, group selection counts, bulk actions scoped to visible items, and default or custom item rows. Pass `showModColumn: false` for a category / item two-column picker.\n- `ModCategoryTreeState.SetCategoryExpanded` / `IsCategoryExpanded` read or change one node. `SetAllCategoriesExpanded(categoryNodes, expanded)` expands or collapses the supplied tree.
 
 Example:
 
@@ -79,7 +79,7 @@ private void DrawPicker(Rect searchRect, Rect itemRect)
 }
 ~~~
 
-The calling mod owns the item source, selected-key set, and persistence. Other category systems can supply their own `ModCategoryTreeNode` hierarchy. The category column is omitted automatically when items have no category memberships.
+The calling mod owns the item source, selected-key set, and persistence. Other category systems can supply their own `ModCategoryTreeNode` hierarchy. During search, matching category paths and ancestors are temporarily revealed; clearing search restores the previous collapsed state. Collapsing is visual only and does not change descendant membership. The category column is omitted automatically when items have no category memberships. Use vanilla `ThingFilterUI.DoThingFilterConfigWindow` for actual ThingFilter editing rather than simulating a ThingFilter with this picker.
 
 ## Shared Def identity
 
