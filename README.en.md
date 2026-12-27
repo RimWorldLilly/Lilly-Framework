@@ -607,8 +607,3 @@ bool registered = StorytellerDefRegistrationUtility.TryRegisterClone(
 When component editing first begins, the host must save the result of `CreateDefaultLayout` and mark its `hasCustomComponentLayout` flag true. Apply the saved layout immediately after cloning the source StorytellerDef, then apply field overrides.
 
 These APIs do not provide incident schedules, extra StorytellerTick execution, difficulty/world runtime switching, profile UI, or mod-specific naming policies. List, SimpleCurve, FloatRange, and nested-object editors are also outside the scalar override API.
-
-
-## Filtering worktable choices
-
-Implement `IEquipmentSettingsWorktableFilter.IsWorktableAllowed(ThingDef)` to exclude selected worktables from both the Framework's shared candidate list and host-provided additions. Hosts should also sanitize previously stored preset entries and validate final recipeMaker.recipeUsers during application.
