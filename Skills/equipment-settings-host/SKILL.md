@@ -354,3 +354,26 @@ EquipmentBulkWorktableMode:
 - [ ] Modify snapshot은 런타임 전용인 점을 명확히 안내.
 - [ ] Clone lifecycle과 standalone RecipeDef lifecycle은 호스트가 관리.
 - [ ] 실제 게임에서 적용·복원·레시피·캐시 상태 검증.
+
+
+## Separate TargetPicker candidate sets
+
+A host can expose a picker-only candidate set without changing the definitions edited by the common settings tabs. Implement IEquipmentSettingsTargetPickerProvider when preset assignment targets differ from IEquipmentSettingsHost.GetTargets():
+
+~~~csharp
+public override IEnumerable<ThingDef> GetTargets()
+{
+    // Defs that the Stats / RecipeWorktables tabs actually edit.
+    yield return randomApparelTemplateDef;
+}
+
+public IEnumerable<ThingDef> GetTargetPickerTargets()
+{
+    // Defs that can be assigned to an EquipmentPresetDefinition.
+    return DefDatabase<ThingDef>.AllDefsListForReading.Where(IsSupportedTarget);
+}
+~~~
+
+The common TargetPicker displays GetTargetPickerTargets(), while EquipmentSettingsContext.SelectedTargets and the Apply buttons continue to use GetTargets(). The footer Assign Targets to Active Preset action assigns the selected picker candidates through EquipmentPresetLibrary.AssignTarget. host.WriteSettings() is called after assignment, allowing the host to synchronize Def-level opt-in components or other preset-managed metadata. When this interface is not implemented, the legacy behavior is unchanged: GetTargets() supplies both picker candidates and the definitions edited by settings tabs.
+
+GetTargetPickerTargets() must return only supported, explicitly intended candidates. The Framework does not infer mod ownership or automatically mutate candidate Defs.

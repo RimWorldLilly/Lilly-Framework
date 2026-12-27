@@ -23,6 +23,7 @@ namespace Lilly.Framework.UI
         private readonly Dictionary<string, string> targetSearchByWindow = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly string clipboardId = Guid.NewGuid().ToString("N");
         private List<ThingDef> cachedAllTargets;
+        private List<ThingDef> cachedTargetPickerTargets;
         private string selectedTabId;
         private const string AllTargetModsKey = "__ALL_TARGET_MODS__";
         private const string AllTargetCategoriesKey = "__ALL_TARGET_CATEGORIES__";
@@ -154,11 +155,32 @@ namespace Lilly.Framework.UI
             List<ThingDef> allTargets = cachedAllTargets;
 
             bool showTargetPicker = (host.EnabledFeatures & EquipmentSettingsFeatures.TargetPicker) != 0;
-            InitializeTargetSelection(allTargets);
+            if (showTargetPicker && host is IEquipmentSettingsTargetPickerProvider targetPickerProvider)
+            {
+                cachedTargetPickerTargets ??= DefSelectionUtility.FilterAndSort(
+                    targetPickerProvider.GetTargetPickerTargets());
+            }
+            else
+            {
+                cachedTargetPickerTargets = allTargets;
+            }
 
-            List<ThingDef> selectedTargets = showTargetPicker
+            List<ThingDef> targetPickerTargets = showTargetPicker
+                ? cachedTargetPickerTargets
+                : allTargets;
+            InitializeTargetSelection(targetPickerTargets);
+
+            // Hosts may expose a picker-only candidate set while retaining a separate
+            // GetTargets() set for the common settings tabs and their Apply operations.
+            bool hasSeparateTargetPickerSet =
+                showTargetPicker && host is IEquipmentSettingsTargetPickerProvider;
+            List<ThingDef> selectedTargets = showTargetPicker && !hasSeparateTargetPickerSet
                 ? allTargets.Where(def => selectedTargetNames.Contains(TargetSelectionKey(def))).ToList()
                 : allTargets;
+            List<ThingDef> selectedPickerTargets = showTargetPicker
+                ? targetPickerTargets.Where(def =>
+                    selectedTargetNames.Contains(TargetSelectionKey(def))).ToList()
+                : selectedTargets;
 
             var context = new EquipmentSettingsContext(host, host.Profile, selectedTargets, selectionTreeStates);
             List<EquipmentSettingsTab> tabs = EquipmentSettingsTabRegistry.Build(
@@ -178,11 +200,11 @@ namespace Lilly.Framework.UI
             Rect body = new Rect(content.x, bodyY, content.width, content.height - 32f - footerHeight);
             Rect footer = new Rect(content.x, body.yMax + 4f, content.width, footerHeight);
 
-            DrawEditor(body, tabs, context, allTargets);
+            DrawEditor(body, tabs, context, targetPickerTargets);
 
             EquipmentSettingsTab footerTab = tabs.FirstOrDefault(tab =>
                 string.Equals(tab.Id, selectedTabId, StringComparison.Ordinal));
-            DrawFooter(footer, selectedTargets, footerTab);
+            DrawFooter(footer, selectedTargets, selectedPickerTargets, footerTab);
             PersistTargetSelectionIfNeeded();
         }
 
@@ -802,7 +824,7 @@ namespace Lilly.Framework.UI
             Rect rect,
             List<EquipmentSettingsTab> tabs,
             EquipmentSettingsContext context,
-            List<ThingDef> allTargets)
+            List<ThingDef> targetPickerTargets)
         {
             Widgets.DrawMenuSection(rect);
             Rect inner = rect.ContractedBy(6f);
@@ -865,7 +887,7 @@ namespace Lilly.Framework.UI
                 float targetPickerY = tabY + rows * tabHeight + (rows - 1) * tabGap + 5f;
                 Rect targetPickerRect = new Rect(inner.x, targetPickerY, inner.width,
                     Mathf.Max(60f, inner.yMax - targetPickerY));
-                DrawTargetPicker(targetPickerRect, allTargets);
+                DrawTargetPicker(targetPickerRect, targetPickerTargets);
                 return;
             }
 
@@ -989,9 +1011,13 @@ namespace Lilly.Framework.UI
         }
 
         private void DrawFooter(
-            Rect rect, List<ThingDef> selectedTargets, EquipmentSettingsTab selectedTab)
+            Rect rect,
+            List<ThingDef> selectedTargets,
+            List<ThingDef> selectedPickerTargets,
+            EquipmentSettingsTab selectedTab)
         {
             int targetCount = selectedTargets?.Count ?? 0;
+            int selectedPickerTargetCount = selectedPickerTargets?.Count ?? 0;
             const float buttonGap = 5f;
             const float rowHeight = 25f;
             const float currentApplyWidth = 132f;
@@ -1008,17 +1034,17 @@ namespace Lilly.Framework.UI
 
                 if (Widgets.ButtonText(assignRect,
                     "LillyFramework_AssignTargetsToActivePresetShort".Translate(),
-                    true, true, selectedTargets != null && selectedTargets.Count > 0))
+                    true, true, selectedPickerTargets != null && selectedPickerTargets.Count > 0))
                 {
                     presetHost.PresetLibrary.EnsureDefaults();
                     EquipmentPresetDefinition preset = presetHost.PresetLibrary.GetActivePreset();
                     if (preset != null)
                     {
-                        foreach (ThingDef target in selectedTargets ?? new List<ThingDef>())
+                        foreach (ThingDef target in selectedPickerTargets ?? new List<ThingDef>())
                             presetHost.PresetLibrary.AssignTarget(target, preset.Id);
                         host.WriteSettings();
                         Messages.Message("LillyFramework_TargetsAssigned".Translate(
-                            selectedTargets.Count, preset.Name), MessageTypeDefOf.PositiveEvent, false);
+                            selectedPickerTargetCount, preset.Name), MessageTypeDefOf.PositiveEvent, false);
                     }
                 }
                 TooltipHandler.TipRegion(assignRect,

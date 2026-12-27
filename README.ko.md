@@ -622,3 +622,8 @@ bool registered = StorytellerDefRegistrationUtility.TryRegisterClone(
 레이아웃 편집을 시작할 때 호스트 프로필의 `hasCustomComponentLayout`이 false이면 `CreateDefaultLayout` 결과를 저장하고 true로 변경해야 합니다. 저장된 레이아웃 적용은 원본 StorytellerDef를 복제한 직후 실행하고, 그 다음 필드 오버라이드를 적용합니다.
 
 이 API는 Incident 일정, 추가 StorytellerTick, 난이도·월드 런타임 전환, 프로필 UI 및 모드별 이름 생성 정책을 제공하지 않습니다. 리스트·SimpleCurve·FloatRange·중첩 객체 편집기도 이 스칼라 오버라이드 API의 범위가 아닙니다.
+
+
+## TargetPicker 후보 목록 분리
+
+호스트가 프리셋에 연결할 Def와 공통 설정 탭에서 실제로 수정할 Def가 다르면 `IEquipmentSettingsTargetPickerProvider.GetTargetPickerTargets()`를 구현합니다. 적용 대상 탭은 해당 후보를 표시하고 활성 프리셋에 연결하며, Stats / RecipeWorktables 등의 공통 탭과 Apply 버튼은 기존 `IEquipmentSettingsHost.GetTargets()`만 사용합니다. 기존 호스트는 새 인터페이스 없이 이전 동작을 유지합니다.

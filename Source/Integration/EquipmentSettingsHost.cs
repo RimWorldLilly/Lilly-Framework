@@ -21,6 +21,15 @@ namespace Lilly.Framework.Integration
     }
 
     /// <summary>
+    /// Optional separate candidate set for the common TargetPicker.
+    /// Implement this when preset assignments target definitions different from those edited by settings tabs.
+    /// </summary>
+    public interface IEquipmentSettingsTargetPickerProvider
+    {
+        IEnumerable<ThingDef> GetTargetPickerTargets();
+    }
+
+    /// <summary>
     /// Optional host-owned worktables to include in the common Recipe Worktables list.
     /// </summary>
     public interface IEquipmentSettingsWorktableProvider

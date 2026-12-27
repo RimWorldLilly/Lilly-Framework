@@ -607,3 +607,8 @@ bool registered = StorytellerDefRegistrationUtility.TryRegisterClone(
 When component editing first begins, the host must save the result of `CreateDefaultLayout` and mark its `hasCustomComponentLayout` flag true. Apply the saved layout immediately after cloning the source StorytellerDef, then apply field overrides.
 
 These APIs do not provide incident schedules, extra StorytellerTick execution, difficulty/world runtime switching, profile UI, or mod-specific naming policies. List, SimpleCurve, FloatRange, and nested-object editors are also outside the scalar override API.
+
+
+## Separate TargetPicker candidate sets
+
+When the definitions assigned to presets differ from those edited by common settings tabs, implement `IEquipmentSettingsTargetPickerProvider.GetTargetPickerTargets()`. The TargetPicker displays and assigns that candidate set to the active preset, while common tabs and Apply buttons continue to use `IEquipmentSettingsHost.GetTargets()`. Existing hosts keep their previous behavior without the optional interface.

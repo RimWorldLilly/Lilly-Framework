@@ -220,3 +220,8 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - 상단 전체 해제는 현재 화면에 보이는 항목만 제거하지 않고 선택 집합 전체를 비운다. 그래서 검색/모드/카테고리 탐색 후에도 숨겨진 기존 선택이 남지 않는다.
 - 모드 행, 카테고리 행, 개별 아이템 체크는 해당 그룹 또는 표시 아이템만 변경한다.
 - UI 텍스트와 툴팁에서 전체 범위와 부분 선택 범위를 구분한다.
+
+
+## Separate TargetPicker candidates from settings Apply targets
+
+- The common EquipmentSettingsWindow supports optional IEquipmentSettingsTargetPickerProvider. Use it when the Defs users assign to presets differ from the Defs edited by common settings tabs. GetTargetPickerTargets() supplies the Mod / ThingCategory / tile picker; IEquipmentSettingsHost.GetTargets() continues to supply EquipmentSettingsContext.SelectedTargets and the targets passed to Apply. The footer assignment action writes selected picker Defs through EquipmentPresetLibrary.AssignTarget and then calls WriteSettings(). Hosts can synchronize preset-managed Def components in that callback. Without the optional interface, TargetPicker retains its original behavior.

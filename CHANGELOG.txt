@@ -1,3 +1,8 @@
+v1.1.152
+- [추가/TargetPicker API] IEquipmentSettingsTargetPickerProvider를 추가해 프리셋 할당 선택 목록과 공통 설정 탭의 실제 Apply 대상을 분리
+- [개선/TargetPicker] 별도 선택 후보를 제공하는 호스트는 선택 Def만 활성 프리셋에 연결하고, 기존 GetTargets 기반 Apply 동작은 유지
+- [문서] 선택 후보와 편집 대상이 다른 호스트의 통합 방법 및 책임 경계 기록
+
 v1.1.151
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
