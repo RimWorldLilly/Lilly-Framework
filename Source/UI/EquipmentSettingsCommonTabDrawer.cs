@@ -440,11 +440,16 @@ namespace Lilly.Framework.UI
         }
 
         private static void DrawListTemplateToolbar(
-            Rect rect, string listType, List<string> values, EquipmentSettingsContext context)
+            Rect rect, string listType, List<string> values, EquipmentSettingsContext context,
+            ModCategoryTreeState searchState = null)
         {
             EquipmentSharedTemplateLibrary templates = GetTemplateLibrary(context);
             if (templates == null)
+            {
+                if (searchState != null)
+                    ModCategoryTreeDrawer.DrawSearchOnly(rect, searchState);
                 return;
+            }
             if (!ListTemplateNameBuffers.TryGetValue(listType, out string name))
                 ListTemplateNameBuffers[listType] = name = string.Empty;
             float nameWidth = Mathf.Clamp(rect.width * 0.42f, 100f, 180f);
@@ -473,8 +478,15 @@ namespace Lilly.Framework.UI
                     options.Add(new FloatMenuOption("LillyFramework_NoTemplates".Translate(), null));
                 Find.WindowStack.Add(new FloatMenu(options));
             }
-        }
 
+            if (searchState != null)
+            {
+                float searchX = x + 79f;
+                ModCategoryTreeDrawer.DrawSearchOnly(
+                    new Rect(searchX, rect.y, Mathf.Max(0f, rect.xMax - searchX), rect.height),
+                    searchState);
+            }
+        }
         private static void DrawCraftingCostTemplateToolbar(
             Rect rect, EquipmentSettingsProfile profile, EquipmentSettingsContext context)
         {
@@ -882,7 +894,11 @@ namespace Lilly.Framework.UI
         {
             float y = rect.y;
             DrawRecipeModeRow(rect.width, ref y, profile);
-            DrawSearchOnlyRow(rect, ref y, "RecipeWorktables", context, out string search);
+            ModCategoryTreeState searchState = GetSelectionTreeState("RecipeWorktables", context);
+            DrawListTemplateToolbar(new Rect(rect.x, y, rect.width, 24f),
+                "RecipeWorktables", profile.RecipeUserDefNames, context, searchState);
+            string search = searchState.SearchText ?? string.Empty;
+            y += 29f;
             cachedWorktables ??= DefDatabase<ThingDef>.AllDefsListForReading
                 .Where(def => def != null && def.IsWorkTable)
                 .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
@@ -912,7 +928,7 @@ namespace Lilly.Framework.UI
                 DefSelectionUtility.GetModGroupLabel(table), DefSelectionUtility.GetModGroupKey(table),
                 BuildThingCategoryEntries(table.thingCategories), table)).ToList();
             DrawSelectionRows(rect, y, "RecipeWorktables", profile.RecipeUserDefNames,
-                items, search, context, showStatusFilterButtons: true);
+                items, search, context, useListTemplateToolbar: false, showStatusFilterButtons: true);
         }
 
         private static void DrawRecipeModeRow(float width, ref float y, EquipmentSettingsProfile profile)
