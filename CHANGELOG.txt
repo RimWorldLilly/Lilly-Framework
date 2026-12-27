@@ -4,6 +4,11 @@ v1.1.131
 v1.1.129
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
+v1.1.124
+- [추가/작업대 선택] IEquipmentSettingsWorktableProvider를 도입해 호스트 소유 전용 작업대를 Recipe Worktables 후보에 명시적으로 합칠 수 있도록 개선.
+- [수정/작업대 목록] 호스트 추가 작업대를 공통 캐시와 병합하고 중복 및 비작업대 Def를 제외.
+- [문서] 전용 작업대 후보 제공 API와 적용 범위 기록.
+
 v1.1.123
 - [추가/UI API] 커스텀 탭별 Framework 스크롤 래퍼 사용 여부를 선택하는 useFrameworkScroll 옵션 추가.
 - [추가/호스트 수명주기] IEquipmentSettingsWindowLifecycleHost 열기·닫기 콜백 추가.

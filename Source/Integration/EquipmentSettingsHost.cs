@@ -20,6 +20,14 @@ namespace Lilly.Framework.Integration
         void WriteSettings();
     }
 
+    /// <summary>
+    /// Optional host-owned worktables to include in the common Recipe Worktables list.
+    /// </summary>
+    public interface IEquipmentSettingsWorktableProvider
+    {
+        IEnumerable<ThingDef> GetAdditionalWorktables();
+    }
+
     /// <summary>Optional callbacks for host-owned editor state tied to one settings-window session.</summary>
     public interface IEquipmentSettingsWindowLifecycleHost
     {

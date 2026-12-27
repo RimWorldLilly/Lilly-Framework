@@ -887,7 +887,27 @@ namespace Lilly.Framework.UI
                 .Where(def => def != null && def.IsWorkTable)
                 .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
                 .ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase).ToList();
-            List<SelectionItem> items = cachedWorktables.Select(table => new SelectionItem(
+
+            // A host can explicitly provide its own worktable when the shared cache
+            // was built before that host's Defs were available.
+            List<ThingDef> worktables = new List<ThingDef>(cachedWorktables);
+            if (context?.Host is IEquipmentSettingsWorktableProvider provider)
+            {
+                foreach (ThingDef additional in provider.GetAdditionalWorktables()
+                    ?? Enumerable.Empty<ThingDef>())
+                {
+                    if (additional != null && additional.IsWorkTable && !worktables.Contains(additional))
+                        worktables.Add(additional);
+                }
+            }
+
+            worktables = worktables
+                .OrderBy(def => def.modContentPack?.Name ?? "Core", StringComparer.OrdinalIgnoreCase)
+                .ThenBy(def => def.label, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(def => def.defName, StringComparer.Ordinal)
+                .ToList();
+
+            List<SelectionItem> items = worktables.Select(table => new SelectionItem(
                 table.defName, table.LabelCap.ToString(),
                 DefSelectionUtility.GetModGroupLabel(table), DefSelectionUtility.GetModGroupKey(table),
                 BuildThingCategoryEntries(table.thingCategories), table)).ToList();

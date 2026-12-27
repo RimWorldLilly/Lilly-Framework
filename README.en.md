@@ -172,6 +172,10 @@ A host may return multiple EquipmentSettingsTab objects.
 
 Use a host-specific package identifier in custom tab IDs to avoid collisions. Each custom tab can provide a drawing callback and a visibility predicate. Anchors are resolved against the full common-tab order even when the anchor tab is hidden.
 
+## Supplying host-owned worktables
+
+Implement `IEquipmentSettingsWorktableProvider.GetAdditionalWorktables()` to explicitly merge host-owned worktables into the common Recipe Worktables list. Only Defs where `ThingDef.IsWorkTable` is true are accepted. Applying selected worktables continues to use the existing Recipe Worktables profile logic.
+
 ## Integrating a host mod
 
 Reference Lilly.Framework.dll and declare a required Lilly.Framework dependency in About.xml. Store EquipmentSettingsProfile inside the host's own ModSettings or preset model.

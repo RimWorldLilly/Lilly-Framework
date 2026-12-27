@@ -128,6 +128,7 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - 기본 커스텀 탭은 Framework 스크롤 래퍼를 사용한다. 전체 영역형 대시보드는 EquipmentSettingsTab(useFrameworkScroll: false)로 표시하고 내부 스크롤을 호스트가 관리한다.
 - 창에 종속된 임시 편집 상태는 IEquipmentSettingsWindowLifecycleHost의 열기/닫기 콜백에서 초기화·폐기한다.
 - 스크롤 위치는 Framework 스크롤을 사용하는 탭에 한해 현재 창 내부에서 탭 ID별로 유지한다.
+- 공통 작업대 후보 캐시 초기화 시점과 관계없이 호스트 소유 전용 작업대를 추가하려면 IEquipmentSettingsWorktableProvider.GetAdditionalWorktables()를 구현한다.
 
 ## 5. Def 적용 규약
 

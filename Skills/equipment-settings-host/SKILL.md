@@ -48,7 +48,26 @@ public override void ExposeData()
 
 프로필은 Def 참조의 대부분을 DefName 문자열로 저장하므로 미설치 모드의 항목도 데이터에서 임의로 제거하지 않습니다. 비교 Def의 식별 등 동명 Def 구분이 필요한 필드는 PackageId도 함께 사용합니다. 공통 창의 의상 외형 체크박스는 값이 바뀌는 즉시 `Host.WriteSettings()`를 호출해 프리셋 프로필에 반영합니다.
 
-## 2. Modify 호스트
+## 2. 전용 작업대 후보 제공
+
+호스트 소유의 전용 작업대를 Recipe Worktables 탭에 명시적으로 추가하려면 `IEquipmentSettingsWorktableProvider`를 구현합니다.
+
+~~~csharp
+public sealed class MySettingsHost : EquipmentSettingsHostBase,
+    IEquipmentSettingsWorktableProvider
+{
+    public IEnumerable<ThingDef> GetAdditionalWorktables()
+    {
+        ThingDef bench = DefDatabase<ThingDef>.GetNamedSilentFail("MyMod_TailoringBench");
+        if (bench != null && bench.IsWorkTable)
+            yield return bench;
+    }
+}
+~~~
+
+추가 후보는 실제 `ThingDef.IsWorkTable`인 항목만 허용됩니다. Framework의 공통 캐시가 초기화된 뒤에도 호스트 전용 작업대가 목록에 합쳐집니다. 선택값은 기존 Recipe Worktables 프로필 적용 경로에서 recipeMaker.recipeUsers 및 implied RecipeDef에 반영됩니다.
+
+## 3. Modify 호스트
 
 ~~~csharp
 public sealed class MyEquipmentHost : EquipmentSettingsHostBase

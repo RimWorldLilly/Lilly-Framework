@@ -179,6 +179,10 @@ StuffCategory, BodyPartGroup, ApparelLayer처럼 별도의 ThingCategory 계층�
 
 탭 ID는 전역적으로 충돌하지 않도록 호스트 PackageId를 접두사로 사용하는 것을 권장합니다. 자체 탭에는 렌더 함수와 표시 조건을 등록할 수 있습니다. 공통 탭을 제외하더라도 자체 탭의 배치는 원래 공통 탭 순서를 기준으로 유지됩니다.
 
+## 전용 작업대 후보 제공
+
+호스트 소유의 작업대를 Recipe Worktables 목록에 명시적으로 합치려면 `IEquipmentSettingsWorktableProvider.GetAdditionalWorktables()`를 구현합니다. Framework는 실제 `ThingDef.IsWorkTable`인 추가 후보만 공통 목록에 병합합니다. 선택한 작업대 적용은 기존 Recipe Worktables 프로필 로직을 사용합니다.
+
 ## 호스트 모드 통합
 
 Lilly.Framework.dll을 프로젝트에 참조하고 About.xml에서 Lilly.Framework에 대한 필수 의존성을 선언합니다. 호스트는 EquipmentSettingsProfile을 자체 ModSettings 또는 프리셋 모델 안에 저장합니다.
