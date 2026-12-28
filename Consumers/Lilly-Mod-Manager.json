@@ -22,9 +22,9 @@
     }
   ],
   "verification": {
-    "build": "not-run",
+    "build": "passed",
     "runtime": "not-run",
     "lastChecked": "2026-12-28"
   },
-  "notes": "Integration is being added on Lilly-Mod-Manager PR #2. The separate in-game right-link button remains owned by the consumer mod."
+  "notes": "Integration is being added on Lilly-Mod-Manager PR #2. The Framework main-menu button API compiled successfully in the consumer's GitHub Actions build against Framework commit c06dad084edd3be9f53bdf1f4982bcb8dba87d9d (version 1.1.194). Runtime UI testing remains pending. The separate in-game right-link button remains owned by the consumer mod."
 }
