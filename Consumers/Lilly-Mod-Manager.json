@@ -6,7 +6,7 @@
   "status": "in-progress",
   "framework": {
     "packageId": "Lilly.Framework",
-    "lastVerifiedVersion": "1.1.194"
+    "lastVerifiedVersion": "1.1.201"
   },
   "apis": [
     {
@@ -22,9 +22,9 @@
     }
   ],
   "verification": {
-    "build": "passed",
+    "build": "not-run",
     "runtime": "not-run",
     "lastChecked": "2026-12-28"
   },
-  "notes": "Integration is in progress on Lilly-Mod-Manager PR #2, which will consume RegisterBefore from this Framework API change. The consumer sets the target to the current localized Mods option label. The separate in-game right-link button remains owned by the consumer mod."
+  "notes": "Integration is in progress on Lilly-Mod-Manager PR #2, which uses RegisterBefore to place Mod Manager immediately before the localized vanilla Mods option. Framework v1.1.201 compiled successfully; the consumer's updated build is being verified. The separate in-game right-link button remains consumer-owned."
 }
