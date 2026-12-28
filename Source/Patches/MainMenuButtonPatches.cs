@@ -129,19 +129,10 @@ namespace Lilly.Framework.Patches
                     rect.width += addedWidth;
                 }
 
-                // Move the top edge upward by the actual added option height while
-                // preserving the original bottom edge. Respect the shared expansion
-                // limit and keep the menu inside the top screen margin.
-                float addedContentHeight =
-                    MainMenuButtonPatchState.VisibleInGameMenuButtonCount *
-                    (InGameMenuButtonRegistry.RegisteredButtonHeight *
-                     InGameMenuButtonRegistry.VanillaButtonHeightScale +
-                     InGameMenuButtonRegistry.OptionSpacing);
-                float extraHeight = Mathf.Min(
-                    InGameMenuButtonRegistry.TopExpansion,
-                    Mathf.Min(addedContentHeight, Mathf.Max(0f, rect.y - 20f)));
-                rect.y -= extraHeight;
-                rect.height += extraHeight;
+                // Keep the menu at its vanilla vertical position. The option-list
+                // renderer expands downward into available screen space and scrolls
+                // when the complete menu cannot fit. Do not compress or shift buttons
+                // upward merely to accommodate registered actions.
             }
         }
 
@@ -209,8 +200,6 @@ namespace Lilly.Framework.Patches
 
             List<MainMenuButtonRegistry.MainMenuButtonRegistration> registrations =
                 MainMenuButtonRegistry.GetVisibleButtons();
-            if (registrations.Count == 0)
-                return 0;
 
             // Always rebuild from the original non-Framework options. Main-menu option
             // lists can be retained and reused by other mods over multiple GUI frames.
@@ -219,6 +208,13 @@ namespace Lilly.Framework.Patches
             {
                 if (!(option is RegisteredMainMenuListableOption))
                     originalOptions.Add(option);
+            }
+
+            if (registrations.Count == 0)
+            {
+                options.Clear();
+                options.AddRange(originalOptions);
+                return 0;
             }
 
             var registrationsByTarget =
@@ -389,12 +385,12 @@ namespace Lilly.Framework.Patches
             {
                 List<MainMenuButtonRegistry.MainMenuButtonRegistration> registrations =
                     MainMenuButtonRegistry.GetVisibleButtons();
-                if (registrations.Count == 0 ||
-                    !IsPrimaryMainMenuList(optList, registrations))
+                if (!IsPrimaryMainMenuList(optList, registrations))
                     return;
 
-                // Run before other option-list renderers so their own additions and
-                // rendering can see the Framework items.
+                // Keep the primary title list inside a scroll view even when no
+                // Framework actions are registered. This prevents the vanilla
+                // options from running past the screen on compact displays.
                 InsertRegisteredButtons(optList);
                 UpdateWebLinksColumn();
 
@@ -426,6 +422,10 @@ namespace Lilly.Framework.Patches
                 if (optList.Count > 0)
                     contentHeight -= MainMenuButtonRegistry.OptionSpacing;
 
+                float availableScreenHeight = Mathf.Max(
+                    0f, Verse.UI.screenHeight - viewport.y - 20f);
+                float desiredViewportHeight = Mathf.Max(viewport.height, contentHeight);
+                viewport.height = Mathf.Min(desiredViewportHeight, availableScreenHeight);
                 contentHeight = Mathf.Max(viewport.height, contentHeight);
                 var viewRect = new Rect(0f, 0f, viewWidth, contentHeight);
 
@@ -437,15 +437,16 @@ namespace Lilly.Framework.Patches
 
             if (Current.ProgramState != ProgramState.Playing
                 || !MainMenuButtonPatchState.DrawingMainMenu
-                || !MainMenuButtonPatchState.HasVisibleInGameMenuButtons
                 || !IsInGameMenuList(optList))
                 return;
 
-            int inserted = InGameMenuButtonRegistry.InsertRegisteredButtons(optList);
-            if (inserted == 0)
-                return;
+            // The vanilla in-game menu also receives a bounded viewport even when
+            // no consumer mod currently contributes an extra action.
+            InGameMenuButtonRegistry.InsertRegisteredButtons(optList);
 
-            float columnWidth = InGameMenuButtonRegistry.ColumnWidth;
+            float columnWidth = MainMenuButtonPatchState.HasVisibleInGameMenuButtons
+                ? InGameMenuButtonRegistry.ColumnWidth
+                : Mathf.Max(170f, rect.width);
             float viewWidthInGame = Mathf.Max(0f, columnWidth - ScrollbarWidth);
             float contentHeightInGame = 8f;
             foreach (ListableOption option in optList)
