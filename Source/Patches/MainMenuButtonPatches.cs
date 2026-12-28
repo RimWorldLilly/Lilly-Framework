@@ -18,6 +18,7 @@ namespace Lilly.Framework.Patches
         [ThreadStatic] internal static bool DrawingInGameMenuPrimaryList;
         [ThreadStatic] internal static bool DrawingRegisteredButton;
         [ThreadStatic] internal static bool HasVisibleInGameMenuButtons;
+        [ThreadStatic] internal static int VisibleInGameMenuButtonCount;
 
         internal static Vector2 ScrollPosition;
         internal static Vector2 InGameScrollPosition;
@@ -27,8 +28,14 @@ namespace Lilly.Framework.Patches
             DrawingMainMenu = true;
             DrawingPrimaryList = false;
             DrawingInGameMenuPrimaryList = false;
-            HasVisibleInGameMenuButtons = Current.ProgramState == ProgramState.Playing
-                && InGameMenuButtonRegistry.HasVisibleButtons();
+            List<InGameMenuButtonRegistry.Registration> visibleInGameButtons =
+                Current.ProgramState == ProgramState.Playing
+                    ? InGameMenuButtonRegistry.GetVisibleButtons()
+                    : null;
+            VisibleInGameMenuButtonCount = visibleInGameButtons == null
+                ? 0
+                : visibleInGameButtons.Count;
+            HasVisibleInGameMenuButtons = VisibleInGameMenuButtonCount > 0;
         }
 
         internal static void EndMainMenu()
@@ -36,6 +43,7 @@ namespace Lilly.Framework.Patches
             DrawingPrimaryList = false;
             DrawingInGameMenuPrimaryList = false;
             HasVisibleInGameMenuButtons = false;
+            VisibleInGameMenuButtonCount = 0;
             DrawingMainMenu = false;
         }
     }
@@ -122,10 +130,23 @@ namespace Lilly.Framework.Patches
                     rect.width += addedWidth;
                 }
 
-                // Keep the menu at its vanilla vertical position. The option-list
-                // renderer expands downward into available screen space and scrolls
-                // when the complete menu cannot fit. Do not compress or shift buttons
-                // upward merely to accommodate registered actions.
+                if (InGameMenuButtonRegistry.ExpandUpwardForRegisteredButtons)
+                {
+                    // Shift the complete shared menu upward by the exact height added
+                    // by registered entries. This puts a button registered before Save
+                    // above the original first row without moving the original bottom edge.
+                    float addedRegisteredHeight =
+                        MainMenuButtonPatchState.VisibleInGameMenuButtonCount *
+                        (InGameMenuButtonRegistry.RegisteredButtonHeight *
+                         InGameMenuButtonRegistry.VanillaButtonHeightScale +
+                         InGameMenuButtonRegistry.OptionSpacing);
+                    float upwardSpace = Mathf.Min(
+                        addedRegisteredHeight,
+                        Mathf.Max(0f, rect.y - 20f));
+                    rect.y -= upwardSpace;
+                    rect.height += upwardSpace;
+                }
+                // With the option disabled, retain the normal downward-growth behavior.
             }
         }
 
