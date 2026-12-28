@@ -37,7 +37,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 
 - The primary column defaults to 230 px and contains both vanilla options and Framework-registered buttons.
 - The title-menu control area stays at its original top position and expands downward by up to 110 px, clamped to the available space above the screen bottom. The official-links column moves with the primary column.
-- Vanilla button height defaults to 0.85x for a modest reduction; Framework-registered buttons use a consistent 30 px height, with 5 px between options.
+- Vanilla button height defaults to 0.85x for a modest reduction. Framework-registered buttons use the same 0.85x scale on a 30 px base height, so both render at about 25.5 px, with 5 px between options.
 - Overflow is handled by one Framework-owned scroll view.
 - `Register` appends after vanilla options. `RegisterBefore` inserts immediately before the first option whose displayed label matches the localized target label.
 - Multiple buttons targeting the same option keep ascending `order`, followed by registration sequence.
@@ -77,7 +77,7 @@ In-game verification should cover vanilla button order, options added by other m
 `Lilly.Framework.UI.InGameMenuButtonRegistry` adds consumer-mod buttons to the menu opened from the in-game Main Menu button while a game is running (Save, Options, return-to-menu actions, and related entries). It is independent from the title-screen `MainMenuButtonRegistry`. The Framework merges registrations into the vanilla option list, expands the menu column and visible list height, and provides scrolling when the available space is exceeded.
 
 - The default menu column width is 230 px, wider than the vanilla 170 px while preserving its right edge.
-- Vanilla button height defaults to 0.85x, and registered buttons use a matching compact 30 px height, with 5 px between options.
+- Vanilla button height defaults to 0.85x. Registered buttons also use the same scale on a 30 px base height, rendering at about 25.5 px, with 5 px between options.
 - The visible list grows to its content height up to `MaximumVisibleHeight` (720 px by default) and the available screen area. Longer lists use the Framework scroll view.
 - `Register` appends after vanilla options; `RegisterBefore` inserts before the first option whose displayed label matches the target.
 - Registering the same ID replaces the previous entry; `Unregister(id)` removes it. A missing target is appended and logged once.
