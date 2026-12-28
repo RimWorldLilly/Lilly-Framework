@@ -25,6 +25,11 @@ v1.1.192
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
 Unreleased
+- [추가/TargetPicker] 모드 / ThingCategoryDef / 대상 타일 / BodyPartGroupDef 커버 파츠 4열 탐색을 공통 적용 대상 UI에 추가.
+- [추가/API] 필수 컴포넌트 대상 공급자 IEquipmentSettingsTargetPickerRequiredSelectionProvider를 추가하고, 필수 Def를 항상 선택 상태로 유지.
+- [개선/UI] 대상 타일을 왼쪽 체크박스 + 오른쪽 이름 + Def 아이콘 구성으로 바꾸고, 대상 항목 열에 Framework 공통 전체 / 체크됨 / 체크 안 됨 필터 적용.
+- [추가/API] ModCategoryTreeDrawer의 선택 상태 필터 렌더러를 공개해 공통 UI 간 선택 그래픽 일관성 확보.
+- [문서] 한국어·영어 README, 호스트 통합 Skill, AI_WORK_GUIDE 및 About 설명 갱신.
 - [개선/TargetPicker] ThingCategory 필터를 체크박스 목록 대신 바닐라 Reveal/Collapse 아이콘을 사용하는 계층 트리로 표시
 - [개선/TargetPicker] 부모 카테고리 선택 시 하위 카테고리를 포함하고, 검색 중에는 일치하는 조상 경로를 임시 확장
 - [통합/UI] 타이틀 메뉴 버튼 열 너비·상단 확장·버튼 높이·간격·오른쪽 링크 위치·스크롤을 Framework에서 단일 관리하도록 통합

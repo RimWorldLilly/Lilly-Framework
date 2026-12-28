@@ -36,6 +36,15 @@ namespace Lilly.Framework.Integration
     }
 
     /// <summary>
+    /// Optional provider for TargetPicker candidates that must remain selected.
+    /// Use this for definitions whose existing components must stay enabled.
+    /// </summary>
+    public interface IEquipmentSettingsTargetPickerRequiredSelectionProvider
+    {
+        IEnumerable<ThingDef> GetRequiredTargetPickerTargets();
+    }
+
+    /// <summary>
     /// Optional host-owned worktables to include in the common Recipe Worktables list.
     /// </summary>
     public interface IEquipmentSettingsWorktableProvider

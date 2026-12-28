@@ -383,3 +383,10 @@ GetTargetPickerTargets() must return only supported, explicitly intended candida
 
 
 The provider also declares SelectAllTargetsByDefault. Set it to false when selecting every possible Def by default could cause broad or unintended assignments. New candidates follow this policy as well; a previously known, deliberately cleared candidate remains cleared. Hosts that do not implement the optional provider retain the legacy select-all default.
+
+
+## Required component targets and coverage navigation
+
+Hosts can implement `IEquipmentSettingsTargetPickerRequiredSelectionProvider.GetRequiredTargetPickerTargets()` for candidate Defs that must always participate in the active preset assignment. The Framework adds them to the persisted selected set, restores them as selected even if an older save had cleared them, and preserves them through Select All / Clear All and group-level bulk actions. Their item tiles display a checked checkbox with the required-selection tooltip.
+
+The shared TargetPicker is a four-column view: mod, hierarchical ThingCategoryDef, target-item grid, and covered parts. The covered-parts column groups candidates by the actual `ApparelProperties.bodyPartGroups` metadata, and does not infer coverage from labels or apparel layers. Defs without coverage groups remain available in a separate entry. The target-item header reuses the public `ModCategoryTreeDrawer.DrawSelectionStatusFilters(Rect, DefSelectionFilter, Action<DefSelectionFilter>)` method, so All / Checked / Unchecked button visuals stay identical across Framework selection lists.

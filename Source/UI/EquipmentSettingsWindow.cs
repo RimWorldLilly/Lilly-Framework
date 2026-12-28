@@ -21,6 +21,7 @@ namespace Lilly.Framework.UI
             new Dictionary<string, ModCategoryTreeState>(StringComparer.Ordinal);
         private readonly HashSet<string> selectedTargetNames = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> knownTargetNames = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<string> requiredTargetNames = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> targetSearchByWindow = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly string clipboardId = Guid.NewGuid().ToString("N");
         private List<ThingDef> cachedAllTargets;
@@ -29,6 +30,8 @@ namespace Lilly.Framework.UI
         private const string AllTargetModsKey = "__ALL_TARGET_MODS__";
         private const string AllTargetCategoriesKey = "__ALL_TARGET_CATEGORIES__";
         private const string UncategorizedTargetCategoryKey = "__UNCATEGORIZED_TARGET_CATEGORIES__";
+        private const string AllTargetBodyPartsKey = "__ALL_TARGET_BODY_PARTS__";
+        private const string UncoveredTargetBodyPartsKey = "__UNCOVERED_TARGET_BODY_PARTS__";
 
         private sealed class TargetCategoryTreeRow
         {
@@ -46,16 +49,23 @@ namespace Lilly.Framework.UI
         private DefSelectionFilter targetSelectionFilter = DefSelectionFilter.All;
         private string selectedTargetModKey = AllTargetModsKey;
         private string selectedTargetCategoryKey = AllTargetCategoriesKey;
+        private string selectedTargetBodyPartKey = AllTargetBodyPartsKey;
         private Vector2 targetModScroll;
         private Vector2 targetCategoryScroll;
         private Vector2 targetItemScroll;
+        private Vector2 targetBodyPartScroll;
         private List<ThingDef> cachedSearchTargets;
         private List<ThingCategoryDef> cachedTargetCategories;
+        private List<BodyPartGroupDef> cachedTargetBodyParts;
         private readonly Dictionary<ThingDef, HashSet<string>> targetCategoryKeysByTarget =
             new Dictionary<ThingDef, HashSet<string>>();
         private readonly Dictionary<ThingDef, string[]> targetCategorySearchValues =
             new Dictionary<ThingDef, string[]>();
+        private readonly Dictionary<ThingDef, HashSet<string>> targetBodyPartKeysByTarget =
+            new Dictionary<ThingDef, HashSet<string>>();
         private bool targetCategoryCacheInitialized;
+        private bool targetBodyPartCacheInitialized;
+        private bool requiredTargetSelectionInitialized;
         private string templateNameBuffer = string.Empty;
         private EquipmentSettingsProfile copiedTab;
         private string copiedTabId;
@@ -272,11 +282,75 @@ namespace Lilly.Framework.UI
                 }
             }
 
+            InitializeRequiredTargetSelections(allTargets);
             targetSelectionInitialized = true;
+        }
+
+        private void InitializeRequiredTargetSelections(IEnumerable<ThingDef> allTargets)
+        {
+            if (requiredTargetSelectionInitialized)
+                return;
+
+            requiredTargetSelectionInitialized = true;
+            if (host is not IEquipmentSettingsTargetPickerRequiredSelectionProvider provider)
+                return;
+
+            HashSet<string> availableKeys = new HashSet<string>(
+                (allTargets ?? Enumerable.Empty<ThingDef>())
+                    .Where(target => target != null)
+                    .Select(TargetSelectionKey),
+                StringComparer.Ordinal);
+            try
+            {
+                foreach (ThingDef target in provider.GetRequiredTargetPickerTargets()
+                    ?? Enumerable.Empty<ThingDef>())
+                {
+                    string key = TargetSelectionKey(target);
+                    if (string.IsNullOrWhiteSpace(key) || !availableKeys.Contains(key))
+                        continue;
+                    requiredTargetNames.Add(key);
+                    if (knownTargetNames.Add(key))
+                        targetSelectionDirty = true;
+                    if (selectedTargetNames.Add(key))
+                        targetSelectionDirty = true;
+                }
+            }
+            catch (Exception exception)
+            {
+                Log.Warning("[Lilly Framework] Could not resolve required TargetPicker selections: " + exception);
+            }
+        }
+
+        private void EnsureRequiredTargetSelections()
+        {
+            foreach (string key in requiredTargetNames)
+            {
+                if (selectedTargetNames.Add(key))
+                    targetSelectionDirty = true;
+            }
+        }
+
+        private bool IsRequiredTarget(ThingDef target)
+        {
+            string key = TargetSelectionKey(target);
+            return !string.IsNullOrWhiteSpace(key) && requiredTargetNames.Contains(key);
+        }
+
+        private void SetTargetSelection(ThingDef target, bool selected)
+        {
+            string key = TargetSelectionKey(target);
+            if (string.IsNullOrWhiteSpace(key))
+                return;
+            if (requiredTargetNames.Contains(key))
+                selected = true;
+            bool changed = selected ? selectedTargetNames.Add(key) : selectedTargetNames.Remove(key);
+            if (changed)
+                targetSelectionDirty = true;
         }
 
         private void PersistTargetSelectionIfNeeded()
         {
+            EnsureRequiredTargetSelections();
             if (!targetSelectionInitialized || !targetSelectionDirty)
                 return;
 
@@ -306,6 +380,7 @@ namespace Lilly.Framework.UI
         private void DrawTargetPicker(Rect rect, List<ThingDef> allTargets)
         {
             EnsureTargetCategoryCache(allTargets);
+            EnsureTargetBodyPartCache(allTargets);
             Widgets.DrawMenuSection(rect);
             Rect inner = rect.ContractedBy(6f);
             Widgets.Label(new Rect(inner.x, inner.y, inner.width, 24f),
@@ -314,7 +389,6 @@ namespace Lilly.Framework.UI
             float y = inner.y + 26f;
             Widgets.Label(new Rect(inner.x, y, 45f, 24f), "LillyFramework_Search".Translate());
             const float searchInputWidth = 250f;
-            const float filterWidth = 112f;
             Rect searchRect = new Rect(inner.x + 48f, y, searchInputWidth, 24f);
             string previousSearch = targetSearch;
             targetSearch = Widgets.TextField(searchRect, targetSearch ?? string.Empty);
@@ -323,19 +397,21 @@ namespace Lilly.Framework.UI
                 cachedSearchTargets = null;
                 selectedTargetModKey = AllTargetModsKey;
                 selectedTargetCategoryKey = AllTargetCategoriesKey;
+                selectedTargetBodyPartKey = AllTargetBodyPartsKey;
                 targetModScroll = Vector2.zero;
                 targetCategoryScroll = Vector2.zero;
                 targetItemScroll = Vector2.zero;
+                targetBodyPartScroll = Vector2.zero;
             }
-            DrawTargetSelectionFilterButton(
-                new Rect(searchRect.xMax + 8f, y, filterWidth, 24f));
             y += 28f;
 
             List<ThingDef> searchTargets = FilterTargets(allTargets);
             List<ThingDef> modScopedTargets = searchTargets
                 .Where(MatchesSelectedTargetMod).ToList();
-            List<ThingDef> visibleTargets = modScopedTargets
+            List<ThingDef> categoryScopedTargets = modScopedTargets
                 .Where(MatchesSelectedTargetCategory).ToList();
+            List<ThingDef> visibleTargets = categoryScopedTargets
+                .Where(MatchesSelectedTargetBodyPart).ToList();
 
             const float buttonGap = 4f;
             const float buttonWidth = 150f;
@@ -363,7 +439,7 @@ namespace Lilly.Framework.UI
             {
                 selectedTargetNames.Clear();
                 targetSelectionDirty = true;
-                cachedSearchTargets = null;
+                EnsureRequiredTargetSelections();
             }
             TooltipHandler.TipRegion(clearAllRect,
                 "LillyFramework_ClearAllTargetsTooltip".Translate());
@@ -371,10 +447,11 @@ namespace Lilly.Framework.UI
 
             const float columnGap = 5f;
             const float minimumItemsWidth = 190f;
-            float modWidth = Mathf.Clamp(inner.width * 0.24f, 112f, 210f);
-            float categoryWidth = Mathf.Clamp(inner.width * 0.28f, 130f, 245f);
+            float bodyPartWidth = Mathf.Clamp(inner.width * 0.19f, 140f, 195f);
+            float modWidth = Mathf.Clamp(inner.width * 0.22f, 112f, 200f);
+            float categoryWidth = Mathf.Clamp(inner.width * 0.25f, 130f, 225f);
             float availableNavigationWidth = Mathf.Max(
-                0f, inner.width - minimumItemsWidth - columnGap * 2f);
+                0f, inner.width - minimumItemsWidth - bodyPartWidth - columnGap * 3f);
             float navigationWidth = modWidth + categoryWidth;
             if (navigationWidth > availableNavigationWidth && navigationWidth > 0f)
             {
@@ -384,48 +461,20 @@ namespace Lilly.Framework.UI
             }
 
             float itemsWidth = Mathf.Max(
-                0f, inner.width - modWidth - categoryWidth - columnGap * 2f);
+                0f, inner.width - modWidth - categoryWidth - bodyPartWidth - columnGap * 3f);
             float columnsHeight = Mathf.Max(0f, inner.yMax - y);
             Rect modRect = new Rect(inner.x, y, modWidth, columnsHeight);
             Rect categoryRect = new Rect(modRect.xMax + columnGap, y,
                 categoryWidth, columnsHeight);
             Rect itemsRect = new Rect(categoryRect.xMax + columnGap, y,
                 itemsWidth, columnsHeight);
+            Rect bodyPartRect = new Rect(itemsRect.xMax + columnGap, y,
+                bodyPartWidth, columnsHeight);
 
             DrawTargetModColumn(modRect, searchTargets, allTargets);
             DrawTargetCategoryColumn(categoryRect, modScopedTargets, allTargets);
             DrawTargetItemGrid(itemsRect, visibleTargets);
-        }
-
-        private string TargetSelectionFilterLabel()
-        {
-            switch (targetSelectionFilter)
-            {
-                case DefSelectionFilter.Selected:
-                    return "LillyFramework_FilterActive".Translate();
-                case DefSelectionFilter.Unselected:
-                    return "LillyFramework_FilterInactive".Translate();
-                default:
-                    return "LillyFramework_FilterAll".Translate();
-            }
-        }
-
-        private void DrawTargetSelectionFilterButton(Rect rect)
-        {
-            if (!Widgets.ButtonText(rect, TargetSelectionFilterLabel()))
-                return;
-
-            targetSelectionFilter = targetSelectionFilter == DefSelectionFilter.All
-                ? DefSelectionFilter.Selected
-                : targetSelectionFilter == DefSelectionFilter.Selected
-                    ? DefSelectionFilter.Unselected
-                    : DefSelectionFilter.All;
-            cachedSearchTargets = null;
-            selectedTargetModKey = AllTargetModsKey;
-            selectedTargetCategoryKey = AllTargetCategoriesKey;
-            targetModScroll = Vector2.zero;
-            targetCategoryScroll = Vector2.zero;
-            targetItemScroll = Vector2.zero;
+            DrawTargetBodyPartColumn(bodyPartRect, categoryScopedTargets, allTargets);
         }
 
         private void DrawTargetModColumn(
@@ -455,8 +504,10 @@ namespace Lilly.Framework.UI
                 {
                     selectedTargetModKey = AllTargetModsKey;
                     selectedTargetCategoryKey = AllTargetCategoriesKey;
+                    selectedTargetBodyPartKey = AllTargetBodyPartsKey;
                     targetCategoryScroll = Vector2.zero;
                     targetItemScroll = Vector2.zero;
+                    targetBodyPartScroll = Vector2.zero;
                 },
                 "LillyFramework_TargetPickerAllModsTooltip".Translate().ToString());
 
@@ -480,8 +531,10 @@ namespace Lilly.Framework.UI
                         {
                             selectedTargetModKey = group.Key;
                             selectedTargetCategoryKey = AllTargetCategoriesKey;
+                            selectedTargetBodyPartKey = AllTargetBodyPartsKey;
                             targetCategoryScroll = Vector2.zero;
                             targetItemScroll = Vector2.zero;
+                            targetBodyPartScroll = Vector2.zero;
                         }
                     },
                     group.Label + "\nPackageId: " + group.Key);
@@ -564,7 +617,9 @@ namespace Lilly.Framework.UI
                 () =>
                 {
                     selectedTargetCategoryKey = AllTargetCategoriesKey;
+                    selectedTargetBodyPartKey = AllTargetBodyPartsKey;
                     targetItemScroll = Vector2.zero;
+                    targetBodyPartScroll = Vector2.zero;
                 },
                 "LillyFramework_TargetPickerAllCategoriesTooltip".Translate().ToString());
 
@@ -603,7 +658,9 @@ namespace Lilly.Framework.UI
                         () =>
                         {
                             selectedTargetCategoryKey = UncategorizedTargetCategoryKey;
+                            selectedTargetBodyPartKey = AllTargetBodyPartsKey;
                             targetItemScroll = Vector2.zero;
+                            targetBodyPartScroll = Vector2.zero;
                         },
                         "LillyFramework_TargetPickerUncategorizedTooltip".Translate().ToString());
                 }
@@ -745,7 +802,11 @@ namespace Lilly.Framework.UI
                     {
                         targetPickerCategoryTreeState.SetCategoryExpanded(row.Key, false);
                         if (IsTargetCategoryDescendant(allRows, row.Key, selectedTargetCategoryKey))
+                        {
                             selectedTargetCategoryKey = row.Key;
+                            selectedTargetBodyPartKey = AllTargetBodyPartsKey;
+                            targetBodyPartScroll = Vector2.zero;
+                        }
                         SoundDefOf.TabClose.PlayOneShotOnCamera(null);
                     }
                     else
@@ -765,7 +826,9 @@ namespace Lilly.Framework.UI
             if (Widgets.ButtonInvisible(labelRect))
             {
                 selectedTargetCategoryKey = row.Key;
+                selectedTargetBodyPartKey = AllTargetBodyPartsKey;
                 targetItemScroll = Vector2.zero;
+                targetBodyPartScroll = Vector2.zero;
             }
 
             string tooltip = category == null
@@ -803,6 +866,149 @@ namespace Lilly.Framework.UI
             return false;
         }
 
+        private void DrawTargetBodyPartColumn(
+            Rect rect,
+            List<ThingDef> categoryScopedTargets,
+            List<ThingDef> allTargets)
+        {
+            Widgets.DrawMenuSection(rect);
+            Rect inner = rect.ContractedBy(4f);
+            Widgets.Label(new Rect(inner.x, inner.y, inner.width, 22f),
+                "LillyFramework_TargetPickerBodyParts".Translate());
+
+            List<BodyPartGroupDef> groups = cachedTargetBodyParts
+                .Where(group => categoryScopedTargets.Any(target =>
+                    HasTargetBodyPart(target, DefIdentity.GetKey(group))))
+                .ToList();
+            List<ThingDef> uncoveredTargets = categoryScopedTargets
+                .Where(HasNoTargetBodyPart).ToList();
+            bool hasUncovered = uncoveredTargets.Count > 0;
+
+            Rect listRect = new Rect(inner.x, inner.y + 24f,
+                inner.width, Mathf.Max(0f, inner.height - 24f));
+            const float rowHeight = 27f;
+            int rowCount = 1 + groups.Count + (hasUncovered ? 1 : 0);
+            Rect viewRect = new Rect(0f, 0f,
+                Mathf.Max(0f, listRect.width - 16f),
+                Mathf.Max(listRect.height, rowCount * rowHeight + 4f));
+            Widgets.BeginScrollView(listRect, ref targetBodyPartScroll, viewRect);
+
+            DrawTargetFilterRow(
+                new Rect(0f, 0f, viewRect.width, rowHeight),
+                "LillyFramework_TargetPickerAllBodyParts".Translate(),
+                categoryScopedTargets,
+                selectedTargetBodyPartKey == AllTargetBodyPartsKey,
+                allTargets,
+                () =>
+                {
+                    selectedTargetBodyPartKey = AllTargetBodyPartsKey;
+                    targetItemScroll = Vector2.zero;
+                },
+                "LillyFramework_TargetPickerAllBodyPartsTooltip".Translate().ToString());
+
+            int firstRow = Mathf.Max(0, Mathf.FloorToInt(targetBodyPartScroll.y / rowHeight) - 1);
+            int lastRow = Mathf.Min(rowCount - 1,
+                Mathf.CeilToInt((targetBodyPartScroll.y + listRect.height) / rowHeight) - 1);
+            for (int row = firstRow; row < lastRow; row++)
+            {
+                float rowY = (row + 1) * rowHeight;
+                if (row < groups.Count)
+                {
+                    BodyPartGroupDef group = groups[row];
+                    string groupKey = DefIdentity.GetKey(group);
+                    List<ThingDef> groupTargets = categoryScopedTargets
+                        .Where(target => HasTargetBodyPart(target, groupKey)).ToList();
+                    DrawTargetFilterRow(
+                        new Rect(0f, rowY, viewRect.width, rowHeight),
+                        group.LabelShortCap,
+                        groupTargets,
+                        selectedTargetBodyPartKey == groupKey,
+                        allTargets,
+                        () =>
+                        {
+                            selectedTargetBodyPartKey = groupKey;
+                            targetItemScroll = Vector2.zero;
+                        },
+                        group.LabelCap + "\nDefName: " + group.defName
+                            + "\nPackageId: " + DefSelectionUtility.GetModGroupKey(group));
+                }
+                else if (hasUncovered && row == groups.Count)
+                {
+                    DrawTargetFilterRow(
+                        new Rect(0f, rowY, viewRect.width, rowHeight),
+                        "LillyFramework_TargetPickerUncoveredBodyParts".Translate(),
+                        uncoveredTargets,
+                        selectedTargetBodyPartKey == UncoveredTargetBodyPartsKey,
+                        allTargets,
+                        () =>
+                        {
+                            selectedTargetBodyPartKey = UncoveredTargetBodyPartsKey;
+                            targetItemScroll = Vector2.zero;
+                        },
+                        "LillyFramework_TargetPickerUncoveredBodyPartsTooltip".Translate().ToString());
+                }
+            }
+
+            if (rowCount == 1 && categoryScopedTargets.Count == 0)
+            {
+                Widgets.Label(new Rect(4f, rowHeight + 2f,
+                    viewRect.width - 8f, 24f), "LillyFramework_NoResults".Translate());
+            }
+            Widgets.EndScrollView();
+        }
+
+        private void EnsureTargetBodyPartCache(List<ThingDef> allTargets)
+        {
+            if (targetBodyPartCacheInitialized)
+                return;
+
+            targetBodyPartCacheInitialized = true;
+            var groupsByKey = new Dictionary<string, BodyPartGroupDef>(StringComparer.Ordinal);
+            foreach (ThingDef target in allTargets ?? new List<ThingDef>())
+            {
+                var keys = new HashSet<string>(StringComparer.Ordinal);
+                if (target?.apparel?.bodyPartGroups != null)
+                {
+                    foreach (BodyPartGroupDef group in target.apparel.bodyPartGroups)
+                    {
+                        if (group == null) continue;
+                        string key = DefIdentity.GetKey(group);
+                        if (string.IsNullOrWhiteSpace(key)) continue;
+                        keys.Add(key);
+                        groupsByKey[key] = group;
+                    }
+                }
+                targetBodyPartKeysByTarget[target] = keys;
+            }
+
+            cachedTargetBodyParts = groupsByKey.Values
+                .OrderBy(group => group.listOrder)
+                .ThenBy(group => group.LabelShortCap, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(group => DefIdentity.GetKey(group), StringComparer.Ordinal)
+                .ToList();
+        }
+
+        private bool MatchesSelectedTargetBodyPart(ThingDef target)
+        {
+            if (selectedTargetBodyPartKey == AllTargetBodyPartsKey)
+                return true;
+            if (selectedTargetBodyPartKey == UncoveredTargetBodyPartsKey)
+                return HasNoTargetBodyPart(target);
+            return HasTargetBodyPart(target, selectedTargetBodyPartKey);
+        }
+
+        private bool HasNoTargetBodyPart(ThingDef target)
+        {
+            return !targetBodyPartKeysByTarget.TryGetValue(
+                target, out HashSet<string> keys) || keys.Count == 0;
+        }
+
+        private bool HasTargetBodyPart(ThingDef target, string key)
+        {
+            return targetBodyPartKeysByTarget.TryGetValue(
+                target, out HashSet<string> keys) && keys.Contains(key);
+        }
+
         private void DrawTargetFilterRow(
             Rect rect,
             string label,
@@ -833,7 +1039,7 @@ namespace Lilly.Framework.UI
                     DefSelectionUtility.SetSelectionForVisible(
                         allTargets, groupTargets, selectedTargetNames, allSelected);
                     targetSelectionDirty = true;
-                    cachedSearchTargets = null;
+                    EnsureRequiredTargetSelections();
                 }
             }
 
@@ -853,20 +1059,35 @@ namespace Lilly.Framework.UI
         {
             Widgets.DrawMenuSection(rect);
             Rect inner = rect.ContractedBy(4f);
-            Widgets.Label(new Rect(inner.x, inner.y, inner.width, 22f),
-                "LillyFramework_TargetPickerItems".Translate(visibleTargets.Count));
+            const float filterWidth = 190f;
+            Rect headingRect = new Rect(inner.x, inner.y,
+                Mathf.Max(0f, inner.width - filterWidth - 4f), 22f);
+            List<ThingDef> filteredTargets = DefSelectionUtility.FilterAndSort(
+                visibleTargets, null, selectedTargetNames, targetSelectionFilter);
+            Widgets.Label(headingRect,
+                "LillyFramework_TargetPickerItems".Translate(filteredTargets.Count));
+
+            Rect filterRect = new Rect(inner.xMax - filterWidth, inner.y,
+                filterWidth, 22f);
+            ModCategoryTreeDrawer.DrawSelectionStatusFilters(
+                filterRect, targetSelectionFilter, filter =>
+                {
+                    targetSelectionFilter = filter;
+                    targetItemScroll = Vector2.zero;
+                });
 
             Rect listRect = new Rect(inner.x, inner.y + 24f,
                 inner.width, Mathf.Max(0f, inner.height - 24f));
             const float tileGap = 5f;
             const float minimumTileWidth = 96f;
-            const float tileHeight = 104f;
+            const float tileHeight = 112f;
+            const float selectionRowHeight = 24f;
             float viewWidth = Mathf.Max(0f, listRect.width - 16f);
             int columns = Mathf.Max(1,
                 Mathf.FloorToInt((viewWidth + tileGap) / (minimumTileWidth + tileGap)));
             float tileWidth = Mathf.Max(0f,
                 (viewWidth - (columns - 1) * tileGap) / columns);
-            int rows = Mathf.CeilToInt(visibleTargets.Count / (float)columns);
+            int rows = Mathf.CeilToInt(filteredTargets.Count / (float)columns);
             float rowStride = tileHeight + tileGap;
             float contentHeight = rows > 0
                 ? rows * tileHeight + (rows - 1) * tileGap
@@ -881,67 +1102,61 @@ namespace Lilly.Framework.UI
             for (int row = firstRow; row < lastRow; row++)
             {
                 int firstIndex = row * columns;
-                int lastIndex = Mathf.Min(visibleTargets.Count, firstIndex + columns);
+                int lastIndex = Mathf.Min(filteredTargets.Count, firstIndex + columns);
                 for (int i = firstIndex; i < lastIndex; i++)
                 {
-                    ThingDef target = visibleTargets[i];
+                    ThingDef target = filteredTargets[i];
                     int column = i - firstIndex;
-                    Rect tile = new Rect(
-                        column * (tileWidth + tileGap),
-                        row * rowStride,
-                        tileWidth, tileHeight);
-                    string targetKey = TargetSelectionKey(target);
-                    bool selected = selectedTargetNames.Contains(targetKey);
-                    if (Widgets.ButtonInvisible(tile))
-                    {
-                        if (selected)
-                            selectedTargetNames.Remove(targetKey);
-                        else
-                            selectedTargetNames.Add(targetKey);
-                        selected = !selected;
-                        targetSelectionDirty = true;
-                        cachedSearchTargets = null;
-                    }
+                    Rect tile = new Rect(column * (tileWidth + tileGap),
+                        row * rowStride, tileWidth, tileHeight);
+                    bool required = IsRequiredTarget(target);
+                    bool selected = required || selectedTargetNames.Contains(TargetSelectionKey(target));
 
-                    if (selected)
-                        Widgets.DrawHighlightSelected(tile);
-                    else
-                        Widgets.DrawMenuSection(tile);
+                    if (selected) Widgets.DrawHighlightSelected(tile);
+                    else Widgets.DrawMenuSection(tile);
 
-                    float iconSize = Mathf.Clamp(tileWidth * 0.62f, 42f, 66f);
-                    Rect iconRect = new Rect(
-                        tile.x + (tile.width - iconSize) * 0.5f,
-                        tile.y + 3f,
-                        iconSize, iconSize);
-                    Widgets.DefIcon(iconRect, target, null, 1f, null, true);
+                    Rect checkboxRect = new Rect(tile.x + 3f, tile.y + 2f, 19f, 19f);
+                    bool checkboxValue = selected;
+                    Widgets.Checkbox(checkboxRect.position, ref checkboxValue, 18f);
+                    if (!required && checkboxValue != selected)
+                        SetTargetSelection(target, checkboxValue);
 
-                    Rect labelRect = new Rect(tile.x + 4f,
-                        iconRect.yMax + 5f, Mathf.Max(0f, tile.width - 8f),
-                        tile.yMax - iconRect.yMax - 7f);
+                    Rect labelRect = new Rect(tile.x + 26f, tile.y + 1f,
+                        Mathf.Max(0f, tile.width - 29f), selectionRowHeight - 2f);
                     Widgets.Label(labelRect,
                         Text.ClampTextWithEllipsis(labelRect, target.LabelCap.ToString()));
+                    if (!required && Widgets.ButtonInvisible(labelRect))
+                        SetTargetSelection(target, !selected);
 
-                    List<string> categoryPaths = GetTargetSearchValues(target)
+                    float iconSize = Mathf.Min(64f, tile.width - 8f);
+                    Rect iconRect = new Rect(tile.x + (tile.width - iconSize) * 0.5f,
+                        tile.y + selectionRowHeight + 4f, iconSize, iconSize);
+                    if (!required && Widgets.ButtonInvisible(new Rect(tile.x,
+                        tile.y + selectionRowHeight, tile.width, tile.height - selectionRowHeight)))
+                        SetTargetSelection(target, !selected);
+                    Widgets.DefIcon(iconRect, target, null, 1f, null, true);
+
+                    List<string> searchValues = GetTargetSearchValues(target)
                         .Distinct(StringComparer.Ordinal).ToList();
                     string tooltipText = target.LabelCap.ToString() + "\n"
                         + target.defName + "\n"
                         + DefSelectionUtility.GetModGroupLabel(target);
-                    tooltipText += categoryPaths.Count > 0
-                        ? "\n" + string.Join("\n", categoryPaths)
+                    tooltipText += searchValues.Count > 0
+                        ? "\n" + string.Join("\n", searchValues)
                         : "\n" + "LillyFramework_TargetPickerUncategorized".Translate().ToString();
+                    if (required)
+                        tooltipText += "\n" + "LillyFramework_TargetPickerRequiredComponentTooltip".Translate();
                     TooltipHandler.TipRegion(tile, tooltipText);
                 }
             }
 
-            if (visibleTargets.Count == 0)
-            {
+            if (filteredTargets.Count == 0)
                 Widgets.Label(new Rect(5f, 5f, viewRect.width - 10f, 24f),
                     "LillyFramework_NoResults".Translate());
-            }
             Widgets.EndScrollView();
         }
 
-        private void EnsureTargetCategoryCache(List<ThingDef> allTargets)
+                private void EnsureTargetCategoryCache(List<ThingDef> allTargets)
         {
             if (targetCategoryCacheInitialized)
                 return;
@@ -978,6 +1193,16 @@ namespace Lilly.Framework.UI
                     }
                 }
 
+                if (target?.apparel?.bodyPartGroups != null)
+                {
+                    foreach (BodyPartGroupDef group in target.apparel.bodyPartGroups)
+                    {
+                        if (group == null) continue;
+                        searchValues.Add(group.LabelCap.ToString());
+                        searchValues.Add(group.LabelShortCap);
+                        searchValues.Add(group.defName);
+                    }
+                }
                 targetCategoryKeysByTarget[target] = categoryKeys;
                 targetCategorySearchValues[target] = searchValues.ToArray();
             }
@@ -1038,7 +1263,7 @@ namespace Lilly.Framework.UI
 
             cachedTargetSearchText = search;
             cachedSearchTargets = DefSelectionUtility.FilterAndSort(
-                definitions, search, selectedTargetNames, targetSelectionFilter, GetTargetSearchValues);
+                definitions, search, selectedTargetNames, DefSelectionFilter.All, GetTargetSearchValues);
             return cachedSearchTargets;
         }
 

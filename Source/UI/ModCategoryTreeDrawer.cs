@@ -281,33 +281,53 @@ namespace Lilly.Framework.UI
 
         private static void DrawSelectionStatusFilters(Rect rect, ModCategoryTreeState state)
         {
+            DrawSelectionStatusFilters(rect, state.StatusFilter, filter =>
+            {
+                state.StatusFilter = filter;
+                state.ResetNavigation();
+            });
+        }
+
+        /// <summary>
+        /// Draws the shared All / Checked / Unchecked status filter controls.
+        /// Consumers can reuse the exact Framework button visuals in standalone columns.
+        /// </summary>
+        public static void DrawSelectionStatusFilters(
+            Rect rect,
+            DefSelectionFilter currentFilter,
+            Action<DefSelectionFilter> onFilterChanged)
+        {
             const float gap = 2f;
             const float allWidth = 42f;
             const float checkedWidth = 64f;
             const float uncheckedWidth = 80f;
             float x = rect.x;
             DrawSelectionStatusFilterButton(new Rect(x, rect.y, allWidth, rect.height),
-                state, DefSelectionFilter.All, "LillyFramework_SelectionFilterAll".Translate());
+                currentFilter, DefSelectionFilter.All,
+                "LillyFramework_SelectionFilterAll".Translate(), onFilterChanged);
             x += allWidth + gap;
             DrawSelectionStatusFilterButton(new Rect(x, rect.y, checkedWidth, rect.height),
-                state, DefSelectionFilter.Selected, "LillyFramework_SelectionFilterChecked".Translate());
+                currentFilter, DefSelectionFilter.Selected,
+                "LillyFramework_SelectionFilterChecked".Translate(), onFilterChanged);
             x += checkedWidth + gap;
             DrawSelectionStatusFilterButton(new Rect(x, rect.y, uncheckedWidth, rect.height),
-                state, DefSelectionFilter.Unselected, "LillyFramework_SelectionFilterUnchecked".Translate());
+                currentFilter, DefSelectionFilter.Unselected,
+                "LillyFramework_SelectionFilterUnchecked".Translate(), onFilterChanged);
         }
 
         private static void DrawSelectionStatusFilterButton(
-            Rect rect, ModCategoryTreeState state, DefSelectionFilter filter, string label)
+            Rect rect,
+            DefSelectionFilter currentFilter,
+            DefSelectionFilter filter,
+            string label,
+            Action<DefSelectionFilter> onFilterChanged)
         {
-            bool active = state.StatusFilter == filter;
+            bool active = currentFilter == filter;
             if (active) Widgets.DrawHighlightSelected(rect);
             else if (Mouse.IsOver(rect)) Widgets.DrawHighlight(rect);
             Widgets.Label(rect, label);
             if (Widgets.ButtonInvisible(rect) && !active)
-            {
-                state.StatusFilter = filter;
-                state.ResetNavigation();
-            }
+                onFilterChanged?.Invoke(filter);
             TooltipHandler.TipRegion(rect, label);
         }
 

@@ -191,7 +191,7 @@ Hosts choose common tabs through the EquipmentSettingsFeatures flags. A feature 
 
 When enabled, TargetPicker adds a dedicated **Targets** tab to the shared settings window. The host-provided target list remains fully visible to the editor when the feature is disabled.
 
-The shared `EquipmentSettingsWindow` target picker uses three columns: **mods / ThingCategoryDef categories / target item grid**. The first two columns have independent scroll areas; target Defs appear as clickable icon tiles in the grid. Mod and category checkboxes show None / Partial / All selection state and bulk-select only that group, while clicking the row label changes the active filter. The top Select all / Clear actions affect only items visible under the current search, mod, and category filters. Category filtering includes ancestor categories, and targets without a category appear in a separate Uncategorized group.
+The shared `EquipmentSettingsWindow` target picker uses four columns: **mods / ThingCategoryDef categories / target item grid / covered parts**. Each column has an independent scroll area. Covered parts are read from each Def's `ApparelProperties.bodyPartGroups`; weapons and non-apparel candidates without coverage groups appear under a separate group. Group checkboxes show None / Partial / All selection state. The target-item column has the same Framework **All / Checked / Unchecked** status filters used by other selection lists. Each item tile shows a left-side checkbox beside its label. Candidates that the host marks as required remain checked and cannot be cleared.
 
 ## Shared list navigation and selection-state filters
 

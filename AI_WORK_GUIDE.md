@@ -223,7 +223,10 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 
 - 상단 전체 선택 및 전체 해제 버튼은 검색문, 상태 필터, 선택 모드, 선택 카테고리와 관계없이 호스트의 전체 `GetTargets()` 집합을 변경한다.
 - 상단 전체 해제는 현재 화면에 보이는 항목만 제거하지 않고 선택 집합 전체를 비운다. 그래서 검색/모드/카테고리 탐색 후에도 숨겨진 기존 선택이 남지 않는다.
-- 모드 행, 카테고리 행, 개별 아이템 체크는 해당 그룹 또는 표시 아이템만 변경한다.
+- 모드 행, 카테고리 행, 커버 파츠 행, 개별 아이템 체크는 해당 그룹 또는 표시 아이템만 변경한다.
+- 대상 항목 열의 상태 필터는 Framework 공통 `ModCategoryTreeDrawer.DrawSelectionStatusFilters` 렌더러를 재사용하고, 타일의 선택 체크박스는 왼쪽에 이름을 오른쪽에 배치한다.
+- `IEquipmentSettingsTargetPickerRequiredSelectionProvider`를 구현한 호스트는 필수 선택 Def를 공급할 수 있다. 이 Def는 기존 저장값의 해제 상태, 전체 해제 및 그룹 해제와 관계없이 체크 상태를 유지한다.
+- 커버 파츠 열은 공통 UI가 각 ThingDef의 `ApparelProperties.bodyPartGroups`를 읽어 구성한다. 무기처럼 그룹이 없는 대상은 별도 "커버 파츠 없음" 그룹에 표시한다.
 - UI 텍스트와 툴팁에서 전체 범위와 부분 선택 범위를 구분한다.
 
 
