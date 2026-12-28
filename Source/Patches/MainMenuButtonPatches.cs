@@ -75,12 +75,24 @@ namespace Lilly.Framework.Patches
             MainMenuButtonPatchState.BeginMainMenu();
 
             float addedWidth = MainMenuButtonRegistry.ColumnWidth - 170f;
-            if (addedWidth <= 0f)
+            if (Current.ProgramState != ProgramState.Entry)
                 return;
 
-            // The vanilla controls are centered as a single group. Expand equally on both sides.
-            rect.x -= addedWidth * 0.5f;
-            rect.width += addedWidth;
+            if (addedWidth > 0f)
+            {
+                // Match the original compact title-menu layout: extend the button
+                // column to the left while preserving the right edge.
+                rect.x -= addedWidth;
+                rect.width += addedWidth;
+            }
+
+            // Use the upper area freed by the shorter buttons. Keep the bottom edge
+            // in place so the menu remains aligned with the title-screen artwork.
+            float extraHeight = Mathf.Min(
+                MainMenuButtonRegistry.TopExpansion,
+                Mathf.Max(0f, rect.y - 20f));
+            rect.y -= extraHeight;
+            rect.height += extraHeight;
         }
 
         private static void Postfix()
@@ -99,7 +111,9 @@ namespace Lilly.Framework.Patches
     internal static class MainMenuOptionListingPatch
     {
         private const float ScrollbarWidth = 16f;
-        private const float VanillaOptionSpacing = 7f;
+
+        private static readonly HashSet<string> MissingTargetWarnings =
+            new HashSet<string>(StringComparer.Ordinal);
 
         private static MethodBase TargetMethod()
         {
@@ -109,151 +123,209 @@ namespace Lilly.Framework.Patches
                 new[] { typeof(Rect), typeof(List<ListableOption>) });
         }
 
-        private static readonly HashSet<string> MissingTargetWarnings =
-            new HashSet<string>(StringComparer.Ordinal);
+        private static string NormalizeLabel(string label)
+        {
+            return string.IsNullOrWhiteSpace(label) ? null : label.Trim();
+        }
 
         private static bool ContainsLabel(
             List<ListableOption> options,
             string expectedLabel)
         {
-            if (options == null || string.IsNullOrWhiteSpace(expectedLabel))
+            string expected = NormalizeLabel(expectedLabel);
+            if (options == null || expected == null)
                 return false;
 
-            string expected = expectedLabel.Trim();
             foreach (ListableOption option in options)
             {
-                if (option == null || option.label == null)
-                    continue;
-
-                if (string.Equals(
-                        option.label.Trim(),
-                        expected,
-                        StringComparison.OrdinalIgnoreCase))
+                string actual = option == null ? null : NormalizeLabel(option.label);
+                if (actual != null &&
+                    string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
                     return true;
             }
 
             return false;
         }
 
-        private static bool HasPawnEditorTitleMenuRenderer(MethodBase originalMethod)
+        /// <summary>
+        /// Adds the visible Framework registrations to an option list while preserving
+        /// the registration order for buttons sharing the same target label.
+        /// This method is also the integration point for third-party custom renderers.
+        /// </summary>
+        internal static int InsertRegisteredButtons(List<ListableOption> options)
         {
-            // Pawn Editor replaces DrawOptionListing with its own scroll view and
-            // returns false from its Prefix. We must inject registered ListableOptions
-            // before that Prefix executes, but must not open a second scroll view.
-            // This check is limited to the title-screen sandbox state: when returning
-            // to the title screen with a Game instance retained, Pawn Editor delegates
-            // drawing back to the normal Framework path.
-            if (Current.ProgramState != ProgramState.Entry || Current.Game != null)
-                return false;
+            if (options == null)
+                return 0;
 
-            HarmonyLib.Patches patchInfo = Harmony.GetPatchInfo(originalMethod);
-            if (patchInfo == null || patchInfo.Prefixes == null)
-                return false;
+            List<MainMenuButtonRegistry.MainMenuButtonRegistration> registrations =
+                MainMenuButtonRegistry.GetVisibleButtons();
+            if (registrations.Count == 0)
+                return 0;
 
-            foreach (Patch patch in patchInfo.Prefixes)
+            // Always rebuild from the original non-Framework options. Main-menu option
+            // lists can be retained and reused by other mods over multiple GUI frames.
+            var originalOptions = new List<ListableOption>(options.Count);
+            foreach (ListableOption option in options)
             {
-                if (patch != null &&
-                    string.Equals(patch.owner, "Lilly.PawnEditor", StringComparison.Ordinal))
+                if (!(option is RegisteredMainMenuListableOption))
+                    originalOptions.Add(option);
+            }
+
+            var registrationsByTarget =
+                new Dictionary<string, List<MainMenuButtonRegistry.MainMenuButtonRegistration>>(
+                    StringComparer.OrdinalIgnoreCase);
+            var appendRegistrations =
+                new List<MainMenuButtonRegistry.MainMenuButtonRegistration>();
+
+            foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration in registrations)
+            {
+                string target = NormalizeLabel(registration.TargetButtonLabel);
+                if (target == null)
+                {
+                    appendRegistrations.Add(registration);
+                    continue;
+                }
+
+                List<MainMenuButtonRegistry.MainMenuButtonRegistration> targetRegistrations;
+                if (!registrationsByTarget.TryGetValue(target, out targetRegistrations))
+                {
+                    targetRegistrations =
+                        new List<MainMenuButtonRegistry.MainMenuButtonRegistration>();
+                    registrationsByTarget.Add(target, targetRegistrations);
+                }
+
+                targetRegistrations.Add(registration);
+            }
+
+            var result = new List<ListableOption>(
+                originalOptions.Count + registrations.Count);
+            var matchedTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (ListableOption option in originalOptions)
+            {
+                string label = option == null ? null : NormalizeLabel(option.label);
+                List<MainMenuButtonRegistry.MainMenuButtonRegistration> matchingRegistrations;
+                if (label != null && registrationsByTarget.TryGetValue(label, out matchingRegistrations))
+                {
+                    foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration
+                        in matchingRegistrations)
+                    {
+                        result.Add(new RegisteredMainMenuListableOption(registration.Button));
+                    }
+
+                    matchedTargets.Add(label);
+                }
+
+                result.Add(option);
+            }
+
+            // Missing target labels do not make a registered action disappear. Append
+            // those buttons in their declared order and emit one diagnostic per button.
+            foreach (KeyValuePair<string,
+                List<MainMenuButtonRegistry.MainMenuButtonRegistration>> pair in registrationsByTarget)
+            {
+                if (matchedTargets.Contains(pair.Key))
+                    continue;
+
+                foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration in pair.Value)
+                {
+                    result.Add(new RegisteredMainMenuListableOption(registration.Button));
+                    WarnMissingTarget(registration);
+                }
+            }
+
+            foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration in appendRegistrations)
+                result.Add(new RegisteredMainMenuListableOption(registration.Button));
+
+            options.Clear();
+            options.AddRange(result);
+            return registrations.Count;
+        }
+
+        private static void WarnMissingTarget(
+            MainMenuButtonRegistry.MainMenuButtonRegistration registration)
+        {
+            lock (MissingTargetWarnings)
+            {
+                if (!MissingTargetWarnings.Add(registration.Button.Id))
+                    return;
+            }
+
+            Log.Warning(
+                "[Lilly Framework] Main-menu target label '" +
+                registration.TargetButtonLabel +
+                "' was not found for button '" +
+                registration.Button.Id +
+                "'. The button was appended to the primary list.");
+        }
+
+        private static bool IsPrimaryMainMenuList(
+            List<ListableOption> options,
+            List<MainMenuButtonRegistry.MainMenuButtonRegistration> registrations)
+        {
+            // NewColony is the normal vanilla marker. A currently registered target
+            // is a second marker for game builds or other mods that alter the list.
+            if (ContainsLabel(options, "NewColony".Translate().ToString()))
+                return true;
+
+            if (ContainsLabel(options, "Mods".Translate().ToString()))
+                return true;
+
+            foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration in registrations)
+            {
+                if (ContainsLabel(options, registration.TargetButtonLabel))
                     return true;
             }
 
             return false;
+        }
+
+        private static void UpdateWebLinksColumn()
+        {
+            // The vanilla drawer initializes webRect immediately before the option
+            // listing. Move it with the Framework-owned button column so widening the
+            // button area cannot leave the link column overlapping it.
+            FieldInfo webRectField = AccessTools.Field(
+                typeof(MainMenuDrawer),
+                "webRect");
+            if (webRectField == null || webRectField.FieldType != typeof(Rect))
+                return;
+
+            try
+            {
+                Rect webRect = (Rect)webRectField.GetValue(null);
+                float targetX = MainMenuButtonRegistry.ColumnWidth + 17f;
+                if (Mathf.Abs(webRect.x - targetX) < 0.1f)
+                    return;
+
+                webRect.x = targetX;
+                webRectField.SetValue(null, webRect);
+            }
+            catch (Exception exception)
+            {
+                Log.Warning(
+                    "[Lilly Framework] Could not align the main-menu web-links column: " +
+                    exception.Message);
+            }
         }
 
         [HarmonyPriority(Priority.First)]
-        private static void Prefix(
-            ref Rect rect,
-            List<ListableOption> optList,
-            MethodBase __originalMethod)
+        private static void Prefix(ref Rect rect, List<ListableOption> optList)
         {
-            // Identify the menu list from its contents instead of depending on a
-            // separate MainMenuDrawer prefix having run first. The previous gate
-            // could silently suppress all contributed buttons when that prefix did
-            // not match the current game's MainMenuDrawer signature or call order.
             if (Current.ProgramState != ProgramState.Entry || optList == null)
                 return;
 
             List<MainMenuButtonRegistry.MainMenuButtonRegistration> registrations =
                 MainMenuButtonRegistry.GetVisibleButtons();
-            if (registrations.Count == 0)
+            if (registrations.Count == 0 ||
+                !IsPrimaryMainMenuList(optList, registrations))
                 return;
 
-            string newColonyLabel = "NewColony".Translate().ToString();
-            bool isPrimaryMainMenuList = ContainsLabel(optList, newColonyLabel);
-
-            // A consumer that inserts before a known vanilla item provides a second,
-            // more direct way to identify the primary list. This keeps the button
-            // visible even if the NewColony label is changed by a game update or
-            // another mod.
-            if (!isPrimaryMainMenuList)
-            {
-                foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration
-                    in registrations)
-                {
-                    if (ContainsLabel(optList, registration.TargetButtonLabel))
-                    {
-                        isPrimaryMainMenuList = true;
-                        break;
-                    }
-                }
-            }
-
-            if (!isPrimaryMainMenuList)
-                return;
-
-            // Some game builds or menu extensions may reuse the option list instance.
-            // Remove our previous frame's options before rebuilding the current list.
-            optList.RemoveAll(option => option is RegisteredMainMenuListableOption);
-
-            foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration
-                in registrations)
-            {
-                var registeredOption =
-                    new RegisteredMainMenuListableOption(registration.Button);
-
-                int insertIndex = -1;
-                if (!string.IsNullOrWhiteSpace(registration.TargetButtonLabel))
-                {
-                    string targetLabel = registration.TargetButtonLabel.Trim();
-                    insertIndex = optList.FindIndex(option =>
-                        option != null
-                        && !(option is RegisteredMainMenuListableOption)
-                        && option.label != null
-                        && string.Equals(
-                            option.label.Trim(),
-                            targetLabel,
-                            StringComparison.OrdinalIgnoreCase));
-                }
-
-                if (insertIndex >= 0)
-                {
-                    optList.Insert(insertIndex, registeredOption);
-                }
-                else
-                {
-                    // Keep the action available if a third-party menu replaces the
-                    // target label. Warn once so a missing target can be diagnosed.
-                    optList.Add(registeredOption);
-                    lock (MissingTargetWarnings)
-                    {
-                        if (MissingTargetWarnings.Add(registration.Button.Id))
-                        {
-                            Log.Warning(
-                                "[Lilly Framework] Main-menu target label '" +
-                                registration.TargetButtonLabel +
-                                "' was not found for button '" +
-                                registration.Button.Id +
-                                "'. The button was appended to the primary list.");
-                        }
-                    }
-                }
-            }
-
-            // Pawn Editor owns the title-menu scroll view and draws the ListableOption
-            // list itself. Because this prefix has Priority.First, it sees the injected
-            // options immediately before Pawn Editor's custom renderer.
-            if (HasPawnEditorTitleMenuRenderer(__originalMethod))
-                return;
+            // Run before other option-list renderers so their own additions and
+            // rendering can see the Framework items. Pawn Editor now registers its
+            // action through the same API rather than replacing this renderer.
+            InsertRegisteredButtons(optList);
+            UpdateWebLinksColumn();
 
             Rect viewport = rect;
             viewport.width = MainMenuButtonRegistry.ColumnWidth;
@@ -262,19 +334,25 @@ namespace Lilly.Framework.Patches
             float contentHeight = 8f;
             foreach (ListableOption option in optList)
             {
+                if (option == null)
+                    continue;
+
                 if (option is RegisteredMainMenuListableOption)
                 {
                     contentHeight += MainMenuButtonRegistry.RegisteredButtonHeight;
                 }
                 else
                 {
-                    float labelHeight = Text.CalcHeight(option.label, viewWidth);
+                    float labelHeight = Text.CalcHeight(option.label ?? string.Empty, viewWidth);
                     float naturalHeight = Mathf.Max(option.minHeight, labelHeight);
                     contentHeight += naturalHeight * MainMenuButtonRegistry.VanillaButtonHeightScale;
                 }
 
-                contentHeight += VanillaOptionSpacing;
+                contentHeight += MainMenuButtonRegistry.OptionSpacing;
             }
+
+            if (optList.Count > 0)
+                contentHeight -= MainMenuButtonRegistry.OptionSpacing;
 
             contentHeight = Mathf.Max(viewport.height, contentHeight);
             var viewRect = new Rect(0f, 0f, viewWidth, contentHeight);
@@ -282,6 +360,15 @@ namespace Lilly.Framework.Patches
             Widgets.BeginScrollView(viewport, ref MainMenuButtonPatchState.ScrollPosition, viewRect);
             rect = new Rect(0f, 0f, viewRect.width, viewRect.height);
             MainMenuButtonPatchState.DrawingPrimaryList = true;
+        }
+
+        /// <summary>
+        /// Allows another mod that replaces OptionListingUtility with its own renderer
+        /// to insert Framework registrations into the same option list before drawing.
+        /// </summary>
+        internal static int PrepareCustomOptionList(List<ListableOption> options)
+        {
+            return InsertRegisteredButtons(options);
         }
 
         private static Exception Finalizer(Exception __exception)
