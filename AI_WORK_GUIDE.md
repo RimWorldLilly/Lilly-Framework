@@ -250,11 +250,12 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 
 ## 11. 타이틀 메뉴 버튼 확장 API
 
-- 소비 모드가 타이틀 메뉴에 자체 버튼을 추가할 때는 `Lilly.Framework.UI.MainMenuButtonRegistry`를 사용한다. 별도 MainMenuDrawer / OptionListingUtility Harmony 패치를 중복 작성하지 않는다.
-- `Register`는 일반적으로 소비 모드의 Mod 생성자 또는 초기화 경로에서 한 번 호출한다. 고유 ID는 PackageId/모드 식별자를 접두사로 사용한다. 같은 ID는 중복 추가되지 않고 기존 등록을 교체한다.
-- `Register`는 바닐라 기본 옵션 목록 뒤에 버튼을 추가한다. 특정 옵션 사이에 배치하려면 `RegisterBefore(targetButtonLabel, button)`을 사용한다. 대상은 현재 언어로 표시된 라벨과 ordinal 정확히 일치해야 하며, 찾지 못하면 목록 끝으로 대체된다. 예: `"Mods".Translate().ToString()`. `DrawOptionListing` 호출 순서에 의존하지 않고 `NewColony` 항목이 포함된 실제 기본 옵션 목록을 식별해 등록 버튼을 삽입한다.
-- `order`는 Framework 등록 버튼끼리의 순서이며, 같은 대상 옵션에 여러 등록 버튼을 삽입할 때도 순서를 유지한다. 바닐라 옵션 자체의 순서는 변경하지 않는다.
-- `isVisible` 및 `isEnabled` 콜백은 메뉴 GUI를 그리는 동안 반복 호출될 수 있으므로 빠르고 부작용 없이 작성한다. 버튼 동작은 창 열기 등 짧은 UI 작업으로 제한한다.
-- 공통 메뉴 레이아웃 기본값은 열 너비 220px, 바닐라 버튼 높이 배율 0.67, 등록 버튼 높이 22px이다. 넘치는 기본 버튼과 등록 버튼은 동일한 스크롤 영역에서 탐색한다.
-- 구현 파일: `Source/UI/MainMenuButtonRegistry.cs`, `Source/Patches/MainMenuButtonPatches.cs`. 자세한 통합 예제와 게임 내 확인 항목은 [Main-menu button skill](Skills/main-menu-buttons/SKILL.md)을 따른다.
-- 실제 RimWorld 1.7 게임 로드, 기본/등록 버튼 상호작용, 스크롤, 다른 메인 메뉴 패치 모드와의 호환성은 별도 검증한다. CI 컴파일 성공만으로 게임 내 UI 검증 완료라고 기록하지 않는다.
+- 타이틀 메뉴 버튼은 `Lilly.Framework.UI.MainMenuButtonRegistry`로만 등록한다. LMM, Pawn Editor 등 소비 모드가 별도 `MainMenuDrawer` / `OptionListingUtility` 렌더러나 스크롤 영역을 중복 구현하지 않는다.
+- Framework가 기본 옵션 목록 병합, 버튼 너비와 크기, 간격, 상단 확장, 오른쪽 공식 링크 열 위치 및 스크롤을 소유한다. 기본값은 열 너비 230px, 바닐라 버튼 높이 배율 0.67, 등록 버튼 높이 30px, 간격 5px, 최대 상단 확장 80px이다.
+- `Register`는 바닐라 기본 옵션 뒤에 추가하고, `RegisterBefore(targetButtonLabel, button)`은 현재 언어로 표시된 대상 라벨 바로 앞에 삽입한다. 예: `"Mods".Translate().ToString()`.
+- 여러 등록 버튼이 같은 기본 옵션을 대상으로 하면 낮은 `order`부터 표시하고, 동률이면 등록 순서를 유지한다. 삽입 대상이 없으면 버튼을 버리지 않고 기본 목록 끝에 표시하며 경고를 한 번 기록한다.
+- 등록 ID는 PackageId/모드 식별자를 접두사로 사용한다. 같은 ID 재등록은 기존 항목을 교체한다. `isVisible` / `isEnabled` 콜백은 GUI 중 반복 호출될 수 있으므로 빠르고 부작용 없이 작성한다.
+- Framework는 바닐라 옵션 목록을 보존해 다른 모드가 기존 목록에 추가한 항목을 같은 스크롤 영역에서 표시한다. 자체 Prefix에서 새 목록을 구성해 직접 그리는 모드는 렌더링 직전에 `MainMenuButtonRegistry.InsertRegisteredButtons(options)`를 호출해야 등록 버튼을 합친다. 공유 목록을 폐기하고 연동 API도 호출하지 않는 타 모드의 내부 렌더링은 Framework가 자동으로 수정할 수 없다.
+- Framework가 소유하지 않는 메인 메뉴 UI를 소비 모드가 직접 그리지 않는다. 폰 편집기와 모드 관리자처럼 자체 창을 여는 기능은 등록 버튼의 action에서 해당 기능만 호출한다.
+- 구현 파일: `Source/UI/MainMenuButtonRegistry.cs`, `Source/Patches/MainMenuButtonPatches.cs`. 자세한 통합 예제와 검증 항목은 [Main-menu button skill](Skills/main-menu-buttons/SKILL.md)을 따른다.
+- 실제 RimWorld 1.7에서 기본 버튼 순서, 다른 모드 추가 옵션 병합, 다중 등록 순서, 클릭, 스크롤 및 사용자 지정 렌더러 조합을 별도 검증한다. CI 컴파일 성공만으로 런타임 UI 호환성 완료라고 기록하지 않는다.
