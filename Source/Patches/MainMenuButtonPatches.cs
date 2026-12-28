@@ -109,38 +109,75 @@ namespace Lilly.Framework.Patches
                 new[] { typeof(Rect), typeof(List<ListableOption>) });
         }
 
+        private static readonly HashSet<string> MissingTargetWarnings =
+            new HashSet<string>(StringComparer.Ordinal);
+
+        private static bool ContainsLabel(
+            List<ListableOption> options,
+            string expectedLabel)
+        {
+            if (options == null || string.IsNullOrWhiteSpace(expectedLabel))
+                return false;
+
+            string expected = expectedLabel.Trim();
+            foreach (ListableOption option in options)
+            {
+                if (option == null || option.label == null)
+                    continue;
+
+                if (string.Equals(
+                        option.label.Trim(),
+                        expected,
+                        StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
+
         private static void Prefix(ref Rect rect, List<ListableOption> optList)
         {
-            if (!MainMenuButtonPatchState.DrawingMainMenu)
+            // Identify the menu list from its contents instead of depending on a
+            // separate MainMenuDrawer prefix having run first. The previous gate
+            // could silently suppress all contributed buttons when that prefix did
+            // not match the current game's MainMenuDrawer signature or call order.
+            if (Current.ProgramState != ProgramState.Entry || optList == null)
                 return;
 
-            if (optList == null)
+            List<MainMenuButtonRegistry.MainMenuButtonRegistration> registrations =
+                MainMenuButtonRegistry.GetVisibleButtons();
+            if (registrations.Count == 0)
                 return;
 
-            // DoMainMenuControls can draw more than one option list. Only the
-            // vanilla primary title-menu list contains the NewColony option.
-            // Never attach registered buttons to the language selector or other
-            // adjacent option lists just because they were drawn first.
-            string mainMenuMarker = "NewColony".Translate().ToString();
-            bool isPrimaryMainMenuList = false;
-            foreach (ListableOption option in optList)
+            string newColonyLabel = "NewColony".Translate().ToString();
+            bool isPrimaryMainMenuList = ContainsLabel(optList, newColonyLabel);
+
+            // A consumer that inserts before a known vanilla item provides a second,
+            // more direct way to identify the primary list. This keeps the button
+            // visible even if the NewColony label is changed by a game update or
+            // another mod.
+            if (!isPrimaryMainMenuList)
             {
-                if (option != null &&
-                    string.Equals(
-                        option.label,
-                        mainMenuMarker,
-                        StringComparison.Ordinal))
+                foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration
+                    in registrations)
                 {
-                    isPrimaryMainMenuList = true;
-                    break;
+                    if (ContainsLabel(optList, registration.TargetButtonLabel))
+                    {
+                        isPrimaryMainMenuList = true;
+                        break;
+                    }
                 }
             }
 
             if (!isPrimaryMainMenuList)
                 return;
 
+            // Some game builds or menu extensions may reuse the option list instance.
+            // Remove our previous frame's options before rebuilding the current list.
+            optList.RemoveAll(option => option is RegisteredMainMenuListableOption);
+
             foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration
-                in MainMenuButtonRegistry.GetVisibleButtons())
+                in registrations)
             {
                 var registeredOption =
                     new RegisteredMainMenuListableOption(registration.Button);
@@ -148,21 +185,39 @@ namespace Lilly.Framework.Patches
                 int insertIndex = -1;
                 if (!string.IsNullOrWhiteSpace(registration.TargetButtonLabel))
                 {
+                    string targetLabel = registration.TargetButtonLabel.Trim();
                     insertIndex = optList.FindIndex(option =>
                         option != null
                         && !(option is RegisteredMainMenuListableOption)
+                        && option.label != null
                         && string.Equals(
-                            option.label,
-                            registration.TargetButtonLabel,
-                            StringComparison.Ordinal));
+                            option.label.Trim(),
+                            targetLabel,
+                            StringComparison.OrdinalIgnoreCase));
                 }
 
-                // Missing or changed target labels fall back to the end so the action
-                // remains accessible instead of silently disappearing.
                 if (insertIndex >= 0)
+                {
                     optList.Insert(insertIndex, registeredOption);
+                }
                 else
+                {
+                    // Keep the action available if a third-party menu replaces the
+                    // target label. Warn once so a missing target can be diagnosed.
                     optList.Add(registeredOption);
+                    lock (MissingTargetWarnings)
+                    {
+                        if (MissingTargetWarnings.Add(registration.Button.Id))
+                        {
+                            Log.Warning(
+                                "[Lilly Framework] Main-menu target label '" +
+                                registration.TargetButtonLabel +
+                                "' was not found for button '" +
+                                registration.Button.Id +
+                                "'. The button was appended to the primary list.");
+                        }
+                    }
+                }
             }
 
             Rect viewport = rect;
