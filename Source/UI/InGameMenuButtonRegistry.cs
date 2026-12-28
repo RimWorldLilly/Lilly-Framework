@@ -107,10 +107,11 @@ namespace Lilly.Framework.UI
         }
 
         /// <summary>
-        /// Maximum additional height reserved above the original in-game menu top edge.
-        /// The Framework uses only the space required by registered buttons and preserves
-        /// the original bottom edge. Defaults to 80 pixels.
+        /// Legacy compatibility setting. The in-game menu now expands downward into
+        /// available screen space and uses vertical scrolling when content does not fit.
+        /// This property is retained for existing consumers but no longer changes layout.
         /// </summary>
+        [Obsolete("The in-game menu now grows downward and scrolls; TopExpansion has no layout effect.")]
         public static float TopExpansion
         {
             get => topExpansion;
