@@ -26,7 +26,7 @@
         "RegisterBefore(string targetButtonLabel, string id, string label, Action action, string tooltip = null, int order = 0, Func<bool> isVisible = null, Func<bool> isEnabled = null)",
         "ExpandUpwardForRegisteredButtons { get; set; }"
       ],
-      "usage": "Sets ExpandUpwardForRegisteredButtons=true and registers Mod Manager immediately before the first vanilla Save option using the localized displayed label (\"Save\".Translate().ToString()). The Framework inserts buttons at the top, shifts the menu top upward by the total displayed registered-row height, preserves the original bottom edge, and owns overflow scrolling.",
+      "usage": "Sets ExpandUpwardForRegisteredButtons=true and registers Mod Manager immediately before the first vanilla Save option using the localized displayed label (\"Save\".Translate().ToString()). The Framework inserts buttons at the top, uses the fixed 280px column, wraps long registered labels with measured row heights, shifts the menu top upward by the actual displayed registered-row height, preserves the original bottom edge, and owns overflow scrolling.",
       "callSiteFiles": [
         "Source/IntegratedModManagerMod.cs"
       ],
