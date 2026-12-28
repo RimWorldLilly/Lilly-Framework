@@ -29,14 +29,16 @@ Namespace: `Lilly.Framework.UI`
 
 ### MainMenuButtonRegistry
 
-- `Register(MainMenuButton button)`: registers or replaces a button by ID.
-- `Register(string id, string label, Action action, string tooltip = null, int order = 0, Func<bool> isVisible = null, Func<bool> isEnabled = null)`: convenience overload.
+- `Register(MainMenuButton button)`: appends a registered button after the vanilla primary options.
+- `Register(string id, string label, Action action, string tooltip = null, int order = 0, Func<bool> isVisible = null, Func<bool> isEnabled = null)`: convenience append overload.
+- `RegisterBefore(string targetButtonLabel, MainMenuButton button)`: inserts a button immediately before the first primary-list option whose displayed label exactly matches `targetButtonLabel`.
+- `RegisterBefore(string targetButtonLabel, string id, string label, Action action, string tooltip = null, int order = 0, Func<bool> isVisible = null, Func<bool> isEnabled = null)`: convenience insertion overload.
 - `Unregister(string id)`: removes the registration and returns whether an entry was removed.
 - `ColumnWidth`: primary button column width in pixels. Default: 220; vanilla baseline: 170.
 - `VanillaButtonHeightScale`: multiplier applied to vanilla buttons in the primary list. Default: 0.67.
 - `RegisteredButtonHeight`: height in pixels for registered buttons. Default: 22.
 
-Registering a previously used ID replaces that entry without creating a duplicate. Registrations are sorted by `Order`, then by registration order. Consumer buttons are appended after vanilla primary-menu options; `Order` does not move a button between vanilla options.
+Registering a previously used ID replaces that entry without creating a duplicate, including its insertion target. Registrations are sorted by `Order`, then by registration order. `Register` appends; `RegisterBefore` matches the first non-Framework option using an ordinal, exact comparison against its displayed label. If the target label is not found, the button is appended so it remains accessible. Multiple registered buttons targeting the same option retain their `Order` / registration sequence immediately before that option. `Order` does not reorder vanilla options.
 
 ## Basic integration
 
@@ -59,6 +61,19 @@ public sealed class MyMod : Mod
     }
 }
 ~~~
+
+To insert a button directly before the vanilla **Mods** button, use its localized displayed label as the target:
+
+~~~csharp
+MainMenuButtonRegistry.RegisterBefore(
+    "Mods".Translate().ToString(),
+    id: "MyMod.OpenManager",
+    label: "My Mod",
+    action: OpenManager,
+    order: 100);
+~~~
+
+The Framework first identifies the actual vanilla primary menu list by its `NewColony` option, then matches the target against that list's current displayed label. Pass the localized label for the active game language, not an internal translation key. Other option lists drawn before it are left untouched.
 
 Use the full model when the menu entry is conditional:
 
@@ -107,6 +122,9 @@ Check all of the following in RimWorld 1.7:
 2. Vanilla button heights are visibly reduced while labels and click targets remain usable.
 3. A registered button opens the intended Window/action; tooltip, enabled state, visibility condition, order, duplicate-ID replacement, and unregister behavior work as expected.
 4. Add enough registered entries to exceed the viewport. Confirm the scrollbar appears and the last vanilla and registered options remain reachable.
-5. Test a normal title menu, an in-game return-to-menu flow, and the consumer's supported combination of other main-menu/Harmony mods.
+5. Register a button before a known vanilla option (for example, `"Mods".Translate().ToString()`) and confirm it appears directly above that option.
+6. Register multiple buttons for the same target and confirm their `Order` and registration sequence are preserved.
+7. Change the target to an unavailable label and confirm the button safely falls back to the end of the primary list.
+8. Test a normal title menu, an in-game return-to-menu flow, and the consumer's supported combination of other main-menu/Harmony mods.
 
 A successful Release build does not prove in-game GUI compatibility. Record compile, game-load, and interactive UI results separately.

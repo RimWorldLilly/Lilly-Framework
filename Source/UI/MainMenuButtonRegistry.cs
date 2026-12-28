@@ -53,14 +53,16 @@ namespace Lilly.Framework.UI
     /// </summary>
     public static class MainMenuButtonRegistry
     {
-        private sealed class Registration
+        internal sealed class MainMenuButtonRegistration
         {
-            public MainMenuButton Button;
-            public long Sequence;
+            internal MainMenuButton Button;
+            internal string TargetButtonLabel;
+            internal long Sequence;
         }
 
         private static readonly object Sync = new object();
-        private static readonly List<Registration> Registrations = new List<Registration>();
+        private static readonly List<MainMenuButtonRegistration> Registrations =
+            new List<MainMenuButtonRegistration>();
         private static long nextSequence;
         private static float columnWidth = 220f;
         private static float vanillaButtonHeightScale = 0.67f;
@@ -96,24 +98,75 @@ namespace Lilly.Framework.UI
         /// </summary>
         public static void Register(MainMenuButton button)
         {
+            RegisterCore(button, null);
+        }
+
+        /// <summary>
+        /// Registers a button immediately before the first primary-menu option whose
+        /// displayed label exactly matches targetButtonLabel. If no match is present,
+        /// the button is appended after the primary-menu options.
+        /// </summary>
+        public static void RegisterBefore(
+            string targetButtonLabel,
+            MainMenuButton button)
+        {
+            if (string.IsNullOrWhiteSpace(targetButtonLabel))
+                throw new ArgumentException(
+                    "A non-empty target button label is required.",
+                    nameof(targetButtonLabel));
+
+            RegisterCore(button, targetButtonLabel);
+        }
+
+        /// <summary>
+        /// Convenience overload for registering a button before a primary-menu option.
+        /// </summary>
+        public static void RegisterBefore(
+            string targetButtonLabel,
+            string id,
+            string label,
+            Action action,
+            string tooltip = null,
+            int order = 0,
+            Func<bool> isVisible = null,
+            Func<bool> isEnabled = null)
+        {
+            RegisterBefore(
+                targetButtonLabel,
+                new MainMenuButton(
+                    id,
+                    label,
+                    action,
+                    tooltip,
+                    order,
+                    isVisible,
+                    isEnabled));
+        }
+
+        private static void RegisterCore(
+            MainMenuButton button,
+            string targetButtonLabel)
+        {
             if (button == null)
                 throw new ArgumentNullException(nameof(button));
 
             lock (Sync)
             {
-                Registration existing = Registrations.FirstOrDefault(
+                MainMenuButtonRegistration existing = Registrations.FirstOrDefault(
                     registration => string.Equals(
                         registration.Button.Id, button.Id, StringComparison.Ordinal));
 
                 if (existing != null)
                 {
                     existing.Button = button;
+                    existing.TargetButtonLabel = targetButtonLabel;
                     return;
                 }
 
-                Registrations.Add(new Registration
+                Registrations.Add(new MainMenuButtonRegistration
                 {
                     Button = button,
+                    TargetButtonLabel = targetButtonLabel,
                     Sequence = nextSequence++
                 });
             }
@@ -153,21 +206,21 @@ namespace Lilly.Framework.UI
             }
         }
 
-        internal static List<MainMenuButton> GetVisibleButtons()
+        internal static List<MainMenuButtonRegistration> GetVisibleButtons()
         {
-            List<Registration> snapshot;
+            List<MainMenuButtonRegistration> snapshot;
             lock (Sync)
                 snapshot = Registrations
                     .OrderBy(registration => registration.Button.Order)
                     .ThenBy(registration => registration.Sequence)
                     .ToList();
 
-            var visible = new List<MainMenuButton>(snapshot.Count);
-            foreach (Registration registration in snapshot)
+            var visible = new List<MainMenuButtonRegistration>(snapshot.Count);
+            foreach (MainMenuButtonRegistration registration in snapshot)
             {
                 MainMenuButton button = registration.Button;
                 if (Evaluate(button.IsVisible, true, button.Id, "visibility"))
-                    visible.Add(button);
+                    visible.Add(registration);
             }
 
             return visible;

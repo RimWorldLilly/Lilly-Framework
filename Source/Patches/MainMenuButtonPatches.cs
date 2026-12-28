@@ -16,7 +16,6 @@ namespace Lilly.Framework.Patches
         [ThreadStatic] internal static bool DrawingMainMenu;
         [ThreadStatic] internal static bool DrawingPrimaryList;
         [ThreadStatic] internal static bool DrawingRegisteredButton;
-        [ThreadStatic] internal static int ListingIndex;
 
         internal static Vector2 ScrollPosition;
 
@@ -24,14 +23,12 @@ namespace Lilly.Framework.Patches
         {
             DrawingMainMenu = true;
             DrawingPrimaryList = false;
-            ListingIndex = 0;
         }
 
         internal static void EndMainMenu()
         {
             DrawingPrimaryList = false;
             DrawingMainMenu = false;
-            ListingIndex = 0;
         }
     }
 
@@ -117,15 +114,56 @@ namespace Lilly.Framework.Patches
             if (!MainMenuButtonPatchState.DrawingMainMenu)
                 return;
 
-            int listingIndex = MainMenuButtonPatchState.ListingIndex++;
-            if (listingIndex != 0)
-                return;
-
             if (optList == null)
                 return;
 
-            foreach (MainMenuButton button in MainMenuButtonRegistry.GetVisibleButtons())
-                optList.Add(new RegisteredMainMenuListableOption(button));
+            // DoMainMenuControls can draw more than one option list. Only the
+            // vanilla primary title-menu list contains the NewColony option.
+            // Never attach registered buttons to the language selector or other
+            // adjacent option lists just because they were drawn first.
+            string mainMenuMarker = "NewColony".Translate().ToString();
+            bool isPrimaryMainMenuList = false;
+            foreach (ListableOption option in optList)
+            {
+                if (option != null &&
+                    string.Equals(
+                        option.label,
+                        mainMenuMarker,
+                        StringComparison.Ordinal))
+                {
+                    isPrimaryMainMenuList = true;
+                    break;
+                }
+            }
+
+            if (!isPrimaryMainMenuList)
+                return;
+
+            foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration
+                in MainMenuButtonRegistry.GetVisibleButtons())
+            {
+                var registeredOption =
+                    new RegisteredMainMenuListableOption(registration.Button);
+
+                int insertIndex = -1;
+                if (!string.IsNullOrWhiteSpace(registration.TargetButtonLabel))
+                {
+                    insertIndex = optList.FindIndex(option =>
+                        option != null
+                        && !(option is RegisteredMainMenuListableOption)
+                        && string.Equals(
+                            option.label,
+                            registration.TargetButtonLabel,
+                            StringComparison.Ordinal));
+                }
+
+                // Missing or changed target labels fall back to the end so the action
+                // remains accessible instead of silently disappearing.
+                if (insertIndex >= 0)
+                    optList.Insert(insertIndex, registeredOption);
+                else
+                    optList.Add(registeredOption);
+            }
 
             Rect viewport = rect;
             viewport.width = MainMenuButtonRegistry.ColumnWidth;

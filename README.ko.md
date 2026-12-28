@@ -41,6 +41,7 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 바닐라 버튼 높이는 기본 0.67배로 줄입니다. 등록 버튼은 기본 22px 높이로 표시합니다.
 - 버튼 목록이 표시 영역을 넘으면 스크롤이 자동으로 활성화됩니다. 바닐라 버튼과 Framework에 등록한 버튼을 같은 목록에서 스크롤합니다.
 - 등록 버튼은 ID, 표시 이름, 동작, 툴팁, 등록 버튼 간 정렬 순서, 표시 조건, 활성 조건을 지정할 수 있습니다. 동일 ID를 다시 등록하면 기존 항목을 교체합니다.
+- `RegisterBefore(targetButtonLabel, button)` 또는 간편 오버로드로 특정 기본 메뉴 항목의 바로 앞에 삽입할 수 있습니다. 대상은 현재 언어로 표시된 버튼 라벨과 정확히 일치해야 합니다.
 
 예시:
 
@@ -64,9 +65,22 @@ public sealed class MyMod : Mod
 }
 ```
 
-- `Register(MainMenuButton)` 또는 간편 오버로드 `Register(id, label, action, ...)`로 등록합니다. 일반적으로 소비 모드의 `Mod` 생성자나 초기화 시 한 번 호출합니다.
+특정 기본 버튼 바로 앞에 배치하려면 대상 버튼의 현재 표시 라벨을 지정합니다.
+
+```csharp
+MainMenuButtonRegistry.RegisterBefore(
+    "Mods".Translate().ToString(),
+    id: "Lilly.ModManager.OpenManager",
+    label: "Mod Manager",
+    action: OpenModManager,
+    order: 100);
+```
+
+- `Register(MainMenuButton)` 또는 간편 오버로드 `Register(id, label, action, ...)`는 바닐라 목록 뒤에 추가합니다.
+- `RegisterBefore(targetButtonLabel, MainMenuButton)` 또는 간편 오버로드 `RegisterBefore(targetButtonLabel, id, label, action, ...)`는 라벨이 일치하는 첫 번째 기본 옵션 바로 앞에 추가합니다. 대상 라벨을 찾지 못하면 버튼을 잃지 않도록 목록 끝에 추가합니다.
+- 여러 등록 버튼이 같은 대상을 지정하면 `order`와 등록 순서를 유지해 대상 바로 앞에 나열합니다.
 - `Unregister(id)`로 등록을 해제합니다. 같은 버튼 ID는 대소문자를 구분합니다.
-- `order`는 Framework를 통해 등록한 버튼들 사이의 정렬 순서입니다. 바닐라 버튼의 상대 위치를 변경하지 않으며, 등록 버튼은 바닐라 목록 뒤에 추가됩니다.
+- `order`는 Framework 등록 버튼 사이에서만 적용됩니다. 기본 버튼 자체의 순서를 바꾸지는 않습니다.
 - `isVisible`은 버튼 표시 여부, `isEnabled`는 클릭 가능 여부를 결정합니다. 두 콜백은 메뉴를 그리는 중 반복 호출될 수 있으므로 빠르고 부작용이 없도록 작성합니다.
 - `ColumnWidth`, `VanillaButtonHeightScale`, `RegisteredButtonHeight`를 통해 열 너비와 버튼 높이를 조정할 수 있습니다. 기본값은 각각 220px, 0.67, 22px입니다.
 
