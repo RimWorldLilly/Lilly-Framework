@@ -34,6 +34,8 @@ v1.1.192
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
 Unreleased
+- [개선/UI] 게임 중 메뉴의 등록 버튼 수에 맞춰 메뉴 상단을 위로 확장하고 기존 하단 정렬 유지. 상단 확장 상한은 InGameMenuButtonRegistry.TopExpansion으로 제어.
+- [추가/API] InGameMenuButtonRegistry에 게임 중 메뉴 상단 확장량을 제어하는 TopExpansion 속성 추가.
 - [수정/UI] 타이틀 메뉴 바닐라 버튼 높이 축소를 0.85배로 완화하고 Framework 등록 버튼과 30px 높이로 정렬
 - [개선/UI] 타이틀 메뉴를 위로 이동하지 않고 아래쪽으로 최대 110px 확장하며 화면 경계에 맞춰 제한
 - [개선/UI] 게임 중 메뉴도 바닐라 버튼 높이를 0.85배로 줄여 Framework 추가 버튼과 크기 통일

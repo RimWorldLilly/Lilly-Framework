@@ -40,6 +40,7 @@ Namespace: `Lilly.Framework.UI`
 - `RegisteredButtonHeight`: base registered button height. Default: 30 px; the same 0.85 scale is applied to vanilla and registered options, so the rendered height is about 25.5 px.
 - `OptionSpacing`: spacing between options. Default: 5 px.
 - `MaximumVisibleHeight`: maximum visible list height before overflow scrolling. Default: 720 px.
+- `TopExpansion`: maximum extra height reserved above the original top edge for registered buttons. The Framework uses only the space needed by those buttons and preserves the original bottom edge. Default: 80 px.
 
 Repeated registration of the same ID replaces the existing entry, including its target label. Registrations sharing a target keep ascending `Order`, followed by registration sequence. If a target label is missing in the current game state, the button is appended and a warning is logged once. Match the localized displayed label, not a translation key.
 
@@ -68,7 +69,7 @@ public sealed class MyMod : Mod
 
 Use `isVisible` to restrict a button to the appropriate runtime state or game conditions, and `isEnabled` when the button should remain visible but temporarily unavailable. These predicates may be evaluated during GUI drawing, so keep them fast and side-effect-free. Button actions should open a window or schedule longer work instead of performing expensive work during the click callback.
 
-The Framework widens the in-game menu column while preserving its right edge. The list height grows to fit the visible option content, up to `MaximumVisibleHeight` and the available screen area. If more room is required, the Framework-owned scroll view makes all entries reachable. The title menu's `MainMenuButtonRegistry` settings are independent and do not affect this layout.
+The Framework widens the in-game menu column while preserving its right edge. It also moves the menu's top edge upward by the additional height required by registered buttons, up to `TopExpansion`, while preserving the original bottom edge. The list height grows to fit visible option content, up to `MaximumVisibleHeight` and the available screen area. If more room is required, the Framework-owned scroll view makes all entries reachable. The title menu's `MainMenuButtonRegistry` settings are independent and do not affect this layout.
 
 ## Other mods that replace the in-game menu renderer
 

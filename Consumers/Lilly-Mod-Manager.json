@@ -19,6 +19,17 @@
         "Source/IntegratedModManagerMod.cs"
       ],
       "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.UI.InGameMenuButtonRegistry",
+      "members": [
+        "RegisterBefore(string targetButtonLabel, string id, string label, Action action, string tooltip = null, int order = 0, Func<bool> isVisible = null, Func<bool> isEnabled = null)"
+      ],
+      "usage": "Registers Mod Manager immediately before the vanilla in-game Options entry using the localized displayed label (\"Options\".Translate().ToString()). The Framework owns button insertion, menu width, content-sized list height, upward top expansion that preserves the original bottom edge, and overflow scrolling.",
+      "callSiteFiles": [
+        "Source/IntegratedModManagerMod.cs"
+      ],
+      "required": true
     }
   ],
   "verification": {
@@ -26,5 +37,5 @@
     "runtime": "not-run",
     "lastChecked": "2026-12-28"
   },
-  "notes": "The main branch registers Mod Manager through MainMenuButtonRegistry.RegisterBefore using the localized vanilla Mods label. Framework owns the shared title-menu list and layout; the in-game right-link button remains consumer-owned. Build passed; runtime UI testing remains pending."
+  "notes": "The main branch registers Mod Manager immediately before the vanilla Mods title-menu option through MainMenuButtonRegistry and before the in-game Options entry through InGameMenuButtonRegistry. The Framework owns both menu button columns and their layout, including in-game upward top expansion. Build passed; runtime UI testing remains pending."
 }

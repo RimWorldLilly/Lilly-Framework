@@ -49,8 +49,9 @@ namespace Lilly.Framework.UI
 
     /// <summary>
     /// Registers additional actions in the in-game menu opened from the main menu button.
-    /// The Framework expands the vanilla option column and grows the visible list to fit
-    /// its content up to MaximumVisibleHeight, then provides scrolling for overflow.
+    /// The Framework expands the vanilla option column, moves the top edge upward to
+    /// make room for registered buttons while preserving the bottom edge, and grows the
+    /// visible list up to MaximumVisibleHeight before providing scrolling for overflow.
     /// Registration is process-wide and should normally happen during mod initialization.
     /// </summary>
     public static class InGameMenuButtonRegistry
@@ -72,6 +73,7 @@ namespace Lilly.Framework.UI
         private static float registeredButtonHeight = 30f;
         private static float optionSpacing = 5f;
         private static float maximumVisibleHeight = 720f;
+        private static float topExpansion = 80f;
 
         /// <summary>Width in pixels of the in-game menu column. Defaults to 230; vanilla width is 170.</summary>
         public static float ColumnWidth
@@ -102,6 +104,17 @@ namespace Lilly.Framework.UI
         {
             get => optionSpacing;
             set => optionSpacing = IsFinite(value) ? Mathf.Clamp(value, 0f, 24f) : 5f;
+        }
+
+        /// <summary>
+        /// Maximum additional height reserved above the original in-game menu top edge.
+        /// The Framework uses only the space required by registered buttons and preserves
+        /// the original bottom edge. Defaults to 80 pixels.
+        /// </summary>
+        public static float TopExpansion
+        {
+            get => topExpansion;
+            set => topExpansion = IsFinite(value) ? Mathf.Clamp(value, 0f, 200f) : 80f;
         }
 
         /// <summary>
