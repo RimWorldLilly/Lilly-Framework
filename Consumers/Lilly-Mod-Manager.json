@@ -6,7 +6,7 @@
   "status": "active",
   "framework": {
     "packageId": "Lilly.Framework",
-    "lastVerifiedVersion": "1.1.208"
+    "lastVerifiedVersion": "1.1.250"
   },
   "apis": [
     {
@@ -37,5 +37,5 @@
     "runtime": "not-run",
     "lastChecked": "2026-12-28"
   },
-  "notes": "The main branch registers Mod Manager immediately before the vanilla Mods title-menu option through MainMenuButtonRegistry and before the in-game Options entry through InGameMenuButtonRegistry. The Framework owns both menu button columns and their layout, including in-game upward top expansion. Build passed; runtime UI testing remains pending."
+  "notes": "The main branch registers Mod Manager immediately before the vanilla Mods title-menu option through MainMenuButtonRegistry and before the in-game Options entry through InGameMenuButtonRegistry. Framework owns both menu button columns and their layout, including in-game upward top expansion that preserves the original bottom edge. Framework 1.1.250 build passed; in-game UI testing remains pending."
 }
