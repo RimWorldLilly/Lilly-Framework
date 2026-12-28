@@ -1,0 +1,30 @@
+{
+  "$schema": "./consumer.schema.json",
+  "displayName": "Lilly Mod Manager",
+  "packageId": "Lilly.ModManager",
+  "repository": "https://github.com/RimWorldLilly/Lilly-Mod-Manager",
+  "status": "in-progress",
+  "framework": {
+    "packageId": "Lilly.Framework",
+    "lastVerifiedVersion": "1.1.194"
+  },
+  "apis": [
+    {
+      "symbol": "Lilly.Framework.UI.MainMenuButtonRegistry",
+      "members": [
+        "Register(string id, string label, Action action, string tooltip = null, int order = 0, Func<bool> isVisible = null, Func<bool> isEnabled = null)"
+      ],
+      "usage": "Registers the Mod Manager action in the vanilla primary title-menu button list. Visibility is restricted to ProgramState.Entry with no active Game; the Framework owns the shared column layout, compact button sizing, and scrolling.",
+      "callSiteFiles": [
+        "Source/IntegratedModManagerMod.cs"
+      ],
+      "required": true
+    }
+  ],
+  "verification": {
+    "build": "not-run",
+    "runtime": "not-run",
+    "lastChecked": "2026-12-28"
+  },
+  "notes": "Integration is being added on Lilly-Mod-Manager PR #2. The separate in-game right-link button remains owned by the consumer mod."
+}
