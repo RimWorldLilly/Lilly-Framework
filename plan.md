@@ -103,7 +103,7 @@
 | TASK-37 | 공통 선택 탭의 목록별 활성/비활성 필터와 모드·카테고리·항목 열 통합 | [x] |
 | TASK-38 | EDP 제작 재료 탭의 카테고리 계층 UI를 공통 ModCategoryTreeDrawer API로 분리하고 Framework 공통 탭에서 재사용 | [~] |
 | TASK-39 | 외부 모드가 자체 Def를 직접 편집하도록 단일/소수 대상용 EquipmentSettingsFocusedHost API 설계·구현 및 선택적 통합 가이드 추가 | [ ] |
-| TASK-40 | 타이틀 메뉴용 MainMenuButtonRegistry, compact/scrollable OptionListing Harmony 통합, README/AI/Skill 문서 및 검증 기준 추가 | [~] |
+| TASK-41 | 타이틀 메뉴용 MainMenuButtonRegistry, compact/scrollable OptionListing Harmony 통합, README/AI/Skill 문서 및 검증 기준 추가 | [~] |
 | TASK-40 | ModCategoryTreeDrawer에 바닐라 스타일 Reveal/Collapse 접기 상태, 검색 중 조상 경로 임시 확장, 2열 재사용 사용법 추가 및 독립 SKILL 문서 작성 | [x] |
 
 ## 4. 설계
@@ -193,7 +193,7 @@
 | TEST-32 | AI usage documentation | 기능별 SKILL.md의 클래스·메서드·책임 경계를 Source와 대조하고 README/AI_WORK_GUIDE 링크 및 Bill API 상태 확인 | 문서 링크와 API 사용 절차가 현재 main 구현과 일치 | [x] 2026-12-26, 문서 및 소스 대조 완료 |
 | TEST-34 | Reusable mod/category tree UI | 중첩 ThingCategoryDef와 사용자 정의 ParentKey, 다중 카테고리 항목, 모드 필터, 카테고리 검색 및 부모/자식 선택, All/Enabled/Disabled, 미분류/누락 항목, 표시 목록 전체 선택/해제, 카테고리 없는 2열 표시 | 각 창의 상태가 서로 간섭하지 않고 부모 선택은 모든 후손 항목을 포함하며 선택 변경은 전달받은 집합/콜백에만 반영 | [~] Release CI 성공; 실제 RimWorld UI 검증 대기 |
 | TEST-35 | Collapsible category tree UI | 부모·자식 접기/펼치기, 부모 접힘 중 후손 선택 유지, 숨겨진 자식 선택 상태에서 부모 접을 때 활성 필터 부모로 이동, 다른 형제 가지를 자손으로 오인하지 않음, 검색 중 매칭 조상 자동 표시, 검색 해제 후 접힘 상태 복원, 창별 접힘 상태 격리, 접기 후 스크롤 범위 | 접힘은 표시 행만 변경하고 선택 데이터는 보존하며 검색/다중 창 상태가 서로 간섭하지 않음 | [~] Release CI 성공; 실제 RimWorld UI 검증 대기 |
-| TEST-36 | Main menu button layout and API | 기본 버튼 열 너비/정렬, 바닐라 버튼 0.67 높이, 등록 버튼 액션·툴팁·표시/활성 조건·Order·중복 ID 교체·Unregister, 목록 초과 시 스크롤 및 마지막 버튼 도달, 다른 메인 메뉴 Harmony 모드와 조합 | 버튼 열이 중앙 정렬되고 공식 링크 열과 겹치지 않으며, 기본/등록 버튼이 스크롤·클릭 가능 | [ ] CI Release 및 실제 RimWorld UI 테스트 대기 |
+| TEST-36 | Main menu button layout and API | 기본 버튼 열 너비/정렬, 바닐라 버튼 0.67 높이, 등록 버튼 액션·툴팁·표시/활성 조건·Order·중복 ID 교체·Unregister, 목록 초과 시 스크롤 및 마지막 버튼 도달, 다른 메인 메뉴 Harmony 모드와 조합 | 버튼 열이 중앙 정렬되고 공식 링크 열과 겹치지 않으며, 기본/등록 버튼이 스크롤·클릭 가능 | [~] Release CI 통과; 실제 RimWorld UI 테스트 대기 |
 | TEST-33 | Common list navigation and active-state filters | 각 공통 목록에서 All/Enabled/Disabled 전환, 모드 필터, 카테고리 계층(ThingCategoryDef / StatCategoryDef), 항목 체크, 제작 재료 수량, 태그 카테고리 병합, 누락 저장 항목 보존, TargetPicker 필터를 확인 | 목록별 필터 상태가 서로 독립적이고 보기 필터가 프로필 값에 영향을 주지 않으며, 선택·수량 편집 및 누락값 보존이 정상 | [~] GitHub Actions Release 빌드 성공(0 warning / 0 error); 실제 RimWorld UI·세이브 검증 대기 |
 ### 탭별 독립 적용 검증 (2026-12-27)
 
@@ -211,6 +211,7 @@
 - GitHub Actions run `51782660304`에서 .NET SDK 10으로 Release 컴파일 성공.
 - 최신 범용 카테고리 트리 구현: GitHub Actions run `52114808775` (source commit `89cfe1975c974395c30b7c508f33474baaadba32`) 성공. Release 빌드 `0 Warning(s) / 0 Error(s)`, `Assemblies/Lilly.Framework.dll` artifact 업로드 및 저장소 DLL 갱신 완료. About 버전 `1.1.182` 반영.
 - `Assemblies/Lilly.Framework.dll` 생성 확인 후 `Lilly.Framework` artifact 업로드 성공.
+- 타이틀 메뉴 버튼 API: source commit `d7401186a0596965fc21f89b4231bdabdcf7309b`, GitHub Actions run `52234864506` 성공. Release 빌드 `0 Warning(s) / 0 Error(s)`, artifact 업로드 완료, DLL 저장소 반영 및 About 버전 `1.1.194` 갱신 완료(build commit `6369a0157f418fe5ea723912e9d561dfac9b5262`).
 - 컴파일 참조는 `RimWorldModBase/dll`의 RimWorld 1.7 `Assembly-CSharp.dll`, `UnityStubs.dll`, Harmony 3.0이다.
 - 로컬 사용자 설치 경로의 `Build.bat` 실행은 이 작업 환경에서 수행하지 않았다.
 
@@ -220,7 +221,8 @@
 - 게임 내 DefDatabase runtime 추가, Graphic/UI 아이콘 초기화, clone recipes의 실제 작업대 표시 여부를 검증하지 않았다.
 - Modify 스냅샷은 런타임 메모리 전용이며 세이브 간 영구 백업이 아니다.
 - 다른 모드 Def를 변경하는 호스트는 대상 필터와 원본 복원 정책을 엄격히 관리해야 한다.
-- Harmony patch order, 대량 타깃 적용 성능, 실제 UI 상태는 게임 내 검증 필요.\n- 1차 CI 컴파일 실패는 탭 레지스트리의 IEquipmentSettingsHost namespace using 누락이며 다음 커밋에서 수정한다.
+- Harmony patch order, 대량 타깃 적용 성능, 실제 UI 상태는 게임 내 검증 필요.
+- 1차 CI 컴파일 실패는 탭 레지스트리의 IEquipmentSettingsHost namespace using 누락이며 다음 커밋에서 수정한다.
 - EDP 및 Lilly-Clothes의 기존 데이터 이관은 별도 작업이다.
 
 ## 8. 완료 조건
