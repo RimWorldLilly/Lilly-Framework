@@ -87,14 +87,14 @@ The Framework cannot force a third-party renderer to display an entry if that re
 Defaults:
 
 - Primary column width: 230 px (vanilla baseline: 170 px).
-- Maximum top expansion: 80 px.
-- Vanilla button height scale: 0.67.
-- Registered button height: 30 px.
+- Downward expansion: up to 110 px, clamped to available space below the original menu rect. The menu top edge stays in place.
+- Vanilla button height scale: 0.85.
+- Registered button height: 30 px, matching the compact vanilla option height.
 - Option spacing: 5 px.
 - The official-links column is shifted to stay beside the expanded primary column.
 - Both vanilla and registered buttons use the same scrollable primary list.
 
-Configure the public properties during initialization only when a consumer has a clear shared-layout requirement. Avoid per-mod offsets or independent scroll views.
+Configure the public properties during initialization only when a consumer has a clear shared-layout requirement. Use `BottomExpansion` for downward space; the legacy `TopExpansion` alias now writes to `BottomExpansion` and no longer moves the menu upward. Avoid per-mod offsets or independent scroll views.
 
 ## Verification
 
