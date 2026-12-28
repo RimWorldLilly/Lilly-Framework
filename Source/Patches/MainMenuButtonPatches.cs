@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Reflection.Emit;
 using HarmonyLib;
 using Lilly.Framework.UI;
 using RimWorld;
@@ -41,6 +42,35 @@ namespace Lilly.Framework.Patches
         {
             Type type = AccessTools.TypeByName("RimWorld.MainMenuDrawer");
             return AccessTools.Method(type, "DoMainMenuControls", new[] { typeof(Rect), typeof(bool) });
+        }
+
+        private static bool columnWidthConstantFound;
+
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            MethodInfo columnWidthGetter = AccessTools.PropertyGetter(
+                typeof(MainMenuButtonRegistry),
+                nameof(MainMenuButtonRegistry.ColumnWidth));
+            bool replaced = false;
+
+            foreach (CodeInstruction instruction in instructions)
+            {
+                if (!replaced
+                    && instruction.opcode == OpCodes.Ldc_R4
+                    && instruction.operand is float constant
+                    && Mathf.Abs(constant - 170f) < 0.01f)
+                {
+                    yield return new CodeInstruction(OpCodes.Call, columnWidthGetter);
+                    replaced = true;
+                    continue;
+                }
+
+                yield return instruction;
+            }
+
+            columnWidthConstantFound = replaced;
+            if (!replaced)
+                Log.Warning("[Lilly Framework] Could not locate the vanilla 170px main-menu column width. The title-menu width adjustment may be incomplete for this game build.");
         }
 
         private static void Prefix(ref Rect rect)
@@ -89,11 +119,7 @@ namespace Lilly.Framework.Patches
 
             int listingIndex = MainMenuButtonPatchState.ListingIndex++;
             if (listingIndex != 0)
-            {
-                // Keep the vanilla social-link column to the right of the wider button column.
-                rect.x += MainMenuButtonRegistry.ColumnWidth - 170f;
                 return;
-            }
 
             if (optList == null)
                 return;
