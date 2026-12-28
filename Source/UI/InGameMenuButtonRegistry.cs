@@ -212,14 +212,21 @@ namespace Lilly.Framework.UI
                 return 0;
 
             List<Registration> registrations = GetVisibleButtons();
-            if (registrations.Count == 0)
-                return 0;
 
+            // Remove stale Framework entries even when every registration is currently
+            // hidden or has been unregistered. Custom renderers may reuse the same list.
             var originalOptions = new List<ListableOption>(options.Count);
             foreach (ListableOption option in options)
             {
                 if (!(option is RegisteredInGameMenuListableOption))
                     originalOptions.Add(option);
+            }
+
+            if (registrations.Count == 0)
+            {
+                options.Clear();
+                options.AddRange(originalOptions);
+                return 0;
             }
 
             var registrationsByTarget =
