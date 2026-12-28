@@ -37,7 +37,7 @@ Namespace: `Lilly.Framework.UI`
 - `InsertRegisteredButtons(List<ListableOption> options)`: merge visible registrations into a custom-rendered in-game menu list. The operation removes stale Framework entries before rebuilding and returns the number inserted.
 - `ColumnWidth`: menu column width. Default: 230 px; vanilla baseline: 170 px.
 - `VanillaButtonHeightScale`: scale for vanilla options. Default: 0.85 so vanilla entries are modestly smaller.
-- `RegisteredButtonHeight`: registered button height. Default: 30 px, matching the compact in-game vanilla entries.
+- `RegisteredButtonHeight`: base registered button height. Default: 30 px; the same 0.85 scale is applied to vanilla and registered options, so the rendered height is about 25.5 px.
 - `OptionSpacing`: spacing between options. Default: 5 px.
 - `MaximumVisibleHeight`: maximum visible list height before overflow scrolling. Default: 720 px.
 
