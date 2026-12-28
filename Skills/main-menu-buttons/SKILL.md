@@ -1,15 +1,15 @@
 ---
 name: lilly-framework-main-menu-buttons
-description: Register consumer-mod buttons in the vanilla RimWorld 1.7 main menu and configure the shared compact, scrollable button column.
+description: Register consumer-mod buttons in the vanilla RimWorld 1.7 main menu and coordinate custom option-list renderers with the shared Framework UI.
 ---
 
 # Main-menu button extension
 
-## Purpose
+## Ownership
 
-Use `Lilly.Framework.UI.MainMenuButtonRegistry` to add a consumer-owned action to the vanilla main-menu button column. The Framework owns the Harmony integration and drawing layout. Consumer mods own their button label, action, visibility/enabled policy, and any window or workflow opened by the action.
+`Lilly.Framework.UI.MainMenuButtonRegistry` is the single owner of the shared title-menu button column. Consumer mods register their own action and visibility policy; they do not create competing `MainMenuDrawer` / `OptionListingUtility` renderers, scroll views, or separate title-menu coordinates.
 
-Do not patch `RimWorld.MainMenuDrawer` or `Verse.OptionListingUtility` independently just to add a button. Register through this API so the Framework can keep the primary column, secondary official-links column, compact button sizing, and overflow scrolling in sync.
+The Framework merges registrations into the vanilla primary option list and owns the shared column width, top expansion, button height, spacing, official-links column offset, and overflow scrolling. Existing vanilla options and other mods' options are kept in the list.
 
 ## Public API
 
@@ -20,29 +20,32 @@ Namespace: `Lilly.Framework.UI`
 `MainMenuButton(id, label, action, tooltip = null, order = 0, isVisible = null, isEnabled = null)`
 
 - `Id`: stable, non-empty registration key. Comparison is ordinal and case-sensitive.
-- `Label`: non-empty button label. Pass a localized string such as `"MyMod_MenuButton".Translate().ToString()` when appropriate.
+- `Label`: non-empty button label. Use a translated display label where appropriate.
 - `Action`: required callback invoked when the button is clicked.
-- `Tooltip`: optional tooltip displayed over the button.
-- `Order`: order among buttons registered through this API. Lower values appear first.
-- `IsVisible`: optional predicate that controls whether the button is included in the menu.
-- `IsEnabled`: optional predicate that controls whether the button can be clicked.
+- `Tooltip`: optional tooltip.
+- `Order`: relative order among registered buttons. Lower values appear first.
+- `IsVisible`: optional visibility predicate.
+- `IsEnabled`: optional enabled-state predicate.
 
 ### MainMenuButtonRegistry
 
-- `Register(MainMenuButton button)`: appends a registered button after the vanilla primary options.
-- `Register(string id, string label, Action action, string tooltip = null, int order = 0, Func<bool> isVisible = null, Func<bool> isEnabled = null)`: convenience append overload.
-- `RegisterBefore(string targetButtonLabel, MainMenuButton button)`: inserts a button immediately before the first primary-list option whose displayed label exactly matches `targetButtonLabel`.
-- `RegisterBefore(string targetButtonLabel, string id, string label, Action action, string tooltip = null, int order = 0, Func<bool> isVisible = null, Func<bool> isEnabled = null)`: convenience insertion overload.
-- `Unregister(string id)`: removes the registration and returns whether an entry was removed.
-- `ColumnWidth`: primary button column width in pixels. Default: 220; vanilla baseline: 170.
-- `VanillaButtonHeightScale`: multiplier applied to vanilla buttons in the primary list. Default: 0.67.
-- `RegisteredButtonHeight`: height in pixels for registered buttons. Default: 22.
+- `Register(MainMenuButton button)`: append after vanilla primary options.
+- `Register(string id, string label, Action action, ...)`: convenience append overload.
+- `RegisterBefore(string targetButtonLabel, MainMenuButton button)`: insert before the first primary-list option with a matching displayed label.
+- `RegisterBefore(string targetButtonLabel, string id, string label, Action action, ...)`: convenience insertion overload.
+- `Unregister(string id)`: remove a registration.
+- `InsertRegisteredButtons(List<ListableOption> options)`: merge visible registrations into a custom-rendered primary list. It is idempotent for reused list instances and returns the number of inserted buttons.
+- `ColumnWidth`: primary button column width. Default: 230 px.
+- `VanillaButtonHeightScale`: scale for vanilla buttons. Default: 0.67.
+- `RegisteredButtonHeight`: registered button height. Default: 30 px.
+- `OptionSpacing`: spacing between options. Default: 5 px.
+- `TopExpansion`: maximum title-menu area expansion upward. Default: 80 px.
 
-Registering a previously used ID replaces that entry without creating a duplicate, including its insertion target. Registrations are sorted by `Order`, then by registration order. `Register` appends; `RegisterBefore` matches the first non-Framework option using an ordinal, exact comparison against its displayed label. If the target label is not found, the button is appended so it remains accessible. Multiple registered buttons targeting the same option retain their `Order` / registration sequence immediately before that option. `Order` does not reorder vanilla options.
+Repeated registration of the same ID replaces the existing entry including its target. Registrations sharing a target keep ascending `Order`, followed by registration sequence. If a target label is missing, the button is appended so it remains accessible and a warning is logged once. The target is matched against the currently displayed label; pass a translated display value such as `"Mods".Translate().ToString()`, not an internal translation key.
 
-## Basic integration
+## Normal integration
 
-Register from the consumer mod's initialization path. The callback is invoked only after a player clicks the menu button.
+Register from the consumer mod's initialization path:
 
 ~~~csharp
 using Lilly.Framework.UI;
@@ -52,79 +55,58 @@ public sealed class MyMod : Mod
 {
     public MyMod(ModContentPack content) : base(content)
     {
-        MainMenuButtonRegistry.Register(
+        MainMenuButtonRegistry.RegisterBefore(
+            "Mods".Translate().ToString(),
             id: "MyMod.OpenDashboard",
             label: "My Mod",
             action: () => Find.WindowStack.Add(new MyModDashboardWindow()),
-            tooltip: "Open the My Mod dashboard.",
             order: 100);
     }
 }
 ~~~
 
-To insert a button directly before the vanilla **Mods** button, use its localized displayed label as the target:
+Use `isVisible` for title-screen/state restrictions. Keep visibility and enabled predicates fast and side-effect-free because they can be evaluated during GUI drawing. Button actions should open a window or schedule longer work rather than performing expensive work immediately.
+
+## Other mods that modify the title menu
+
+The Framework's Harmony Prefix runs early and adds registered ListableOptions to the actual primary list. Mods that append to or modify that existing list keep Framework entries alongside their own options. A later renderer that iterates the supplied list will see these entries.
+
+A mod that replaces the option list or draws from a different list must explicitly merge Framework registrations after constructing its final title-menu list and immediately before drawing:
 
 ~~~csharp
-MainMenuButtonRegistry.RegisterBefore(
-    "Mods".Translate().ToString(),
-    id: "MyMod.OpenManager",
-    label: "My Mod",
-    action: OpenManager,
-    order: 100);
+MainMenuButtonRegistry.InsertRegisteredButtons(primaryOptions);
+DrawMyCustomOptions(primaryOptions);
 ~~~
 
-The Framework first identifies the actual vanilla primary menu list by its `NewColony` option, then matches the target against that list's current displayed label. Pass the localized label for the active game language, not an internal translation key. Other option lists drawn before it are left untouched.
+Do not call this on settings, language-selector, or in-game option lists. Call it only for the primary title-menu list. The operation removes stale Framework ListableOptions before rebuilding, so it is safe when the same list instance is reused every GUI frame.
 
-Use the full model when the menu entry is conditional:
+The Framework cannot force a third-party renderer to display an entry if that renderer discards the supplied list and does not call the integration API. Such a renderer needs a small compatibility integration or must adopt the shared Framework API. For first-party mods, remove their own title-menu renderer and register their action directly with `MainMenuButtonRegistry`.
 
-~~~csharp
-MainMenuButtonRegistry.Register(new MainMenuButton(
-    id: "MyMod.OpenDiagnostics",
-    label: "Diagnostics",
-    action: OpenDiagnostics,
-    tooltip: "Open diagnostic tools.",
-    order: 200,
-    isVisible: () => Prefs.DevMode,
-    isEnabled: () => DiagnosticsService.IsAvailable));
-~~~
+## Shared layout
 
-Remove a dynamic registration with:
+Defaults:
 
-~~~csharp
-MainMenuButtonRegistry.Unregister("MyMod.OpenDiagnostics");
-~~~
+- Primary column width: 230 px (vanilla baseline: 170 px).
+- Maximum top expansion: 80 px.
+- Vanilla button height scale: 0.67.
+- Registered button height: 30 px.
+- Option spacing: 5 px.
+- The official-links column is shifted to stay beside the expanded primary column.
+- Both vanilla and registered buttons use the same scrollable primary list.
 
-## Layout and scrolling
-
-The Framework adjusts the vanilla main-menu control group as one centered area:
-
-- The primary button column defaults to 220 px wide instead of 170 px.
-- The secondary official-links column is shifted by the same width delta.
-- Vanilla primary-list button rectangles are reduced by `VanillaButtonHeightScale` (0.67 by default).
-- Registered buttons use `RegisteredButtonHeight` (22 px by default).
-- A scroll view wraps the primary option list. When the list exceeds the available vertical region, the player can scroll through both vanilla and registered options.
-
-Set the public layout properties during initialization if a particular UI integration needs a different width or height. Values are clamped to safe ranges by the Framework.
-
-## Callback and compatibility guidance
-
-- Keep `isVisible` and `isEnabled` predicates fast, deterministic, and free of side effects. They may run repeatedly while the menu is drawn. Exceptions are logged; a failing visibility predicate hides the entry and a failing enabled predicate disables it.
-- Keep the click action short. Open a Window, navigate to a page, or enqueue longer work rather than performing expensive scans or file operations during GUI drawing.
-- Choose a unique ID prefixed by the consumer's PackageId or mod identifier.
-- Do not use duplicate registrations as a way to create multiple entries; a repeated ID deliberately replaces the prior entry.
-- The Framework currently adds registered buttons after vanilla primary-list options. It does not provide insertion points between individual vanilla buttons.
+Configure the public properties during initialization only when a consumer has a clear shared-layout requirement. Avoid per-mod offsets or independent scroll views.
 
 ## Verification
 
-Check all of the following in RimWorld 1.7:
+Test in RimWorld 1.7:
 
-1. The main-menu control group remains centered and the wider primary column does not overlap the official-links column.
-2. Vanilla button heights are visibly reduced while labels and click targets remain usable.
-3. A registered button opens the intended Window/action; tooltip, enabled state, visibility condition, order, duplicate-ID replacement, and unregister behavior work as expected.
-4. Add enough registered entries to exceed the viewport. Confirm the scrollbar appears and the last vanilla and registered options remain reachable.
-5. Register a button before a known vanilla option (for example, `"Mods".Translate().ToString()`) and confirm it appears directly above that option.
-6. Register multiple buttons for the same target and confirm their `Order` and registration sequence are preserved.
-7. Change the target to an unavailable label and confirm the button safely falls back to the end of the primary list.
-8. Test a normal title menu, an in-game return-to-menu flow, and the consumer's supported combination of other main-menu/Harmony mods.
+1. Confirm the title menu contains every vanilla option and all Framework registrations.
+2. Confirm a `RegisterBefore("Mods".Translate(), ...)` entry appears directly before Mods.
+3. Register several buttons for one target and verify ascending order and stable ties.
+4. Add options from another mod to the same list; confirm Framework entries survive.
+5. For a custom renderer, call `InsertRegisteredButtons` after its final list mutations and before it draws.
+6. Verify button actions, visibility, enabled state, tooltips and repeated-list idempotence.
+7. Verify scroll reachability, column alignment and the in-game return-to-title flow.
+8. Test with first-party consumers such as Lilly Mod Manager and Pawn Editor enabled together.
 
-A successful Release build does not prove in-game GUI compatibility. Record compile, game-load, and interactive UI results separately.
+A successful Release build does not prove in-game UI compatibility. Record compile, load, layout, and interaction verification separately.
