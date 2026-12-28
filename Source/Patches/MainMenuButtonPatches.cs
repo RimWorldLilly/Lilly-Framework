@@ -22,6 +22,8 @@ namespace Lilly.Framework.Patches
 
         internal static Vector2 ScrollPosition;
         internal static Vector2 InGameScrollPosition;
+        internal static float MainMenuScreenTop;
+        internal static float MainMenuGroupHeight;
 
         internal static void BeginMainMenu()
         {
@@ -44,6 +46,8 @@ namespace Lilly.Framework.Patches
             DrawingInGameMenuPrimaryList = false;
             HasVisibleInGameMenuButtons = false;
             VisibleInGameMenuButtonCount = 0;
+            MainMenuScreenTop = 0f;
+            MainMenuGroupHeight = 0f;
             DrawingMainMenu = false;
         }
     }
@@ -148,6 +152,11 @@ namespace Lilly.Framework.Patches
                 }
                 // With the option disabled, retain the normal downward-growth behavior.
             }
+
+            // DoMainMenuControls receives a screen-space Rect, then starts a GUI group.
+            // All nested OptionListingUtility rectangles are local to that group.
+            MainMenuButtonPatchState.MainMenuScreenTop = rect.y;
+            MainMenuButtonPatchState.MainMenuGroupHeight = rect.height;
         }
 
         private static void Postfix()
@@ -181,6 +190,53 @@ namespace Lilly.Framework.Patches
         private static string NormalizeLabel(string label)
         {
             return string.IsNullOrWhiteSpace(label) ? null : label.Trim();
+        }
+
+        private static float AvailableViewportHeight(float localTop)
+        {
+            float absoluteTop = MainMenuButtonPatchState.MainMenuScreenTop + localTop;
+            float screenAvailable = Mathf.Max(
+                0f, Verse.UI.screenHeight - absoluteTop - 20f);
+            float parentGroupAvailable = Mathf.Max(
+                0f, MainMenuButtonPatchState.MainMenuGroupHeight - localTop);
+            return Mathf.Min(screenAvailable, parentGroupAvailable);
+        }
+
+        private static float GetCurrentOptionSpacing()
+        {
+            if (!MainMenuButtonPatchState.DrawingPrimaryList)
+                return 7f;
+
+            return MainMenuButtonPatchState.DrawingInGameMenuPrimaryList
+                ? InGameMenuButtonRegistry.OptionSpacing
+                : MainMenuButtonRegistry.OptionSpacing;
+        }
+
+        private static IEnumerable<CodeInstruction> Transpiler(
+            IEnumerable<CodeInstruction> instructions)
+        {
+            MethodInfo spacingGetter = AccessTools.Method(
+                typeof(MainMenuOptionListingPatch),
+                nameof(GetCurrentOptionSpacing));
+            bool replaced = false;
+
+            foreach (CodeInstruction instruction in instructions)
+            {
+                if (!replaced
+                    && instruction.opcode == OpCodes.Ldc_R4
+                    && instruction.operand is float constant
+                    && Mathf.Abs(constant - 7f) < 0.01f)
+                {
+                    yield return new CodeInstruction(OpCodes.Call, spacingGetter);
+                    replaced = true;
+                    continue;
+                }
+
+                yield return instruction;
+            }
+
+            if (!replaced)
+                Log.Warning("[Lilly Framework] Could not locate the vanilla 7px OptionListingUtility spacing constant. Menu spacing can differ from the measured scroll content on this game build.");
         }
 
         private static bool ContainsLabel(
@@ -412,7 +468,7 @@ namespace Lilly.Framework.Patches
                 viewport.width = MainMenuButtonRegistry.ColumnWidth;
 
                 float viewWidth = Mathf.Max(0f, viewport.width - ScrollbarWidth);
-                float contentHeight = 8f;
+                float contentHeight = 1f;
                 foreach (ListableOption option in optList)
                 {
                     if (option == null)
@@ -433,13 +489,9 @@ namespace Lilly.Framework.Patches
                     contentHeight += MainMenuButtonRegistry.OptionSpacing;
                 }
 
-                if (optList.Count > 0)
-                    contentHeight -= MainMenuButtonRegistry.OptionSpacing;
-
-                float availableScreenHeight = Mathf.Max(
-                    0f, Verse.UI.screenHeight - viewport.y - 20f);
+                float availableTitleViewportHeight = AvailableViewportHeight(viewport.y);
                 float desiredViewportHeight = Mathf.Max(viewport.height, contentHeight);
-                viewport.height = Mathf.Min(desiredViewportHeight, availableScreenHeight);
+                viewport.height = Mathf.Min(desiredViewportHeight, availableTitleViewportHeight);
                 contentHeight = Mathf.Max(viewport.height, contentHeight);
                 var viewRect = new Rect(0f, 0f, viewWidth, contentHeight);
 
@@ -462,7 +514,7 @@ namespace Lilly.Framework.Patches
                 ? InGameMenuButtonRegistry.ColumnWidth
                 : Mathf.Max(170f, rect.width);
             float viewWidthInGame = Mathf.Max(0f, columnWidth - ScrollbarWidth);
-            float contentHeightInGame = 8f;
+            float contentHeightInGame = 1f;
             foreach (ListableOption option in optList)
             {
                 if (option == null)
@@ -484,20 +536,16 @@ namespace Lilly.Framework.Patches
                 contentHeightInGame += InGameMenuButtonRegistry.OptionSpacing;
             }
 
-            if (optList.Count > 0)
-                contentHeightInGame -= InGameMenuButtonRegistry.OptionSpacing;
-
-            contentHeightInGame = Mathf.Max(8f, contentHeightInGame);
-            // Grow the visible menu to the measured content height while screen
-            // space remains. Only cap and scroll when the list would exceed the
-            // configured maximum or the available height below the menu's top edge.
-            float availableInGameScreenHeight = Mathf.Max(
-                0f, Verse.UI.screenHeight - rect.y - 20f);
+            contentHeightInGame = Mathf.Max(1f, contentHeightInGame);
+            // The local rect is clipped by MainMenuDrawer's outer GUI group. Limit
+            // the scroll viewport by both that group's remaining height and the
+            // actual screen space below the group's screen-space origin.
+            float availableInGameViewportHeight = AvailableViewportHeight(rect.y);
             float viewportHeight = Mathf.Min(
                 contentHeightInGame,
                 Mathf.Min(
                     InGameMenuButtonRegistry.MaximumVisibleHeight,
-                    availableInGameScreenHeight));
+                    availableInGameViewportHeight));
 
             Rect inGameViewport = new Rect(rect.x, rect.y, columnWidth, viewportHeight);
             var inGameViewRect = new Rect(0f, 0f, viewWidthInGame, contentHeightInGame);
