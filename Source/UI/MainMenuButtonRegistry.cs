@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using Verse;
+using Lilly.Framework.Patches;
 
 namespace Lilly.Framework.UI
 {
@@ -64,15 +65,17 @@ namespace Lilly.Framework.UI
         private static readonly List<MainMenuButtonRegistration> Registrations =
             new List<MainMenuButtonRegistration>();
         private static long nextSequence;
-        private static float columnWidth = 220f;
+        private static float columnWidth = 230f;
         private static float vanillaButtonHeightScale = 0.67f;
-        private static float registeredButtonHeight = 22f;
+        private static float registeredButtonHeight = 30f;
+        private static float optionSpacing = 5f;
+        private static float topExpansion = 80f;
 
-        /// <summary>Width in pixels of the main-menu button column. The vanilla width is 170.</summary>
+        /// <summary>Width in pixels of the main-menu button column. Defaults to 230; vanilla width is 170.</summary>
         public static float ColumnWidth
         {
             get => columnWidth;
-            set => columnWidth = IsFinite(value) ? Mathf.Clamp(value, 170f, 420f) : 220f;
+            set => columnWidth = IsFinite(value) ? Mathf.Clamp(value, 170f, 420f) : 230f;
         }
 
         /// <summary>
@@ -85,11 +88,25 @@ namespace Lilly.Framework.UI
             set => vanillaButtonHeightScale = IsFinite(value) ? Mathf.Clamp(value, 0.4f, 1f) : 0.67f;
         }
 
-        /// <summary>Height in pixels used to draw registered buttons. Defaults to 22.</summary>
+        /// <summary>Height in pixels used to draw registered buttons. Defaults to 30.</summary>
         public static float RegisteredButtonHeight
         {
             get => registeredButtonHeight;
-            set => registeredButtonHeight = IsFinite(value) ? Mathf.Clamp(value, 16f, 36f) : 22f;
+            set => registeredButtonHeight = IsFinite(value) ? Mathf.Clamp(value, 16f, 36f) : 30f;
+        }
+
+        /// <summary>Vertical spacing in pixels between title-menu options. Defaults to 5.</summary>
+        public static float OptionSpacing
+        {
+            get => optionSpacing;
+            set => optionSpacing = IsFinite(value) ? Mathf.Clamp(value, 0f, 24f) : 5f;
+        }
+
+        /// <summary>Maximum number of pixels by which the title-menu column grows upward. Defaults to 80.</summary>
+        public static float TopExpansion
+        {
+            get => topExpansion;
+            set => topExpansion = IsFinite(value) ? Mathf.Clamp(value, 0f, 200f) : 80f;
         }
 
         /// <summary>
@@ -185,6 +202,19 @@ namespace Lilly.Framework.UI
             Func<bool> isEnabled = null)
         {
             Register(new MainMenuButton(id, label, action, tooltip, order, isVisible, isEnabled));
+        }
+
+        /// <summary>
+        /// Inserts all currently visible registered buttons into a title-menu option list.
+        /// Call this before drawing a custom title-menu list if the host mod replaces
+        /// OptionListingUtility.DrawOptionListing instead of allowing the Framework patch
+        /// and vanilla renderer to run. The operation is idempotent for a reused list.
+        /// </summary>
+        /// <param name="options">The title-menu options to augment.</param>
+        /// <returns>The number of registered buttons inserted.</returns>
+        public static int InsertRegisteredButtons(List<ListableOption> options)
+        {
+            return MainMenuOptionListingPatch.InsertRegisteredButtons(options);
         }
 
         /// <summary>Removes the registration with the supplied ID.</summary>

@@ -3,10 +3,10 @@
   "displayName": "Lilly Mod Manager",
   "packageId": "Lilly.ModManager",
   "repository": "https://github.com/RimWorldLilly/Lilly-Mod-Manager",
-  "status": "in-progress",
+  "status": "active",
   "framework": {
     "packageId": "Lilly.Framework",
-    "lastVerifiedVersion": "1.1.205"
+    "lastVerifiedVersion": "1.1.208"
   },
   "apis": [
     {
@@ -26,5 +26,5 @@
     "runtime": "not-run",
     "lastChecked": "2026-12-28"
   },
-  "notes": "Integration is in progress on Lilly-Mod-Manager PR #2. Its CI successfully compiled Framework v1.1.205 and Mod Manager v5.10.640. The Framework primary-list patch now identifies the actual NewColony option list before inserting the Mod Manager button immediately before the localized vanilla Mods option. Runtime UI testing remains pending. The separate in-game right-link button remains consumer-owned."
+  "notes": "The main branch registers Mod Manager through MainMenuButtonRegistry.RegisterBefore using the localized vanilla Mods label. Framework owns the shared title-menu list and layout; the in-game right-link button remains consumer-owned. Build passed; runtime UI testing remains pending."
 }

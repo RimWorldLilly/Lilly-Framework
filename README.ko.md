@@ -35,13 +35,14 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 
 ## 타이틀 메뉴 버튼 확장 API
 
-`Lilly.Framework.UI.MainMenuButtonRegistry`를 사용하면 소비 모드가 바닐라 메인 메뉴의 왼쪽 버튼 열에 자체 버튼을 등록할 수 있습니다. 별도로 `MainMenuDrawer` Harmony 패치를 작성하거나 메인 메뉴 UI를 직접 다시 그릴 필요가 없습니다.
+`Lilly.Framework.UI.MainMenuButtonRegistry`는 타이틀 메뉴 버튼 열을 단독으로 관리하는 공통 API입니다. 소비 모드는 버튼을 등록하고, Framework는 기본 버튼 목록 병합, 삽입 순서, 버튼 크기, 열 너비, 오른쪽 링크 열 위치 및 스크롤을 통합 관리합니다. 소비 모드는 `MainMenuDrawer` 또는 `OptionListingUtility` 패치를 따로 만들어 같은 UI를 다시 그리지 않습니다.
 
-- 기본 버튼 열 너비를 바닐라 170px에서 220px로 넓히고, 오른쪽 공식 링크 열도 함께 이동해 겹치지 않도록 합니다.
-- 바닐라 버튼 높이는 기본 0.67배로 줄입니다. 등록 버튼은 기본 22px 높이로 표시합니다.
-- 버튼 목록이 표시 영역을 넘으면 스크롤이 자동으로 활성화됩니다. 바닐라 버튼과 Framework에 등록한 버튼을 같은 목록에서 스크롤합니다.
-- 등록 버튼은 ID, 표시 이름, 동작, 툴팁, 등록 버튼 간 정렬 순서, 표시 조건, 활성 조건을 지정할 수 있습니다. 동일 ID를 다시 등록하면 기존 항목을 교체합니다.
-- `RegisterBefore(targetButtonLabel, button)` 또는 간편 오버로드로 특정 기본 메뉴 항목의 바로 앞에 삽입할 수 있습니다. 대상은 현재 언어로 표시된 버튼 라벨과 정확히 일치해야 합니다.
+- 기본 버튼 열 너비는 230px이며 바닐라 Mods 버튼을 포함한 기본 옵션 목록과 Framework 등록 버튼을 하나의 열에서 표시합니다.
+- 타이틀 버튼 영역은 최대 80px 위로 확장합니다. 오른쪽 공식 링크 열은 버튼 열 너비에 맞춰 이동합니다.
+- 바닐라 버튼 높이는 기본 0.67배, Framework 등록 버튼 높이는 30px, 옵션 간격은 5px입니다.
+- 표시 영역을 넘는 옵션은 Framework의 공통 스크롤 영역에서 탐색합니다.
+- `Register`는 기본 옵션 목록 뒤에 추가하며, `RegisterBefore`는 현재 언어로 표시된 대상 옵션 바로 앞에 삽입합니다.
+- 동일 대상에 여러 등록 버튼이 있으면 낮은 `order`가 위에 오며, 등록 순서가 같은 경우 먼저 등록한 항목이 위에 표시됩니다.
 
 예시:
 
@@ -53,38 +54,25 @@ public sealed class MyMod : Mod
 {
     public MyMod(ModContentPack content) : base(content)
     {
-        MainMenuButtonRegistry.Register(
+        MainMenuButtonRegistry.RegisterBefore(
+            "Mods".Translate().ToString(),
             id: "MyMod.OpenDashboard",
             label: "My Mod",
             action: () => Find.WindowStack.Add(new MyModDashboardWindow()),
-            tooltip: "Open the My Mod dashboard.",
-            order: 100,
-            isVisible: () => true,
-            isEnabled: () => MyModState.IsReady);
+            order: 100);
     }
 }
 ```
 
-특정 기본 버튼 바로 앞에 배치하려면 대상 버튼의 현재 표시 라벨을 지정합니다.
+- `Register(MainMenuButton)` 또는 간편 오버로드 `Register(id, label, action, ...)`는 바닐라 기본 옵션 뒤에 추가합니다.
+- `RegisterBefore(targetButtonLabel, MainMenuButton)` 또는 간편 오버로드 `RegisterBefore(targetButtonLabel, id, label, action, ...)`는 첫 번째 일치 옵션 바로 앞에 삽입합니다. 대상 라벨을 찾지 못하면 버튼을 잃지 않도록 목록 끝에 추가하고 경고를 한 번 기록합니다.
+- `order`는 Framework 등록 버튼 사이의 순서이며, 바닐라 옵션 자체의 순서는 변경하지 않습니다.
+- `isVisible`과 `isEnabled`는 GUI 프레임마다 반복 호출될 수 있으므로 빠르고 부작용이 없어야 합니다.
+- `Unregister(id)`는 해당 등록을 해제합니다. 같은 ID로 재등록하면 기존 등록을 교체합니다.
+- `ColumnWidth`, `VanillaButtonHeightScale`, `RegisteredButtonHeight`, `OptionSpacing`, `TopExpansion`으로 공유 레이아웃을 조정할 수 있습니다.
+- 다른 모드가 기본 옵션 목록을 보존하면서 항목을 추가하면 Framework가 해당 항목도 같은 스크롤 목록에 포함합니다. 별도 Prefix에서 자체 목록을 만들어 그리는 모드는 렌더링 직전에 `MainMenuButtonRegistry.InsertRegisteredButtons(options)`를 호출해야 등록 버튼을 병합할 수 있습니다. 목록을 통째로 교체하면서 이 API도 호출하지 않는 모드의 내부 렌더링은 Framework가 자동으로 변경할 수 없습니다.
 
-```csharp
-MainMenuButtonRegistry.RegisterBefore(
-    "Mods".Translate().ToString(),
-    id: "Lilly.ModManager.OpenManager",
-    label: "Mod Manager",
-    action: OpenModManager,
-    order: 100);
-```
-
-- `Register(MainMenuButton)` 또는 간편 오버로드 `Register(id, label, action, ...)`는 바닐라 목록 뒤에 추가합니다.
-- `RegisterBefore(targetButtonLabel, MainMenuButton)` 또는 간편 오버로드 `RegisterBefore(targetButtonLabel, id, label, action, ...)`는 라벨이 일치하는 첫 번째 기본 옵션 바로 앞에 추가합니다. 대상 라벨을 찾지 못하면 버튼을 잃지 않도록 목록 끝에 추가합니다.
-- 여러 등록 버튼이 같은 대상을 지정하면 `order`와 등록 순서를 유지해 대상 바로 앞에 나열합니다.
-- `Unregister(id)`로 등록을 해제합니다. 같은 버튼 ID는 대소문자를 구분합니다.
-- `order`는 Framework 등록 버튼 사이에서만 적용됩니다. 기본 버튼 자체의 순서를 바꾸지는 않습니다.
-- `isVisible`은 버튼 표시 여부, `isEnabled`는 클릭 가능 여부를 결정합니다. 두 콜백은 메뉴를 그리는 중 반복 호출될 수 있으므로 빠르고 부작용이 없도록 작성합니다.
-- `ColumnWidth`, `VanillaButtonHeightScale`, `RegisteredButtonHeight`를 통해 열 너비와 버튼 높이를 조정할 수 있습니다. 기본값은 각각 220px, 0.67, 22px입니다.
-
-버튼의 동작 콜백에서는 창 열기나 메뉴 전환처럼 짧은 UI 작업을 수행하고, 오래 걸리는 데이터 처리는 별도 작업으로 넘깁니다. 실제 모드 조합에서의 메뉴 충돌 및 UI 검증은 게임 내에서 별도로 확인해야 합니다.
+게임 내 검증에서는 기본 버튼 순서, 다른 모드가 추가한 옵션과의 병합, 동일 대상의 여러 등록 버튼 순서, 버튼 클릭, 스크롤 및 다른 타이틀 메뉴 렌더러와의 조합을 확인합니다. CI 컴파일 성공은 게임 내 UI 검증 완료를 의미하지 않습니다.
 
 ## 재사용 가능한 모드 / 카테고리 계층 선택기
 

@@ -33,13 +33,14 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 
 ## Main-menu button extension API
 
-Use `Lilly.Framework.UI.MainMenuButtonRegistry` to add a button to the vanilla main menu's left-hand button column. Consumer mods do not need to write their own Harmony patch for `MainMenuDrawer` or replace the menu UI.
+`Lilly.Framework.UI.MainMenuButtonRegistry` is the single shared API for the title-menu button column. Consumer mods register actions; the Framework owns merging the primary option list, insertion order, button dimensions, column width, official-links column position, and scrolling. Consumers should not create competing `MainMenuDrawer` or `OptionListingUtility` patches just to draw another title-menu button.
 
-- The primary button column expands from the vanilla 170 px to 220 px by default. The official-links column moves with it to avoid overlap.
-- Vanilla button heights are reduced to 0.67 of their original height by default. Registered buttons use a 22 px button height.
-- The list becomes scrollable when its contents exceed the available viewport. Vanilla and Framework-registered buttons share the same scrollable list.
-- Each registered button has an ID, label, action, tooltip, order among registered buttons, visibility predicate, and enabled predicate. Registering the same ID again replaces the existing entry.
-- Use `RegisterBefore(targetButtonLabel, button)` or its convenience overload to insert a registered button immediately before a primary-menu option with a matching displayed label.
+- The primary column defaults to 230 px and contains both vanilla options and Framework-registered buttons.
+- The title-menu control area can expand upward by up to 80 px. The official-links column moves with the primary column.
+- Vanilla button height defaults to 0.67x; registered buttons are 30 px high with 5 px between options.
+- Overflow is handled by one Framework-owned scroll view.
+- `Register` appends after vanilla options. `RegisterBefore` inserts immediately before the first option whose displayed label matches the localized target label.
+- Multiple buttons targeting the same option keep ascending `order`, followed by registration sequence.
 
 Example:
 
@@ -51,38 +52,25 @@ public sealed class MyMod : Mod
 {
     public MyMod(ModContentPack content) : base(content)
     {
-        MainMenuButtonRegistry.Register(
+        MainMenuButtonRegistry.RegisterBefore(
+            "Mods".Translate().ToString(),
             id: "MyMod.OpenDashboard",
             label: "My Mod",
             action: () => Find.WindowStack.Add(new MyModDashboardWindow()),
-            tooltip: "Open the My Mod dashboard.",
-            order: 100,
-            isVisible: () => true,
-            isEnabled: () => MyModState.IsReady);
+            order: 100);
     }
 }
 ```
 
-To place a button directly before a vanilla entry, pass that entry's localized displayed label:
+- `Register(MainMenuButton)` and `Register(id, label, action, ...)` append after the vanilla primary options.
+- `RegisterBefore(targetButtonLabel, MainMenuButton)` and its convenience overload insert before the first matching option. If the target is missing, the button is appended and a warning is logged once instead of silently dropping it.
+- `order` only sorts Framework registrations; it does not reorder vanilla options.
+- `isVisible` and `isEnabled` callbacks may run repeatedly during GUI drawing, so keep them fast and side-effect-free.
+- `Unregister(id)` removes a registration. Registering the same ID replaces the previous entry.
+- Shared layout can be configured with `ColumnWidth`, `VanillaButtonHeightScale`, `RegisteredButtonHeight`, `OptionSpacing`, and `TopExpansion`.
+- Mods that append options to the existing primary list are automatically included in the same scroll view. A mod that replaces the list and draws a custom renderer should call `MainMenuButtonRegistry.InsertRegisteredButtons(options)` immediately before drawing. The Framework cannot preserve entries for a renderer that discards the shared list and does not call this integration API.
 
-```csharp
-MainMenuButtonRegistry.RegisterBefore(
-    "Mods".Translate().ToString(),
-    id: "MyMod.OpenManager",
-    label: "My Mod",
-    action: OpenManager,
-    order: 100);
-```
-
-- `Register(MainMenuButton)` and `Register(id, label, action, ...)` append after vanilla entries.
-- `RegisterBefore(targetButtonLabel, MainMenuButton)` and its convenience overload insert before the first non-Framework option whose displayed label exactly matches the target (ordinal comparison). If the target is missing, the registered button falls back to the end of the list.
-- Multiple registered buttons for the same target keep their `order` and registration sequence immediately before that target.
-- Remove a button with `Unregister(id)`. IDs use ordinal, case-sensitive comparison.
-- `order` sorts only buttons registered through this API. It does not reorder vanilla entries.
-- `isVisible` controls whether the button is listed, while `isEnabled` controls whether it can be clicked. Both callbacks may be evaluated repeatedly while the menu is drawn, so keep them fast and side-effect free.
-- Adjust the layout with `ColumnWidth`, `VanillaButtonHeightScale`, and `RegisteredButtonHeight`. Defaults are 220 px, 0.67, and 22 px.
-
-Button actions should perform short UI operations such as opening a Window or changing a page. Move expensive data processing out of the GUI callback. Compatibility with a particular combination of menu-modifying mods and in-game UI behavior still requires game testing.
+In-game verification should cover vanilla button order, options added by other mods, multiple registrations targeting one option, button actions, scrolling, and combinations with other title-menu renderers. A successful CI build is not proof of in-game UI compatibility.
 
 ## Reusable mod and hierarchical category picker
 
