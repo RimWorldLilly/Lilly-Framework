@@ -1,0 +1,30 @@
+{
+  "$schema": "./consumer.schema.json",
+  "displayName": "Lilly Pawn Editor",
+  "packageId": "Lilly.PawnEditor",
+  "repository": "https://github.com/RimWorldLilly/Pawn-Editor-Forked",
+  "status": "in-progress",
+  "framework": {
+    "packageId": "Lilly.Framework",
+    "lastVerifiedVersion": "1.1.208"
+  },
+  "apis": [
+    {
+      "symbol": "Lilly.Framework.UI.MainMenuButtonRegistry",
+      "members": [
+        "RegisterBefore(string targetButtonLabel, string id, string label, Action action, string tooltip = null, int order = 0, Func<bool> isVisible = null, Func<bool> isEnabled = null)"
+      ],
+      "usage": "Registers the standalone title-screen Pawn Editor action immediately before the vanilla Mods option. The previous Pawn Editor-specific MainMenuDrawer and OptionListingUtility Harmony patches are removed; the Framework owns the shared option list, layout and scroll view.",
+      "callSiteFiles": [
+        "Source/PawnEditorForked/PawnEditorMod.cs"
+      ],
+      "required": true
+    }
+  ],
+  "verification": {
+    "build": "not-run",
+    "runtime": "not-run",
+    "lastChecked": "2026-12-28"
+  },
+  "notes": "Integration is in progress on feature/framework-main-menu-integration. Pawn Editor's title-menu rendering is being replaced by the shared Framework registration API to avoid two mods independently replacing OptionListingUtility.DrawOptionListing."
+}
