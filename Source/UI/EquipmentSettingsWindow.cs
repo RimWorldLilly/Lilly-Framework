@@ -9,6 +9,7 @@ using Lilly.Framework.Settings;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.Sound;
 
 namespace Lilly.Framework.UI
 {
@@ -28,6 +29,17 @@ namespace Lilly.Framework.UI
         private const string AllTargetModsKey = "__ALL_TARGET_MODS__";
         private const string AllTargetCategoriesKey = "__ALL_TARGET_CATEGORIES__";
         private const string UncategorizedTargetCategoryKey = "__UNCATEGORIZED_TARGET_CATEGORIES__";
+
+        private sealed class TargetCategoryTreeRow
+        {
+            public string Key;
+            public string Label;
+            public int Depth;
+            public bool HasChildren;
+        }
+
+        private readonly ModCategoryTreeState targetPickerCategoryTreeState =
+            new ModCategoryTreeState();
 
         private string targetSearch = string.Empty;
         private string cachedTargetSearchText;
@@ -506,28 +518,49 @@ namespace Lilly.Framework.UI
                     availableCategoryKeys.Add(key);
             }
 
-            List<ThingCategoryDef> categories = cachedTargetCategories
+            List<ThingCategoryDef> categories = (cachedTargetCategories
+                    ?? new List<ThingCategoryDef>())
                 .Where(category => availableCategoryKeys.Contains(DefIdentity.GetKey(category)))
                 .ToList();
+            List<ModCategoryTreeNode> categoryNodes =
+                ModCategoryTreeFactory.FromThingCategories(categories);
+            List<TargetCategoryTreeRow> allRows = BuildTargetCategoryTreeRows(categoryNodes);
             List<ThingDef> uncategorizedTargets = hasUncategorized
                 ? modScopedTargets.Where(HasNoTargetCategory).ToList()
                 : new List<ThingDef>();
 
             Rect listRect = new Rect(inner.x, inner.y + 24f,
                 inner.width, Mathf.Max(0f, inner.height - 24f));
-            const float rowHeight = 27f;
-            int rowCount = 1 + categories.Count + (hasUncategorized ? 1 : 0);
+            const float rowHeight = 26f;
+            bool expandForSearch = !string.IsNullOrWhiteSpace(targetSearch);
+            List<TargetCategoryTreeRow> visibleRows = new List<TargetCategoryTreeRow>();
+            int hiddenByCollapsedDepth = -1;
+            foreach (TargetCategoryTreeRow candidate in allRows)
+            {
+                if (!expandForSearch && hiddenByCollapsedDepth >= 0)
+                {
+                    if (candidate.Depth > hiddenByCollapsedDepth)
+                        continue;
+                    hiddenByCollapsedDepth = -1;
+                }
+
+                visibleRows.Add(candidate);
+                if (!expandForSearch && candidate.HasChildren
+                    && targetPickerCategoryTreeState.CollapsedCategoryKeys.Contains(candidate.Key))
+                    hiddenByCollapsedDepth = candidate.Depth;
+            }
+
+            int rowCount = 1 + visibleRows.Count + (hasUncategorized ? 1 : 0);
             Rect viewRect = new Rect(0f, 0f,
                 Mathf.Max(0f, listRect.width - 16f),
                 Mathf.Max(listRect.height, rowCount * rowHeight + 4f));
             Widgets.BeginScrollView(listRect, ref targetCategoryScroll, viewRect);
 
-            DrawTargetFilterRow(
+            DrawTargetCategorySummaryRow(
                 new Rect(0f, 0f, viewRect.width, rowHeight),
                 "LillyFramework_TargetPickerAllCategories".Translate(),
                 modScopedTargets,
                 selectedTargetCategoryKey == AllTargetCategoriesKey,
-                allTargets,
                 () =>
                 {
                     selectedTargetCategoryKey = AllTargetCategoriesKey;
@@ -536,39 +569,37 @@ namespace Lilly.Framework.UI
                 "LillyFramework_TargetPickerAllCategoriesTooltip".Translate().ToString());
 
             int firstRow = Mathf.Max(0, Mathf.FloorToInt(targetCategoryScroll.y / rowHeight) - 1);
-            int lastRow = Mathf.Min(rowCount - 1,
-                Mathf.CeilToInt((targetCategoryScroll.y + listRect.height) / rowHeight) - 1);
+            int lastRow = Mathf.Min(rowCount,
+                Mathf.CeilToInt((targetCategoryScroll.y + listRect.height) / rowHeight) + 1);
             for (int row = firstRow; row < lastRow; row++)
             {
-                float rowY = (row + 1) * rowHeight;
-                if (row < categories.Count)
+                float rowY = row * rowHeight;
+                if (row == 0)
+                    continue;
+
+                if (row <= visibleRows.Count)
                 {
-                    ThingCategoryDef category = categories[row];
-                    string categoryKey = DefIdentity.GetKey(category);
-                    string categoryPath = ThingCategoryHierarchyUtility.GetPath(category);
+                    TargetCategoryTreeRow treeRow = visibleRows[row - 1];
+                    ThingCategoryDef category = categories.FirstOrDefault(item =>
+                        string.Equals(DefIdentity.GetKey(item), treeRow.Key, StringComparison.Ordinal));
                     List<ThingDef> categoryTargets = modScopedTargets
-                        .Where(target => HasTargetCategory(target, categoryKey)).ToList();
-                    DrawTargetFilterRow(
+                        .Where(target => HasTargetCategory(target, treeRow.Key)).ToList();
+                    DrawTargetCategoryTreeRow(
                         new Rect(0f, rowY, viewRect.width, rowHeight),
-                        categoryPath, categoryTargets,
-                        selectedTargetCategoryKey == categoryKey,
-                        allTargets,
-                        () =>
-                        {
-                            selectedTargetCategoryKey = categoryKey;
-                            targetItemScroll = Vector2.zero;
-                        },
-                        categoryPath + "\nDefName: " + category.defName
-                            + "\nPackageId: " + DefSelectionUtility.GetModGroupKey(category));
+                        treeRow,
+                        categoryTargets,
+                        selectedTargetCategoryKey == treeRow.Key,
+                        allRows,
+                        expandForSearch,
+                        category);
                 }
-                else if (hasUncategorized && row == categories.Count)
+                else if (hasUncategorized && row == visibleRows.Count + 1)
                 {
-                    DrawTargetFilterRow(
+                    DrawTargetCategorySummaryRow(
                         new Rect(0f, rowY, viewRect.width, rowHeight),
                         "LillyFramework_TargetPickerUncategorized".Translate(),
                         uncategorizedTargets,
                         selectedTargetCategoryKey == UncategorizedTargetCategoryKey,
-                        allTargets,
                         () =>
                         {
                             selectedTargetCategoryKey = UncategorizedTargetCategoryKey;
@@ -584,6 +615,192 @@ namespace Lilly.Framework.UI
                     viewRect.width - 8f, 24f), "LillyFramework_NoResults".Translate());
             }
             Widgets.EndScrollView();
+        }
+
+        private List<TargetCategoryTreeRow> BuildTargetCategoryTreeRows(
+            List<ModCategoryTreeNode> categoryNodes)
+        {
+            var childrenByParent = new Dictionary<string, List<ModCategoryTreeNode>>(
+                StringComparer.Ordinal);
+            foreach (ModCategoryTreeNode node in categoryNodes ?? new List<ModCategoryTreeNode>())
+            {
+                string parentKey = node.ParentKey ?? string.Empty;
+                if (!childrenByParent.TryGetValue(parentKey, out List<ModCategoryTreeNode> children))
+                    childrenByParent[parentKey] = children = new List<ModCategoryTreeNode>();
+                children.Add(node);
+            }
+
+            foreach (List<ModCategoryTreeNode> children in childrenByParent.Values)
+            {
+                children.Sort((left, right) =>
+                {
+                    int label = StringComparer.OrdinalIgnoreCase.Compare(left.Label, right.Label);
+                    return label != 0
+                        ? label
+                        : StringComparer.Ordinal.Compare(left.Key, right.Key);
+                });
+            }
+
+            var rows = new List<TargetCategoryTreeRow>();
+            var visited = new HashSet<string>(StringComparer.Ordinal);
+            if (childrenByParent.TryGetValue(string.Empty, out List<ModCategoryTreeNode> roots))
+            {
+                foreach (ModCategoryTreeNode root in roots)
+                    AddTargetCategoryTreeNode(root, 0, childrenByParent, visited, rows);
+            }
+
+            // Include disconnected or cyclic nodes deterministically without looping forever.
+            foreach (ModCategoryTreeNode node in categoryNodes
+                .Where(item => item != null && !visited.Contains(item.Key))
+                .OrderBy(item => item.Label, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(item => item.Key, StringComparer.Ordinal))
+                AddTargetCategoryTreeNode(node, 0, childrenByParent, visited, rows);
+
+            return rows;
+        }
+
+        private void AddTargetCategoryTreeNode(
+            ModCategoryTreeNode node,
+            int depth,
+            Dictionary<string, List<ModCategoryTreeNode>> childrenByParent,
+            HashSet<string> visited,
+            List<TargetCategoryTreeRow> rows)
+        {
+            if (node == null || !visited.Add(node.Key))
+                return;
+
+            bool hasChildren = childrenByParent.TryGetValue(node.Key,
+                out List<ModCategoryTreeNode> children) && children.Count > 0;
+            rows.Add(new TargetCategoryTreeRow
+            {
+                Key = node.Key,
+                Label = node.Label,
+                Depth = depth,
+                HasChildren = hasChildren
+            });
+
+            if (!hasChildren)
+                return;
+
+            foreach (ModCategoryTreeNode child in children)
+                AddTargetCategoryTreeNode(child, depth + 1, childrenByParent, visited, rows);
+        }
+
+        private void DrawTargetCategorySummaryRow(
+            Rect rect,
+            string label,
+            List<ThingDef> groupTargets,
+            bool activeFilter,
+            Action selectFilter,
+            string tooltip)
+        {
+            if (activeFilter)
+                Widgets.DrawHighlightSelected(rect);
+            else if (Mouse.IsOver(rect))
+                Widgets.DrawHighlight(rect);
+
+            DefSelectionSummary summary =
+                DefSelectionUtility.GetSelectionSummary(groupTargets, selectedTargetNames);
+            string rowLabel = label + " (" + summary.SelectedCount + "/" + summary.TotalCount + ")";
+            Rect labelRect = new Rect(rect.x + 4f, rect.y + 2f,
+                Mathf.Max(0f, rect.width - 8f), rect.height - 4f);
+            Widgets.Label(labelRect, Text.ClampTextWithEllipsis(labelRect, rowLabel));
+            if (Widgets.ButtonInvisible(rect))
+                selectFilter?.Invoke();
+
+            TooltipHandler.TipRegion(rect,
+                tooltip + "\n" + "LillyFramework_TargetPickerSelectionTooltip"
+                    .Translate(summary.SelectedCount, summary.TotalCount).ToString());
+        }
+
+        private void DrawTargetCategoryTreeRow(
+            Rect rect,
+            TargetCategoryTreeRow row,
+            List<ThingDef> categoryTargets,
+            bool activeFilter,
+            List<TargetCategoryTreeRow> allRows,
+            bool expandForSearch,
+            ThingCategoryDef category)
+        {
+            if (activeFilter)
+                Widgets.DrawHighlightSelected(rect);
+            else if (Mouse.IsOver(rect))
+                Widgets.DrawHighlight(rect);
+
+            DefSelectionSummary summary =
+                DefSelectionUtility.GetSelectionSummary(categoryTargets, selectedTargetNames);
+            string rowLabel = row.Label + " (" + summary.SelectedCount + "/" + summary.TotalCount + ")";
+            float indent = Mathf.Min(row.Depth * 11f, rect.width * 0.35f);
+            Rect disclosureRect = new Rect(rect.x + 5f + indent, rect.y + 4f, 18f, 18f);
+            bool expanded = expandForSearch
+                || !targetPickerCategoryTreeState.CollapsedCategoryKeys.Contains(row.Key);
+
+            if (row.HasChildren)
+            {
+                Texture2D disclosureTexture = expanded ? TexButton.Collapse : TexButton.Reveal;
+                bool disclosureClicked = Widgets.ButtonImage(disclosureRect, disclosureTexture, true, null);
+                if (!expandForSearch && disclosureClicked)
+                {
+                    if (expanded)
+                    {
+                        targetPickerCategoryTreeState.SetCategoryExpanded(row.Key, false);
+                        if (IsTargetCategoryDescendant(allRows, row.Key, selectedTargetCategoryKey))
+                            selectedTargetCategoryKey = row.Key;
+                        SoundDefOf.TabClose.PlayOneShotOnCamera(null);
+                    }
+                    else
+                    {
+                        targetPickerCategoryTreeState.SetCategoryExpanded(row.Key, true);
+                        SoundDefOf.TabOpen.PlayOneShotOnCamera(null);
+                    }
+
+                    targetCategoryScroll = Vector2.zero;
+                    targetItemScroll = Vector2.zero;
+                }
+            }
+
+            Rect labelRect = new Rect(disclosureRect.xMax, rect.y + 2f,
+                Mathf.Max(0f, rect.xMax - disclosureRect.xMax - 4f), rect.height - 4f);
+            Widgets.Label(labelRect, Text.ClampTextWithEllipsis(labelRect, rowLabel));
+            if (Widgets.ButtonInvisible(labelRect))
+            {
+                selectedTargetCategoryKey = row.Key;
+                targetItemScroll = Vector2.zero;
+            }
+
+            string tooltip = category == null
+                ? row.Label
+                : ThingCategoryHierarchyUtility.GetPath(category)
+                    + "\nDefName: " + category.defName
+                    + "\nPackageId: " + DefSelectionUtility.GetModGroupKey(category);
+            TooltipHandler.TipRegion(rect,
+                tooltip + "\n" + "LillyFramework_TargetPickerSelectionTooltip"
+                    .Translate(summary.SelectedCount, summary.TotalCount).ToString());
+        }
+
+        private bool IsTargetCategoryDescendant(
+            List<TargetCategoryTreeRow> rows,
+            string ancestorKey,
+            string candidateKey)
+        {
+            if (string.IsNullOrWhiteSpace(candidateKey)
+                || string.Equals(ancestorKey, candidateKey, StringComparison.Ordinal))
+                return false;
+
+            int ancestorIndex = rows.FindIndex(row => row.Key == ancestorKey);
+            if (ancestorIndex < 0)
+                return false;
+
+            int ancestorDepth = rows[ancestorIndex].Depth;
+            for (int i = ancestorIndex + 1; i < rows.Count; i++)
+            {
+                if (rows[i].Depth <= ancestorDepth)
+                    break;
+                if (string.Equals(rows[i].Key, candidateKey, StringComparison.Ordinal))
+                    return true;
+            }
+
+            return false;
         }
 
         private void DrawTargetFilterRow(
