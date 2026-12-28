@@ -35,12 +35,12 @@ Namespace: `Lilly.Framework.UI`
 - `RegisterBefore(string targetButtonLabel, string id, string label, Action action, ...)`: convenience insertion overload.
 - `Unregister(string id)`: remove a registration.
 - `InsertRegisteredButtons(List<ListableOption> options)`: merge visible registrations into a custom-rendered in-game menu list. The operation removes stale Framework entries before rebuilding and returns the number inserted.
-- `ColumnWidth`: menu column width. Default: 230 px; vanilla baseline: 170 px.
+- `ColumnWidth`: menu column width. Default: 280 px; vanilla baseline: 170 px. The Framework expands left while preserving the right edge.
 - `VanillaButtonHeightScale`: scale for vanilla options. Default: 0.85 so vanilla entries are modestly smaller.
-- `RegisteredButtonHeight`: base registered button height. Default: 30 px; the same 0.85 scale is applied to vanilla and registered options, so the rendered height is about 25.5 px.
+- `RegisteredButtonHeight`: minimum base registered button height. Default: 30 px; the same 0.85 scale is applied, with additional height calculated when a wrapped label needs more room.
 - `OptionSpacing`: spacing between options. Default: 5 px.
 - `MaximumVisibleHeight`: maximum visible list height before overflow scrolling. Default: 720 px.
-- `ExpandUpwardForRegisteredButtons`: when true, shifts the menu top upward by the displayed height of all visible registered buttons and preserves the original bottom edge. Default: false.
+- `ExpandUpwardForRegisteredButtons`: when true, shifts the menu top upward by the actual displayed height of visible registered buttons and preserves the original bottom edge. Default: true.
 - `TopExpansion`: obsolete compatibility property; it no longer changes layout. Use `ExpandUpwardForRegisteredButtons` to opt into upward growth.
 
 Repeated registration of the same ID replaces the existing entry, including its target label. Registrations sharing a target keep ascending `Order`, followed by registration sequence. If a target label is missing in the current game state, the button is appended and a warning is logged once. Match the localized displayed label, not a translation key.
@@ -71,7 +71,7 @@ public sealed class MyMod : Mod
 
 Use `isVisible` to restrict a button to the appropriate runtime state or game conditions, and `isEnabled` when the button should remain visible but temporarily unavailable. These predicates may be evaluated during GUI drawing, so keep them fast and side-effect-free. Button actions should open a window or schedule longer work instead of performing expensive work during the click callback.
 
-The Framework widens the in-game menu column while preserving its right edge. By default, the visible list grows downward into available screen space, up to `MaximumVisibleHeight`, and scrolls when necessary. Consumers that place a button before the first vanilla row can set `ExpandUpwardForRegisteredButtons = true`; the Framework then shifts the menu top upward by the displayed height of all visible registered buttons while preserving the original bottom edge. This option-list behavior also applies when no consumer button is registered. The obsolete `TopExpansion` property remains only for compatibility. The title menu's `MainMenuButtonRegistry` settings are independent and do not affect this layout.
+The Framework uses a fixed 280 px in-game menu column and widens it to the left while preserving its right edge. Registered labels wrap within that fixed width; button height is calculated from the wrapped label, and the same measured height is used by the content and scroll calculations. The visible list grows downward into available screen space, up to `MaximumVisibleHeight`, and scrolls when necessary. Upward expansion is enabled by default when registered buttons are visible; it shifts the menu top upward by their actual displayed height while preserving the original bottom edge. Consumers can explicitly set `ExpandUpwardForRegisteredButtons = false` to retain downward-only placement. This option-list behavior also applies when no consumer button is registered. The obsolete `TopExpansion` property remains only for compatibility. The title menu's `MainMenuButtonRegistry` settings are independent and do not affect this layout.
 
 ## Other mods that replace the in-game menu renderer
 
