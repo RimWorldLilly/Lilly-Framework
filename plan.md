@@ -5,7 +5,7 @@
 | 항목 | 값 |
 |---|---|
 | 계획 상태 | [~] 프레임워크 공통 기능 구현 및 CI 검증 대기, 실제 게임·호스트 통합 미검증 |
-| 최종 갱신일 | 2026-12-27 |
+| 최종 갱신일 | 2026-12-28 |
 | 모드 이름 | Lilly Framework |
 | GitHub 저장소 | https://github.com/RimWorldLilly/Lilly-Framework |
 | PackageId | Lilly.Framework |
@@ -58,6 +58,7 @@
 | REQ-26 | 탭별 독립 적용 | 탭별 포함 상태 저장, 현재 탭 단독 적용 시 기존 적용 탭 보존, 활성 탭 일괄 적용 시 제외 탭 원본 복원 | [~] |
 | REQ-27 | 외부 모드 소유 Def 전용 Focused Host | 소비 모드가 소유한 단일/소수 ThingDef만 대상으로 TargetPicker 없이 지정 공통 탭(예: RecipeWorktables)을 열고, 소비 모드 ModSettings에 프로필을 저장하며 PackageId 소유권을 검증 | [ ] |
 | REQ-28 | 독립 창용 범용 계층 카테고리 선택 UI | 모드/카테고리/항목 탐색을 임의 창과 탭에서 재사용하고, 창별 접힘 상태·검색 조상 경로·2열 모드를 제공 | [~] |
+| REQ-29 | 타이틀 메뉴 버튼 레이아웃 및 확장 API | 버튼 열 확장, 바닐라 버튼 높이 축소, 초과 목록 스크롤, 소비 모드 버튼 등록/해제 API 제공 | [~] |
 
 ## 3. 초기 구현 산출물
 
@@ -102,6 +103,7 @@
 | TASK-37 | 공통 선택 탭의 목록별 활성/비활성 필터와 모드·카테고리·항목 열 통합 | [x] |
 | TASK-38 | EDP 제작 재료 탭의 카테고리 계층 UI를 공통 ModCategoryTreeDrawer API로 분리하고 Framework 공통 탭에서 재사용 | [~] |
 | TASK-39 | 외부 모드가 자체 Def를 직접 편집하도록 단일/소수 대상용 EquipmentSettingsFocusedHost API 설계·구현 및 선택적 통합 가이드 추가 | [ ] |
+| TASK-40 | 타이틀 메뉴용 MainMenuButtonRegistry, compact/scrollable OptionListing Harmony 통합, README/AI/Skill 문서 및 검증 기준 추가 | [~] |
 | TASK-40 | ModCategoryTreeDrawer에 바닐라 스타일 Reveal/Collapse 접기 상태, 검색 중 조상 경로 임시 확장, 2열 재사용 사용법 추가 및 독립 SKILL 문서 작성 | [x] |
 
 ## 4. 설계
@@ -191,6 +193,7 @@
 | TEST-32 | AI usage documentation | 기능별 SKILL.md의 클래스·메서드·책임 경계를 Source와 대조하고 README/AI_WORK_GUIDE 링크 및 Bill API 상태 확인 | 문서 링크와 API 사용 절차가 현재 main 구현과 일치 | [x] 2026-12-26, 문서 및 소스 대조 완료 |
 | TEST-34 | Reusable mod/category tree UI | 중첩 ThingCategoryDef와 사용자 정의 ParentKey, 다중 카테고리 항목, 모드 필터, 카테고리 검색 및 부모/자식 선택, All/Enabled/Disabled, 미분류/누락 항목, 표시 목록 전체 선택/해제, 카테고리 없는 2열 표시 | 각 창의 상태가 서로 간섭하지 않고 부모 선택은 모든 후손 항목을 포함하며 선택 변경은 전달받은 집합/콜백에만 반영 | [~] Release CI 성공; 실제 RimWorld UI 검증 대기 |
 | TEST-35 | Collapsible category tree UI | 부모·자식 접기/펼치기, 부모 접힘 중 후손 선택 유지, 숨겨진 자식 선택 상태에서 부모 접을 때 활성 필터 부모로 이동, 다른 형제 가지를 자손으로 오인하지 않음, 검색 중 매칭 조상 자동 표시, 검색 해제 후 접힘 상태 복원, 창별 접힘 상태 격리, 접기 후 스크롤 범위 | 접힘은 표시 행만 변경하고 선택 데이터는 보존하며 검색/다중 창 상태가 서로 간섭하지 않음 | [~] Release CI 성공; 실제 RimWorld UI 검증 대기 |
+| TEST-36 | Main menu button layout and API | 기본 버튼 열 너비/정렬, 바닐라 버튼 0.67 높이, 등록 버튼 액션·툴팁·표시/활성 조건·Order·중복 ID 교체·Unregister, 목록 초과 시 스크롤 및 마지막 버튼 도달, 다른 메인 메뉴 Harmony 모드와 조합 | 버튼 열이 중앙 정렬되고 공식 링크 열과 겹치지 않으며, 기본/등록 버튼이 스크롤·클릭 가능 | [ ] CI Release 및 실제 RimWorld UI 테스트 대기 |
 | TEST-33 | Common list navigation and active-state filters | 각 공통 목록에서 All/Enabled/Disabled 전환, 모드 필터, 카테고리 계층(ThingCategoryDef / StatCategoryDef), 항목 체크, 제작 재료 수량, 태그 카테고리 병합, 누락 저장 항목 보존, TargetPicker 필터를 확인 | 목록별 필터 상태가 서로 독립적이고 보기 필터가 프로필 값에 영향을 주지 않으며, 선택·수량 편집 및 누락값 보존이 정상 | [~] GitHub Actions Release 빌드 성공(0 warning / 0 error); 실제 RimWorld UI·세이브 검증 대기 |
 ### 탭별 독립 적용 검증 (2026-12-27)
 
@@ -245,3 +248,13 @@
 - [ ] Release CI 컴파일 및 DLL 갱신 확인.
 - [ ] 게임 내 확인: 모드 또는 카테고리 필터를 지정한 상태에서 전체 해제 후 필터를 바꿔도 선택된 대상이 남지 않는지 확인.
 - [ ] 게임 내 확인: 전체 선택 후 필터를 바꿔도 모든 호스트 대상이 선택되어 있는지 확인.
+
+
+## 타이틀 메뉴 버튼 확장 (REQ-29, 2026-12-28)
+
+- `MainMenuButtonRegistry`는 소비 모드가 초기화 시 버튼을 등록하고 필요 시 ID로 해제하는 공개 UI API다. 같은 ID 등록은 항목 교체로 처리한다.
+- 등록 버튼은 바닐라 기본 버튼 목록 뒤에 추가되며, `order`는 Framework 등록 버튼 사이에서만 적용된다.
+- 기본 왼쪽 버튼 열은 170px에서 220px로 확장하고, 오른쪽 공식 링크 열을 같은 폭 차이만큼 이동한다. 메인 컨트롤 전체는 중심을 유지하도록 확장한다.
+- 바닐라 기본 버튼 높이 배율은 0.67, 등록 버튼 높이는 22px로 설정한다. 기본 버튼과 소비 모드 추가 버튼은 하나의 스크롤 뷰에서 처리한다.
+- 구현: `Source/UI/MainMenuButtonRegistry.cs`, `Source/Patches/MainMenuButtonPatches.cs`, `Skills/main-menu-buttons/SKILL.md`.
+- 구현 커밋 시점의 검증: Release CI 및 실제 RimWorld 게임 내 UI 검증 대기. TEST-36을 수행하고 빌드/게임 로드/UI 상호작용 결과를 각각 기록한다.

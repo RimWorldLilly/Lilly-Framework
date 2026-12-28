@@ -246,3 +246,14 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - 활성 소비 모드가 사용하는 API를 깨뜨리는 변경은 기본적으로 금지합니다. 가능한 경우 기존 시그니처와 동작을 유지하는 호환 래퍼를 제공하고, 이전 API는 마이그레이션 기간 동안 Obsolete로 표시합니다.
 - 호환 유지가 불가능한 경우에는 영향받는 모든 활성 소비 모드의 이전 작업과 빌드·동작 검증 계획을 먼저 확정하고, API 제거 및 마이그레이션 지침을 CHANGELOG와 문서에 명시합니다. 소비 모드를 확인하지 않은 상태에서 선행 삭제하지 않습니다.
 - 등록 양식은 [Consumers/README.md](Consumers/README.md)와 [Consumers/_TEMPLATE.json](Consumers/_TEMPLATE.json)을 기준으로 합니다.
+
+
+## 11. 타이틀 메뉴 버튼 확장 API
+
+- 소비 모드가 타이틀 메뉴에 자체 버튼을 추가할 때는 `Lilly.Framework.UI.MainMenuButtonRegistry`를 사용한다. 별도 MainMenuDrawer / OptionListingUtility Harmony 패치를 중복 작성하지 않는다.
+- `Register`는 일반적으로 소비 모드의 Mod 생성자 또는 초기화 경로에서 한 번 호출한다. 고유 ID는 PackageId/모드 식별자를 접두사로 사용한다. 같은 ID는 중복 추가되지 않고 기존 등록을 교체한다.
+- `order`는 Framework 등록 버튼끼리의 순서이며, 바닐라 버튼 사이에 삽입하는 기능은 아니다. 소비 모드 등록 버튼은 바닐라 기본 목록 뒤에 표시한다.
+- `isVisible` 및 `isEnabled` 콜백은 메뉴 GUI를 그리는 동안 반복 호출될 수 있으므로 빠르고 부작용 없이 작성한다. 버튼 동작은 창 열기 등 짧은 UI 작업으로 제한한다.
+- 공통 메뉴 레이아웃 기본값은 열 너비 220px, 바닐라 버튼 높이 배율 0.67, 등록 버튼 높이 22px이다. 넘치는 기본 버튼과 등록 버튼은 동일한 스크롤 영역에서 탐색한다.
+- 구현 파일: `Source/UI/MainMenuButtonRegistry.cs`, `Source/Patches/MainMenuButtonPatches.cs`. 자세한 통합 예제와 게임 내 확인 항목은 [Main-menu button skill](Skills/main-menu-buttons/SKILL.md)을 따른다.
+- 실제 RimWorld 1.7 게임 로드, 기본/등록 버튼 상호작용, 스크롤, 다른 메인 메뉴 패치 모드와의 호환성은 별도 검증한다. CI 컴파일 성공만으로 게임 내 UI 검증 완료라고 기록하지 않는다.

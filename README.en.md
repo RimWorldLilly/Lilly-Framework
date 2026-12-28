@@ -28,7 +28,47 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - Optional ThingDef Clone create/update service.
 - Shared StatFactor, apparel layer sorting, and base-body visibility Harmony patches.
 - Shared Def identity keys and migration of legacy defName-only selections.
+- Expanded, compact main-menu buttons with overflow scrolling and a public registration API for consumer mods.
 
+
+## Main-menu button extension API
+
+Use `Lilly.Framework.UI.MainMenuButtonRegistry` to add a button to the vanilla main menu's left-hand button column. Consumer mods do not need to write their own Harmony patch for `MainMenuDrawer` or replace the menu UI.
+
+- The primary button column expands from the vanilla 170 px to 220 px by default. The official-links column moves with it to avoid overlap.
+- Vanilla button heights are reduced to 0.67 of their original height by default. Registered buttons use a 22 px button height.
+- The list becomes scrollable when its contents exceed the available viewport. Vanilla and Framework-registered buttons share the same scrollable list.
+- Each registered button has an ID, label, action, tooltip, order among registered buttons, visibility predicate, and enabled predicate. Registering the same ID again replaces the existing entry.
+
+Example:
+
+```csharp
+using Lilly.Framework.UI;
+using Verse;
+
+public sealed class MyMod : Mod
+{
+    public MyMod(ModContentPack content) : base(content)
+    {
+        MainMenuButtonRegistry.Register(
+            id: "MyMod.OpenDashboard",
+            label: "My Mod",
+            action: () => Find.WindowStack.Add(new MyModDashboardWindow()),
+            tooltip: "Open the My Mod dashboard.",
+            order: 100,
+            isVisible: () => true,
+            isEnabled: () => MyModState.IsReady);
+    }
+}
+```
+
+- Register with `Register(MainMenuButton)` or the convenience overload `Register(id, label, action, ...)`. Call it once during mod initialization, usually from the mod constructor.
+- Remove a button with `Unregister(id)`. IDs use ordinal, case-sensitive comparison.
+- `order` sorts only buttons registered through this API. It does not reorder vanilla entries; registered buttons are appended after the vanilla entries.
+- `isVisible` controls whether the button is listed, while `isEnabled` controls whether it can be clicked. Both callbacks may be evaluated repeatedly while the menu is drawn, so keep them fast and side-effect free.
+- Adjust the layout with `ColumnWidth`, `VanillaButtonHeightScale`, and `RegisteredButtonHeight`. Defaults are 220 px, 0.67, and 22 px.
+
+Button actions should perform short UI operations such as opening a Window or changing a page. Move expensive data processing out of the GUI callback. Compatibility with a particular combination of menu-modifying mods and in-game UI behavior still requires game testing.
 
 ## Reusable mod and hierarchical category picker
 

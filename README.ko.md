@@ -30,7 +30,47 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 공통 Def 식별 키 생성 및 defName 단독 저장값 마이그레이션.
 - 레시피 유형(생산 / 수술 / 기타) 1차 분류, 생산물 ThingCategoryDef 계층 및 생산물 카테고리 없음 그룹 생성.
 - TransferableOneWay 수송 적재의 최대 선택, 폰 수 제한 선택, 질량 용량 자동 채우기 알고리즘.
+- 타이틀 메뉴 버튼 열 확장, 바닐라 버튼 높이 축소, 초과 항목 스크롤 및 모드별 버튼 등록 API.
 
+
+## 타이틀 메뉴 버튼 확장 API
+
+`Lilly.Framework.UI.MainMenuButtonRegistry`를 사용하면 소비 모드가 바닐라 메인 메뉴의 왼쪽 버튼 열에 자체 버튼을 등록할 수 있습니다. 별도로 `MainMenuDrawer` Harmony 패치를 작성하거나 메인 메뉴 UI를 직접 다시 그릴 필요가 없습니다.
+
+- 기본 버튼 열 너비를 바닐라 170px에서 220px로 넓히고, 오른쪽 공식 링크 열도 함께 이동해 겹치지 않도록 합니다.
+- 바닐라 버튼 높이는 기본 0.67배로 줄입니다. 등록 버튼은 기본 22px 높이로 표시합니다.
+- 버튼 목록이 표시 영역을 넘으면 스크롤이 자동으로 활성화됩니다. 바닐라 버튼과 Framework에 등록한 버튼을 같은 목록에서 스크롤합니다.
+- 등록 버튼은 ID, 표시 이름, 동작, 툴팁, 등록 버튼 간 정렬 순서, 표시 조건, 활성 조건을 지정할 수 있습니다. 동일 ID를 다시 등록하면 기존 항목을 교체합니다.
+
+예시:
+
+```csharp
+using Lilly.Framework.UI;
+using Verse;
+
+public sealed class MyMod : Mod
+{
+    public MyMod(ModContentPack content) : base(content)
+    {
+        MainMenuButtonRegistry.Register(
+            id: "MyMod.OpenDashboard",
+            label: "My Mod",
+            action: () => Find.WindowStack.Add(new MyModDashboardWindow()),
+            tooltip: "Open the My Mod dashboard.",
+            order: 100,
+            isVisible: () => true,
+            isEnabled: () => MyModState.IsReady);
+    }
+}
+```
+
+- `Register(MainMenuButton)` 또는 간편 오버로드 `Register(id, label, action, ...)`로 등록합니다. 일반적으로 소비 모드의 `Mod` 생성자나 초기화 시 한 번 호출합니다.
+- `Unregister(id)`로 등록을 해제합니다. 같은 버튼 ID는 대소문자를 구분합니다.
+- `order`는 Framework를 통해 등록한 버튼들 사이의 정렬 순서입니다. 바닐라 버튼의 상대 위치를 변경하지 않으며, 등록 버튼은 바닐라 목록 뒤에 추가됩니다.
+- `isVisible`은 버튼 표시 여부, `isEnabled`는 클릭 가능 여부를 결정합니다. 두 콜백은 메뉴를 그리는 중 반복 호출될 수 있으므로 빠르고 부작용이 없도록 작성합니다.
+- `ColumnWidth`, `VanillaButtonHeightScale`, `RegisteredButtonHeight`를 통해 열 너비와 버튼 높이를 조정할 수 있습니다. 기본값은 각각 220px, 0.67, 22px입니다.
+
+버튼의 동작 콜백에서는 창 열기나 메뉴 전환처럼 짧은 UI 작업을 수행하고, 오래 걸리는 데이터 처리는 별도 작업으로 넘깁니다. 실제 모드 조합에서의 메뉴 충돌 및 UI 검증은 게임 내에서 별도로 확인해야 합니다.
 
 ## 재사용 가능한 모드 / 카테고리 계층 선택기
 
