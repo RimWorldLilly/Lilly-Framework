@@ -73,7 +73,7 @@ MainMenuButtonRegistry.RegisterBefore(
     order: 100);
 ~~~
 
-The target is matched against the option's current displayed label. Pass the localized label for the active game language, not an internal translation key.
+The Framework first identifies the actual vanilla primary menu list by its `NewColony` option, then matches the target against that list's current displayed label. Pass the localized label for the active game language, not an internal translation key. Other option lists drawn before it are left untouched.
 
 Use the full model when the menu entry is conditional:
 

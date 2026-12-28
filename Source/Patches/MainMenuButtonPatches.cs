@@ -16,7 +16,6 @@ namespace Lilly.Framework.Patches
         [ThreadStatic] internal static bool DrawingMainMenu;
         [ThreadStatic] internal static bool DrawingPrimaryList;
         [ThreadStatic] internal static bool DrawingRegisteredButton;
-        [ThreadStatic] internal static int ListingIndex;
 
         internal static Vector2 ScrollPosition;
 
@@ -24,14 +23,12 @@ namespace Lilly.Framework.Patches
         {
             DrawingMainMenu = true;
             DrawingPrimaryList = false;
-            ListingIndex = 0;
         }
 
         internal static void EndMainMenu()
         {
             DrawingPrimaryList = false;
             DrawingMainMenu = false;
-            ListingIndex = 0;
         }
     }
 
@@ -117,11 +114,29 @@ namespace Lilly.Framework.Patches
             if (!MainMenuButtonPatchState.DrawingMainMenu)
                 return;
 
-            int listingIndex = MainMenuButtonPatchState.ListingIndex++;
-            if (listingIndex != 0)
+            if (optList == null)
                 return;
 
-            if (optList == null)
+            // DoMainMenuControls can draw more than one option list. Only the
+            // vanilla primary title-menu list contains the NewColony option.
+            // Never attach registered buttons to the language selector or other
+            // adjacent option lists just because they were drawn first.
+            string mainMenuMarker = "NewColony".Translate().ToString();
+            bool isPrimaryMainMenuList = false;
+            foreach (ListableOption option in optList)
+            {
+                if (option != null &&
+                    string.Equals(
+                        option.label,
+                        mainMenuMarker,
+                        StringComparison.Ordinal))
+                {
+                    isPrimaryMainMenuList = true;
+                    break;
+                }
+            }
+
+            if (!isPrimaryMainMenuList)
                 return;
 
             foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration
