@@ -28,7 +28,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - Optional ThingDef Clone create/update service.
 - Shared StatFactor, apparel layer sorting, and base-body visibility Harmony patches.
 - Shared Def identity keys and migration of legacy defName-only selections.
-- Expanded, compact main-menu buttons with overflow scrolling and a public registration API for consumer mods.
+- Expandable, scrollable title-screen and in-game menu buttons with public registration APIs for consumer mods.
 
 
 ## Main-menu button extension API
