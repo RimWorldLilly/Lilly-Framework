@@ -713,3 +713,6 @@ TargetPicker 후보 목록을 별도로 제공하는 호스트는 `IEquipmentSet
 ## 제3자 코드 및 라이선스 고지
 
 현재 탭 템플릿 불러오기 메뉴의 hover 하위 메뉴 동작과 FloatMenu 거리 처리는 kathanon의 [RimWorld-FloatSubMenu](https://github.com/kathanon/RimWorld-FloatSubMenu) 구현을 바탕으로 수정했습니다. 해당 구성요소에는 BSD 3-Clause License가 적용되며, 원 저작권·조건·면책 문구는 저장소 루트의 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)에 보존되어 있습니다. 이 고지는 Lilly Framework 자체 코드의 GPL-3.0-only 라이선스를 대체하지 않습니다.
+
+
+게임 중 메뉴의 Framework 등록 버튼은 고정된 280px 열 안에서 라벨을 줄바꿈하고, 줄 수에 따라 버튼 높이를 계산합니다. 메뉴 열은 오른쪽 끝을 유지하며 왼쪽으로 확장합니다. 등록 버튼이 있을 때는 실제 버튼 높이만큼 상단으로도 확장하고 기존 하단 위치를 유지합니다.
