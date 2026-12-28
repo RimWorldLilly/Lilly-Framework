@@ -58,8 +58,8 @@
 | REQ-26 | 탭별 독립 적용 | 탭별 포함 상태 저장, 현재 탭 단독 적용 시 기존 적용 탭 보존, 활성 탭 일괄 적용 시 제외 탭 원본 복원 | [~] |
 | REQ-27 | 외부 모드 소유 Def 전용 Focused Host | 소비 모드가 소유한 단일/소수 ThingDef만 대상으로 TargetPicker 없이 지정 공통 탭(예: RecipeWorktables)을 열고, 소비 모드 ModSettings에 프로필을 저장하며 PackageId 소유권을 검증 | [ ] |
 | REQ-28 | 독립 창용 범용 계층 카테고리 선택 UI | 모드/카테고리/항목 탐색을 임의 창과 탭에서 재사용하고, 창별 접힘 상태·검색 조상 경로·2열 모드를 제공 | [~] |
-| REQ-29 | 타이틀 메뉴 버튼 레이아웃 및 확장 API | 버튼 열 확장, 바닐라 버튼 높이 0.85배 축소, 등록 버튼 30px 정렬, 아래쪽 확장 및 초과 목록 스크롤 제공 | [~] |
-| REQ-30 | 게임 중 메뉴 버튼 등록 및 레이아웃 확장 API | 저장/옵션/나가기 메뉴에 소비 모드 버튼을 등록하고 너비·높이 확장, 최대 표시 높이 및 초과 목록 스크롤 제공 | [~] |
+| REQ-29 | 타이틀 메뉴 버튼 레이아웃 및 확장 API | 버튼 열 확장, 바닐라 버튼 높이 0.85배 축소, 등록 버튼 30px 정렬, 아래쪽 확장 및 화면 가용 공간 초과 시 바닐라 목록 포함 세로 스크롤 제공 | [~] |
+| REQ-30 | 게임 중 메뉴 버튼 등록 및 레이아웃 확장 API | 저장/옵션/나가기 메뉴에 소비 모드 버튼을 등록하고 너비·높이 확장, 바닐라 목록 포함 화면 가용 공간 초과 시 세로 스크롤 제공 | [~] |
 
 ## 3. 초기 구현 산출물
 
@@ -104,9 +104,9 @@
 | TASK-37 | 공통 선택 탭의 목록별 활성/비활성 필터와 모드·카테고리·항목 열 통합 | [x] |
 | TASK-38 | EDP 제작 재료 탭의 카테고리 계층 UI를 공통 ModCategoryTreeDrawer API로 분리하고 Framework 공통 탭에서 재사용 | [~] |
 | TASK-39 | 외부 모드가 자체 Def를 직접 편집하도록 단일/소수 대상용 EquipmentSettingsFocusedHost API 설계·구현 및 선택적 통합 가이드 추가 | [ ] |
-| TASK-41 | 타이틀 메뉴용 MainMenuButtonRegistry, compact/scrollable OptionListing Harmony 통합, README/AI/Skill 문서 및 검증 기준 추가 | [~] |
+| TASK-41 | 타이틀 메뉴용 MainMenuButtonRegistry, 바닐라 목록 자체를 포함한 화면 높이 제한/세로 스크롤 OptionListing Harmony 통합 및 문서화 | [~] |
 | TASK-40 | ModCategoryTreeDrawer에 바닐라 스타일 Reveal/Collapse 접기 상태, 검색 중 조상 경로 임시 확장, 2열 재사용 사용법 추가 및 독립 SKILL 문서 작성 | [x] |
-| TASK-42 | InGameMenuButtonRegistry, 게임 중 메뉴 너비/높이/스크롤 Harmony 연동, README/AI/Skill 문서 및 검증 기준 추가 | [~] |
+| TASK-42 | InGameMenuButtonRegistry, 게임 중 바닐라 목록 자체를 포함한 아래쪽 확장/화면 높이 제한/세로 스크롤 Harmony 연동 및 문서화 | [~] |
 
 ## 4. 설계
 
