@@ -71,8 +71,8 @@ namespace Lilly.Framework.Patches
     [HarmonyPatch]
     internal static class MainMenuOptionListingPatch
     {
-        private const float VanillaOptionRowPitch = 35f;
         private const float ScrollbarWidth = 16f;
+        private const float VanillaOptionSpacing = 7f;
 
         private static MethodBase TargetMethod()
         {
@@ -104,14 +104,26 @@ namespace Lilly.Framework.Patches
             Rect viewport = rect;
             viewport.width = MainMenuButtonRegistry.ColumnWidth;
 
-            float contentHeight = Mathf.Max(
-                viewport.height,
-                optList.Count * VanillaOptionRowPitch + 8f);
-            var viewRect = new Rect(
-                0f,
-                0f,
-                Mathf.Max(0f, viewport.width - ScrollbarWidth),
-                contentHeight);
+            float viewWidth = Mathf.Max(0f, viewport.width - ScrollbarWidth);
+            float contentHeight = 8f;
+            foreach (ListableOption option in optList)
+            {
+                if (option is RegisteredMainMenuListableOption)
+                {
+                    contentHeight += MainMenuButtonRegistry.RegisteredButtonHeight;
+                }
+                else
+                {
+                    float labelHeight = Text.CalcHeight(option.label, viewWidth);
+                    float naturalHeight = Mathf.Max(option.minHeight, labelHeight);
+                    contentHeight += naturalHeight * MainMenuButtonRegistry.VanillaButtonHeightScale;
+                }
+
+                contentHeight += VanillaOptionSpacing;
+            }
+
+            contentHeight = Mathf.Max(viewport.height, contentHeight);
+            var viewRect = new Rect(0f, 0f, viewWidth, contentHeight);
 
             Widgets.BeginScrollView(viewport, ref MainMenuButtonPatchState.ScrollPosition, viewRect);
             rect = new Rect(0f, 0f, viewRect.width, viewRect.height);
@@ -127,6 +139,16 @@ namespace Lilly.Framework.Patches
             }
 
             return __exception;
+        }
+    }
+
+    [HarmonyPatch(typeof(ListableOption), nameof(ListableOption.DrawOption))]
+    internal static class MainMenuVanillaOptionSpacingPatch
+    {
+        private static void Postfix(ref float __result)
+        {
+            if (MainMenuButtonPatchState.DrawingPrimaryList)
+                __result *= MainMenuButtonRegistry.VanillaButtonHeightScale;
         }
     }
 
@@ -169,13 +191,10 @@ namespace Lilly.Framework.Patches
             this.button = button;
         }
 
-        public override void DrawOption(Vector2 pos, float width)
+        public override float DrawOption(Vector2 pos, float width)
         {
-            var rect = new Rect(
-                pos.x,
-                pos.y,
-                width,
-                MainMenuButtonRegistry.RegisteredButtonHeight);
+            float height = MainMenuButtonRegistry.RegisteredButtonHeight;
+            var rect = new Rect(pos.x, pos.y, width, height);
 
             bool enabled = MainMenuButtonRegistry.IsButtonEnabled(button);
             MainMenuButtonPatchState.DrawingRegisteredButton = true;
@@ -191,6 +210,8 @@ namespace Lilly.Framework.Patches
 
             if (!string.IsNullOrWhiteSpace(button.Tooltip))
                 TooltipHandler.TipRegion(rect, button.Tooltip);
+
+            return height;
         }
     }
 }
