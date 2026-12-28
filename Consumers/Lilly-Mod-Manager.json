@@ -22,9 +22,9 @@
     }
   ],
   "verification": {
-    "build": "not-run",
+    "build": "passed",
     "runtime": "not-run",
     "lastChecked": "2026-12-28"
   },
-  "notes": "Integration is in progress on Lilly-Mod-Manager PR #2, which uses RegisterBefore to place Mod Manager immediately before the localized vanilla Mods option. Framework v1.1.201 compiled successfully; the consumer's updated build is being verified. The separate in-game right-link button remains consumer-owned."
+  "notes": "Integration is in progress on Lilly-Mod-Manager PR #2. Its GitHub Actions build successfully compiled Lilly Framework v1.1.201 and Lilly Mod Manager using RegisterBefore to place Mod Manager immediately before the localized vanilla Mods option. Runtime UI testing remains pending. The separate in-game right-link button remains consumer-owned."
 }
