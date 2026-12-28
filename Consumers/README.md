@@ -4,7 +4,7 @@
 
 ## 현재 확인된 소비 모드
 
-아래 모드는 GitHub main 브랜치의 프로젝트 참조, About 의존성 선언 및 C# 호출부를 확인해 등록했습니다.
+아래 표에는 API 사용이 확인된 활성 소비자와 현재 통합을 진행 중인 소비자를 함께 표시합니다. 활성 소비자는 GitHub main 브랜치의 프로젝트 참조, About 의존성 선언 및 C# 호출부를 확인했습니다. 통합 중인 항목은 해당 소비자 저장소의 진행 중인 PR과 API 호출 경로를 기준으로 기록합니다.
 
 | 모드 | PackageId | 실제 사용 API |
 |---|---|---|
@@ -13,7 +13,7 @@
 | [Lilly Mod Manager](https://github.com/RimWorldLilly/Lilly-Mod-Manager) | `Lilly.ModManager` | MainMenuButtonRegistry (in progress) |
 | [Colony Manager Redux](https://github.com/RimWorldLilly/colony-manager-redux) | `Lilly.ColonyManagerRedux` | ModCategoryTreeDrawer, ModCategoryTreeFactory, ModCategoryTreeState, DefIdentity, DefSelectionUtility |
 
-위 모드들은 프로젝트에서 `Lilly.Framework.dll`을 참조하고 `About/About.xml`에서 `Lilly.Framework`를 필수 의존성으로 선언합니다. 세부 API 멤버와 호출 소스 경로는 각각의 JSON 파일을 확인합니다. Colony Manager Redux는 생산 예약 리소스와 개별 작업 재료 예약 선택창에서 Framework의 모드 / 계층 카테고리 / 항목 탐색기를 사용합니다.
+표의 활성 소비자들은 프로젝트에서 `Lilly.Framework.dll`을 참조하고 `About/About.xml`에서 `Lilly.Framework`를 필수 의존성으로 선언합니다. Lilly Mod Manager는 PR #2에서 통합 중이며, 타이틀 메뉴 버튼 등록 API를 호출하도록 변경하고 Framework 의존성을 추가했습니다. 세부 API 멤버와 호출 소스 경로는 각각의 JSON 파일을 확인합니다. Colony Manager Redux는 생산 예약 리소스와 개별 작업 재료 예약 선택창에서 Framework의 모드 / 계층 카테고리 / 항목 탐색기를 사용합니다.
 
 이 점검에서는 `Lilly-Bill-Presets`, `Lilly-Equipment-Def-Preset-Creator`, `Lilly-Custom-Storyteller`, `Lilly-Multi-Storyteller`, `Lilly-Apparel-Layer-Manager`, 수송·포장 관련 저장소 등도 확인했습니다. 현재 확인한 프로젝트 파일과 소스에서는 직접 Framework API 참조를 확인하지 못해 등록하지 않았습니다. 이후 Framework 참조가 추가되면 즉시 별도 JSON을 등록해야 합니다.
 
