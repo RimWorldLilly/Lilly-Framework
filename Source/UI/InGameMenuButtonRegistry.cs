@@ -90,7 +90,7 @@ namespace Lilly.Framework.UI
             set => vanillaButtonHeightScale = IsFinite(value) ? Mathf.Clamp(value, 0.6f, 1f) : 0.85f;
         }
 
-        /// <summary>Height in pixels for Framework-registered buttons. Defaults to 30.</summary>
+        /// <summary>Base height in pixels for Framework-registered buttons before VanillaButtonHeightScale is applied. Defaults to 30.</summary>
         public static float RegisteredButtonHeight
         {
             get => registeredButtonHeight;
