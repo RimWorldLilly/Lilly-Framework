@@ -124,8 +124,31 @@ namespace Lilly.Framework.Patches
             if (optList == null)
                 return;
 
-            foreach (MainMenuButton button in MainMenuButtonRegistry.GetVisibleButtons())
-                optList.Add(new RegisteredMainMenuListableOption(button));
+            foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration
+                in MainMenuButtonRegistry.GetVisibleButtons())
+            {
+                var registeredOption =
+                    new RegisteredMainMenuListableOption(registration.Button);
+
+                int insertIndex = -1;
+                if (!string.IsNullOrWhiteSpace(registration.TargetButtonLabel))
+                {
+                    insertIndex = optList.FindIndex(option =>
+                        option != null
+                        && !(option is RegisteredMainMenuListableOption)
+                        && string.Equals(
+                            option.label,
+                            registration.TargetButtonLabel,
+                            StringComparison.Ordinal));
+                }
+
+                // Missing or changed target labels fall back to the end so the action
+                // remains accessible instead of silently disappearing.
+                if (insertIndex >= 0)
+                    optList.Insert(insertIndex, registeredOption);
+                else
+                    optList.Add(registeredOption);
+            }
 
             Rect viewport = rect;
             viewport.width = MainMenuButtonRegistry.ColumnWidth;

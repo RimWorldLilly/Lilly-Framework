@@ -252,7 +252,8 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 
 - 소비 모드가 타이틀 메뉴에 자체 버튼을 추가할 때는 `Lilly.Framework.UI.MainMenuButtonRegistry`를 사용한다. 별도 MainMenuDrawer / OptionListingUtility Harmony 패치를 중복 작성하지 않는다.
 - `Register`는 일반적으로 소비 모드의 Mod 생성자 또는 초기화 경로에서 한 번 호출한다. 고유 ID는 PackageId/모드 식별자를 접두사로 사용한다. 같은 ID는 중복 추가되지 않고 기존 등록을 교체한다.
-- `order`는 Framework 등록 버튼끼리의 순서이며, 바닐라 버튼 사이에 삽입하는 기능은 아니다. 소비 모드 등록 버튼은 바닐라 기본 목록 뒤에 표시한다.
+- `Register`는 바닐라 기본 옵션 목록 뒤에 버튼을 추가한다. 특정 옵션 사이에 배치하려면 `RegisterBefore(targetButtonLabel, button)`을 사용한다. 대상은 현재 언어로 표시된 라벨과 ordinal 정확히 일치해야 하며, 찾지 못하면 목록 끝으로 대체된다. 예: `"Mods".Translate().ToString()`.
+- `order`는 Framework 등록 버튼끼리의 순서이며, 같은 대상 옵션에 여러 등록 버튼을 삽입할 때도 순서를 유지한다. 바닐라 옵션 자체의 순서는 변경하지 않는다.
 - `isVisible` 및 `isEnabled` 콜백은 메뉴 GUI를 그리는 동안 반복 호출될 수 있으므로 빠르고 부작용 없이 작성한다. 버튼 동작은 창 열기 등 짧은 UI 작업으로 제한한다.
 - 공통 메뉴 레이아웃 기본값은 열 너비 220px, 바닐라 버튼 높이 배율 0.67, 등록 버튼 높이 22px이다. 넘치는 기본 버튼과 등록 버튼은 동일한 스크롤 영역에서 탐색한다.
 - 구현 파일: `Source/UI/MainMenuButtonRegistry.cs`, `Source/Patches/MainMenuButtonPatches.cs`. 자세한 통합 예제와 게임 내 확인 항목은 [Main-menu button skill](Skills/main-menu-buttons/SKILL.md)을 따른다.

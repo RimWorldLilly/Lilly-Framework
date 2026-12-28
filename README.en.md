@@ -39,6 +39,7 @@ Use `Lilly.Framework.UI.MainMenuButtonRegistry` to add a button to the vanilla m
 - Vanilla button heights are reduced to 0.67 of their original height by default. Registered buttons use a 22 px button height.
 - The list becomes scrollable when its contents exceed the available viewport. Vanilla and Framework-registered buttons share the same scrollable list.
 - Each registered button has an ID, label, action, tooltip, order among registered buttons, visibility predicate, and enabled predicate. Registering the same ID again replaces the existing entry.
+- Use `RegisterBefore(targetButtonLabel, button)` or its convenience overload to insert a registered button immediately before a primary-menu option with a matching displayed label.
 
 Example:
 
@@ -62,9 +63,22 @@ public sealed class MyMod : Mod
 }
 ```
 
-- Register with `Register(MainMenuButton)` or the convenience overload `Register(id, label, action, ...)`. Call it once during mod initialization, usually from the mod constructor.
+To place a button directly before a vanilla entry, pass that entry's localized displayed label:
+
+```csharp
+MainMenuButtonRegistry.RegisterBefore(
+    "Mods".Translate().ToString(),
+    id: "MyMod.OpenManager",
+    label: "My Mod",
+    action: OpenManager,
+    order: 100);
+```
+
+- `Register(MainMenuButton)` and `Register(id, label, action, ...)` append after vanilla entries.
+- `RegisterBefore(targetButtonLabel, MainMenuButton)` and its convenience overload insert before the first non-Framework option whose displayed label exactly matches the target (ordinal comparison). If the target is missing, the registered button falls back to the end of the list.
+- Multiple registered buttons for the same target keep their `order` and registration sequence immediately before that target.
 - Remove a button with `Unregister(id)`. IDs use ordinal, case-sensitive comparison.
-- `order` sorts only buttons registered through this API. It does not reorder vanilla entries; registered buttons are appended after the vanilla entries.
+- `order` sorts only buttons registered through this API. It does not reorder vanilla entries.
 - `isVisible` controls whether the button is listed, while `isEnabled` controls whether it can be clicked. Both callbacks may be evaluated repeatedly while the menu is drawn, so keep them fast and side-effect free.
 - Adjust the layout with `ColumnWidth`, `VanillaButtonHeightScale`, and `RegisteredButtonHeight`. Defaults are 220 px, 0.67, and 22 px.
 
