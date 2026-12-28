@@ -38,8 +38,8 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 `Lilly.Framework.UI.MainMenuButtonRegistry`는 타이틀 메뉴 버튼 열을 단독으로 관리하는 공통 API입니다. 소비 모드는 버튼을 등록하고, Framework는 기본 버튼 목록 병합, 삽입 순서, 버튼 크기, 열 너비, 오른쪽 링크 열 위치 및 스크롤을 통합 관리합니다. 소비 모드는 `MainMenuDrawer` 또는 `OptionListingUtility` 패치를 따로 만들어 같은 UI를 다시 그리지 않습니다.
 
 - 기본 버튼 열 너비는 230px이며 바닐라 Mods 버튼을 포함한 기본 옵션 목록과 Framework 등록 버튼을 하나의 열에서 표시합니다.
-- 타이틀 버튼 영역은 최대 80px 위로 확장합니다. 오른쪽 공식 링크 열은 버튼 열 너비에 맞춰 이동합니다.
-- 바닐라 버튼 높이는 기본 0.67배, Framework 등록 버튼 높이는 30px, 옵션 간격은 5px입니다.
+- 타이틀 버튼 영역은 위로 이동하지 않고 아래로 최대 110px 확장합니다. 화면 아래쪽 여백이 부족하면 확장량을 자동으로 줄입니다. 오른쪽 공식 링크 열은 버튼 열 너비에 맞춰 이동합니다.
+- 바닐라 버튼 높이는 기본 0.85배로 적당히 줄이며, Framework 등록 버튼은 30px 높이로 표시합니다. 둘 다 같은 스크롤 목록과 일정한 5px 간격을 사용합니다.
 - 표시 영역을 넘는 옵션은 Framework의 공통 스크롤 영역에서 탐색합니다.
 - `Register`는 기본 옵션 목록 뒤에 추가하며, `RegisterBefore`는 현재 언어로 표시된 대상 옵션 바로 앞에 삽입합니다.
 - 동일 대상에 여러 등록 버튼이 있으면 낮은 `order`가 위에 오며, 등록 순서가 같은 경우 먼저 등록한 항목이 위에 표시됩니다.
@@ -69,7 +69,7 @@ public sealed class MyMod : Mod
 - `order`는 Framework 등록 버튼 사이의 순서이며, 바닐라 옵션 자체의 순서는 변경하지 않습니다.
 - `isVisible`과 `isEnabled`는 GUI 프레임마다 반복 호출될 수 있으므로 빠르고 부작용이 없어야 합니다.
 - `Unregister(id)`는 해당 등록을 해제합니다. 같은 ID로 재등록하면 기존 등록을 교체합니다.
-- `ColumnWidth`, `VanillaButtonHeightScale`, `RegisteredButtonHeight`, `OptionSpacing`, `TopExpansion`으로 공유 레이아웃을 조정할 수 있습니다.
+- `ColumnWidth`, `VanillaButtonHeightScale`, `RegisteredButtonHeight`, `OptionSpacing`, `BottomExpansion`으로 공유 레이아웃을 조정할 수 있습니다. `TopExpansion`은 기존 호환을 위해 남겨진 폐기 예정 별칭이며 실제로는 아래쪽 확장을 설정합니다.
 - 다른 모드가 기본 옵션 목록을 보존하면서 항목을 추가하면 Framework가 해당 항목도 같은 스크롤 목록에 포함합니다. 별도 Prefix에서 자체 목록을 만들어 그리는 모드는 렌더링 직전에 `MainMenuButtonRegistry.InsertRegisteredButtons(options)`를 호출해야 등록 버튼을 병합할 수 있습니다. 목록을 통째로 교체하면서 이 API도 호출하지 않는 모드의 내부 렌더링은 Framework가 자동으로 변경할 수 없습니다.
 
 게임 내 검증에서는 기본 버튼 순서, 다른 모드가 추가한 옵션과의 병합, 동일 대상의 여러 등록 버튼 순서, 버튼 클릭, 스크롤 및 다른 타이틀 메뉴 렌더러와의 조합을 확인합니다. CI 컴파일 성공은 게임 내 UI 검증 완료를 의미하지 않습니다.
@@ -79,7 +79,7 @@ public sealed class MyMod : Mod
 `Lilly.Framework.UI.InGameMenuButtonRegistry`는 게임 플레이 중 메인 메뉴 버튼을 눌렀을 때 열리는 메뉴(저장, 옵션, 메인 메뉴로 나가기 등)에 소비 모드 버튼을 추가하는 API입니다. 타이틀 화면의 `MainMenuButtonRegistry`와 독립적으로 동작합니다. Framework가 바닐라 옵션 목록에 등록 버튼을 병합하고, 메뉴 너비와 실제 목록 높이를 늘리며, 화면 공간을 초과하면 스크롤을 제공합니다.
 
 - 기본 메뉴 열 너비는 230px입니다. 바닐라 170px보다 넓히면서 오른쪽 가장자리는 유지합니다.
-- 등록된 버튼은 기본 30px 높이, 옵션 간격은 5px입니다. 바닐라 옵션의 기본 높이는 변경하지 않습니다.
+- 바닐라 버튼과 Framework 추가 버튼을 모두 약 30px 높이로 맞추기 위해 바닐라 버튼 높이를 기본 0.85배로 줄입니다. 옵션 간격은 5px입니다.
 - 메뉴 목록은 실제 내용에 맞춰 최대 `MaximumVisibleHeight`(기본 720px) 및 화면 가용 높이까지 확장합니다. 그보다 긴 목록은 Framework 스크롤 영역에서 탐색합니다.
 - `Register`는 바닐라 메뉴 뒤에 추가하고 `RegisterBefore`는 현재 언어로 표시되는 대상 라벨 바로 앞에 삽입합니다.
 - 같은 ID로 다시 등록하면 기존 항목을 교체하며, `Unregister(id)`로 해제합니다. 대상 라벨을 찾지 못하면 버튼을 목록 끝에 추가하고 경고를 한 번 기록합니다.
