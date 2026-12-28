@@ -36,9 +36,9 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 `Lilly.Framework.UI.MainMenuButtonRegistry` is the single shared API for the title-menu button column. Consumer mods register actions; the Framework owns merging the primary option list, insertion order, button dimensions, column width, official-links column position, and scrolling. Consumers should not create competing `MainMenuDrawer` or `OptionListingUtility` patches just to draw another title-menu button.
 
 - The primary column defaults to 230 px and contains both vanilla options and Framework-registered buttons.
-- The title-menu control area stays at its original top position and expands downward by up to 110 px, clamped to the available space above the screen bottom. The official-links column moves with the primary column.
+- The title-menu control area keeps its original top position and initially expands downward by up to 110 px. If the full option list needs more room, the viewport grows into the remaining screen space; if the content still exceeds the screen height, it uses vertical scrolling. The official-links column moves with the primary column.
 - Vanilla button height defaults to 0.85x for a modest reduction. Framework-registered buttons use the same 0.85x scale on a 30 px base height, so both render at about 25.5 px, with 5 px between options.
-- Overflow is handled by one Framework-owned scroll view.
+- The vanilla title-menu list is also placed in the Framework vertical scroll view when it exceeds the available screen height, even when no consumer mod has registered an extra button.
 - `Register` appends after vanilla options. `RegisterBefore` inserts immediately before the first option whose displayed label matches the localized target label.
 - Multiple buttons targeting the same option keep ascending `order`, followed by registration sequence.
 
@@ -78,7 +78,7 @@ In-game verification should cover vanilla button order, options added by other m
 
 - The default menu column width is 230 px, wider than the vanilla 170 px while preserving its right edge.
 - Vanilla button height defaults to 0.85x. Registered buttons also use the same scale on a 30 px base height, rendering at about 25.5 px, with 5 px between options.
-- The visible list grows to its content height up to `MaximumVisibleHeight` (720 px by default) and the available screen area. Longer lists use the Framework scroll view.
+- The visible list grows downward into the available screen area, up to `MaximumVisibleHeight` (720 px by default). If the content exceeds that height, it uses the Framework vertical scroll view. The same bounded viewport applies to the vanilla in-game menu even when no consumer button is registered; the menu is not pushed upward.
 - `Register` appends after vanilla options; `RegisterBefore` inserts before the first option whose displayed label matches the target.
 - Registering the same ID replaces the previous entry; `Unregister(id)` removes it. A missing target is appended and logged once.
 - Visibility and enabled predicates can be called repeatedly during GUI drawing, so keep them fast and side-effect-free.
