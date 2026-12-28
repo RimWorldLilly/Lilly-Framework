@@ -92,7 +92,7 @@ Defaults:
 - Registered button base height: 30 px; the same 0.85 scale is applied to it and vanilla options, so the rendered height is about 25.5 px.
 - Option spacing: 5 px.
 - The official-links column is shifted to stay beside the expanded primary column.
-- Both vanilla and registered buttons use the same scrollable primary list.
+- Both vanilla and registered buttons use the same scrollable primary list. The vanilla title list is wrapped even when no Framework button is registered, so vanilla-only overflow also scrolls.
 
 Configure the public properties during initialization only when a consumer has a clear shared-layout requirement. Use `BottomExpansion` for downward space; the legacy `TopExpansion` alias now writes to `BottomExpansion` and no longer moves the menu upward. Avoid per-mod offsets or independent scroll views.
 
