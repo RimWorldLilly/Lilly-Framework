@@ -15,19 +15,27 @@ namespace Lilly.Framework.Patches
     {
         [ThreadStatic] internal static bool DrawingMainMenu;
         [ThreadStatic] internal static bool DrawingPrimaryList;
+        [ThreadStatic] internal static bool DrawingInGameMenuPrimaryList;
         [ThreadStatic] internal static bool DrawingRegisteredButton;
+        [ThreadStatic] internal static bool HasVisibleInGameMenuButtons;
 
         internal static Vector2 ScrollPosition;
+        internal static Vector2 InGameScrollPosition;
 
         internal static void BeginMainMenu()
         {
             DrawingMainMenu = true;
             DrawingPrimaryList = false;
+            DrawingInGameMenuPrimaryList = false;
+            HasVisibleInGameMenuButtons = Current.ProgramState == ProgramState.Playing
+                && InGameMenuButtonRegistry.HasVisibleButtons();
         }
 
         internal static void EndMainMenu()
         {
             DrawingPrimaryList = false;
+            DrawingInGameMenuPrimaryList = false;
+            HasVisibleInGameMenuButtons = false;
             DrawingMainMenu = false;
         }
     }
@@ -43,11 +51,23 @@ namespace Lilly.Framework.Patches
 
         private static bool columnWidthConstantFound;
 
+        private static float GetCurrentColumnWidth()
+        {
+            if (Current.ProgramState == ProgramState.Entry)
+                return MainMenuButtonRegistry.ColumnWidth;
+
+            if (Current.ProgramState == ProgramState.Playing
+                && MainMenuButtonPatchState.HasVisibleInGameMenuButtons)
+                return InGameMenuButtonRegistry.ColumnWidth;
+
+            return 170f;
+        }
+
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
-            MethodInfo columnWidthGetter = AccessTools.PropertyGetter(
-                typeof(MainMenuButtonRegistry),
-                nameof(MainMenuButtonRegistry.ColumnWidth));
+            MethodInfo columnWidthGetter = AccessTools.Method(
+                typeof(MainMenuDrawerLayoutPatch),
+                nameof(GetCurrentColumnWidth));
             bool replaced = false;
 
             foreach (CodeInstruction instruction in instructions)
@@ -74,25 +94,35 @@ namespace Lilly.Framework.Patches
         {
             MainMenuButtonPatchState.BeginMainMenu();
 
-            float addedWidth = MainMenuButtonRegistry.ColumnWidth - 170f;
-            if (Current.ProgramState != ProgramState.Entry)
-                return;
-
-            if (addedWidth > 0f)
+            if (Current.ProgramState == ProgramState.Entry)
             {
-                // Match the original compact title-menu layout: extend the button
-                // column to the left while preserving the right edge.
-                rect.x -= addedWidth;
-                rect.width += addedWidth;
-            }
+                float addedWidth = MainMenuButtonRegistry.ColumnWidth - 170f;
+                if (addedWidth > 0f)
+                {
+                    // Extend the title-menu column to the left while preserving its right edge.
+                    rect.x -= addedWidth;
+                    rect.width += addedWidth;
+                }
 
-            // Use the upper area freed by the shorter buttons. Keep the bottom edge
-            // in place so the menu remains aligned with the title-screen artwork.
-            float extraHeight = Mathf.Min(
-                MainMenuButtonRegistry.TopExpansion,
-                Mathf.Max(0f, rect.y - 20f));
-            rect.y -= extraHeight;
-            rect.height += extraHeight;
+                // Use the upper area freed by the shorter buttons. Keep the bottom edge
+                // in place so the menu remains aligned with the title-screen artwork.
+                float extraHeight = Mathf.Min(
+                    MainMenuButtonRegistry.TopExpansion,
+                    Mathf.Max(0f, rect.y - 20f));
+                rect.y -= extraHeight;
+                rect.height += extraHeight;
+            }
+            else if (Current.ProgramState == ProgramState.Playing
+                && MainMenuButtonPatchState.HasVisibleInGameMenuButtons)
+            {
+                float addedWidth = InGameMenuButtonRegistry.ColumnWidth - 170f;
+                if (addedWidth > 0f)
+                {
+                    // Keep the in-game menu's right edge fixed while widening it.
+                    rect.x -= addedWidth;
+                    rect.width += addedWidth;
+                }
+            }
         }
 
         private static void Postfix()
@@ -309,57 +339,127 @@ namespace Lilly.Framework.Patches
             }
         }
 
+        private static bool IsInGameMenuList(List<ListableOption> options)
+        {
+            if (!ContainsLabel(options, "Options".Translate().ToString()))
+                return false;
+
+            string[] markers =
+            {
+                "Save", "LoadGame", "ReviewScenario", "SaveAndQuitToMainMenu",
+                "SaveAndQuitToOS", "QuitToMainMenu", "QuitToOS"
+            };
+
+            return markers.Any(marker =>
+                ContainsLabel(options, marker.Translate().ToString()));
+        }
+
         [HarmonyPriority(Priority.First)]
         private static void Prefix(ref Rect rect, List<ListableOption> optList)
         {
-            if (Current.ProgramState != ProgramState.Entry || optList == null)
+            if (optList == null)
                 return;
 
-            List<MainMenuButtonRegistry.MainMenuButtonRegistration> registrations =
-                MainMenuButtonRegistry.GetVisibleButtons();
-            if (registrations.Count == 0 ||
-                !IsPrimaryMainMenuList(optList, registrations))
+            if (Current.ProgramState == ProgramState.Entry)
+            {
+                List<MainMenuButtonRegistry.MainMenuButtonRegistration> registrations =
+                    MainMenuButtonRegistry.GetVisibleButtons();
+                if (registrations.Count == 0 ||
+                    !IsPrimaryMainMenuList(optList, registrations))
+                    return;
+
+                // Run before other option-list renderers so their own additions and
+                // rendering can see the Framework items.
+                InsertRegisteredButtons(optList);
+                UpdateWebLinksColumn();
+
+                Rect viewport = rect;
+                viewport.width = MainMenuButtonRegistry.ColumnWidth;
+
+                float viewWidth = Mathf.Max(0f, viewport.width - ScrollbarWidth);
+                float contentHeight = 8f;
+                foreach (ListableOption option in optList)
+                {
+                    if (option == null)
+                        continue;
+
+                    if (option is RegisteredMainMenuListableOption)
+                    {
+                        contentHeight += MainMenuButtonRegistry.RegisteredButtonHeight;
+                    }
+                    else
+                    {
+                        float labelHeight = Text.CalcHeight(option.label ?? string.Empty, viewWidth);
+                        float naturalHeight = Mathf.Max(option.minHeight, labelHeight);
+                        contentHeight += naturalHeight * MainMenuButtonRegistry.VanillaButtonHeightScale;
+                    }
+
+                    contentHeight += MainMenuButtonRegistry.OptionSpacing;
+                }
+
+                if (optList.Count > 0)
+                    contentHeight -= MainMenuButtonRegistry.OptionSpacing;
+
+                contentHeight = Mathf.Max(viewport.height, contentHeight);
+                var viewRect = new Rect(0f, 0f, viewWidth, contentHeight);
+
+                Widgets.BeginScrollView(viewport, ref MainMenuButtonPatchState.ScrollPosition, viewRect);
+                rect = new Rect(0f, 0f, viewRect.width, viewRect.height);
+                MainMenuButtonPatchState.DrawingPrimaryList = true;
+                return;
+            }
+
+            if (Current.ProgramState != ProgramState.Playing
+                || !MainMenuButtonPatchState.DrawingMainMenu
+                || !MainMenuButtonPatchState.HasVisibleInGameMenuButtons
+                || !IsInGameMenuList(optList))
                 return;
 
-            // Run before other option-list renderers so their own additions and
-            // rendering can see the Framework items. Pawn Editor now registers its
-            // action through the same API rather than replacing this renderer.
-            InsertRegisteredButtons(optList);
-            UpdateWebLinksColumn();
+            int inserted = InGameMenuButtonRegistry.InsertRegisteredButtons(optList);
+            if (inserted == 0)
+                return;
 
-            Rect viewport = rect;
-            viewport.width = MainMenuButtonRegistry.ColumnWidth;
-
-            float viewWidth = Mathf.Max(0f, viewport.width - ScrollbarWidth);
-            float contentHeight = 8f;
+            float columnWidth = InGameMenuButtonRegistry.ColumnWidth;
+            float viewWidthInGame = Mathf.Max(0f, columnWidth - ScrollbarWidth);
+            float contentHeightInGame = 8f;
             foreach (ListableOption option in optList)
             {
                 if (option == null)
                     continue;
 
-                if (option is RegisteredMainMenuListableOption)
+                if (option is RegisteredInGameMenuListableOption)
                 {
-                    contentHeight += MainMenuButtonRegistry.RegisteredButtonHeight;
+                    contentHeightInGame += InGameMenuButtonRegistry.RegisteredButtonHeight;
                 }
                 else
                 {
-                    float labelHeight = Text.CalcHeight(option.label ?? string.Empty, viewWidth);
+                    float labelHeight = Text.CalcHeight(option.label ?? string.Empty, viewWidthInGame);
                     float naturalHeight = Mathf.Max(option.minHeight, labelHeight);
-                    contentHeight += naturalHeight * MainMenuButtonRegistry.VanillaButtonHeightScale;
+                    contentHeightInGame += naturalHeight
+                        * InGameMenuButtonRegistry.VanillaButtonHeightScale;
                 }
 
-                contentHeight += MainMenuButtonRegistry.OptionSpacing;
+                contentHeightInGame += InGameMenuButtonRegistry.OptionSpacing;
             }
 
             if (optList.Count > 0)
-                contentHeight -= MainMenuButtonRegistry.OptionSpacing;
+                contentHeightInGame -= InGameMenuButtonRegistry.OptionSpacing;
 
-            contentHeight = Mathf.Max(viewport.height, contentHeight);
-            var viewRect = new Rect(0f, 0f, viewWidth, contentHeight);
+            contentHeightInGame = Mathf.Max(8f, contentHeightInGame);
+            float viewportHeight = Mathf.Min(
+                Mathf.Max(0f, rect.height),
+                InGameMenuButtonRegistry.MaximumVisibleHeight);
+            viewportHeight = Mathf.Min(viewportHeight, contentHeightInGame);
 
-            Widgets.BeginScrollView(viewport, ref MainMenuButtonPatchState.ScrollPosition, viewRect);
-            rect = new Rect(0f, 0f, viewRect.width, viewRect.height);
+            Rect inGameViewport = new Rect(rect.x, rect.y, columnWidth, viewportHeight);
+            var inGameViewRect = new Rect(0f, 0f, viewWidthInGame, contentHeightInGame);
+            Widgets.BeginScrollView(
+                inGameViewport,
+                ref MainMenuButtonPatchState.InGameScrollPosition,
+                inGameViewRect);
+            rect = new Rect(0f, 0f, inGameViewRect.width, inGameViewRect.height);
             MainMenuButtonPatchState.DrawingPrimaryList = true;
+            MainMenuButtonPatchState.DrawingInGameMenuPrimaryList = true;
         }
 
         /// <summary>
@@ -376,6 +476,7 @@ namespace Lilly.Framework.Patches
             if (MainMenuButtonPatchState.DrawingPrimaryList)
             {
                 MainMenuButtonPatchState.DrawingPrimaryList = false;
+                MainMenuButtonPatchState.DrawingInGameMenuPrimaryList = false;
                 Widgets.EndScrollView();
             }
 
@@ -389,7 +490,12 @@ namespace Lilly.Framework.Patches
         private static void Postfix(ref float __result)
         {
             if (MainMenuButtonPatchState.DrawingPrimaryList)
-                __result *= MainMenuButtonRegistry.VanillaButtonHeightScale;
+            {
+                float scale = MainMenuButtonPatchState.DrawingInGameMenuPrimaryList
+                    ? InGameMenuButtonRegistry.VanillaButtonHeightScale
+                    : MainMenuButtonRegistry.VanillaButtonHeightScale;
+                __result *= scale;
+            }
         }
     }
 
@@ -418,7 +524,45 @@ namespace Lilly.Framework.Patches
                 || MainMenuButtonPatchState.DrawingRegisteredButton)
                 return;
 
-            __0.height *= MainMenuButtonRegistry.VanillaButtonHeightScale;
+            float scale = MainMenuButtonPatchState.DrawingInGameMenuPrimaryList
+                ? InGameMenuButtonRegistry.VanillaButtonHeightScale
+                : MainMenuButtonRegistry.VanillaButtonHeightScale;
+            __0.height *= scale;
+        }
+    }
+
+
+    internal sealed class RegisteredInGameMenuListableOption : ListableOption
+    {
+        private readonly InGameMenuButton button;
+
+        internal RegisteredInGameMenuListableOption(InGameMenuButton button)
+            : base(button.Label, () => InGameMenuButtonRegistry.Invoke(button), null)
+        {
+            this.button = button;
+        }
+
+        public override float DrawOption(Vector2 pos, float width)
+        {
+            float height = InGameMenuButtonRegistry.RegisteredButtonHeight;
+            var rect = new Rect(pos.x, pos.y, width, height);
+            bool enabled = InGameMenuButtonRegistry.IsButtonEnabled(button);
+
+            MainMenuButtonPatchState.DrawingRegisteredButton = true;
+            try
+            {
+                if (Widgets.ButtonText(rect, button.Label, true, true, enabled) && enabled)
+                    InGameMenuButtonRegistry.Invoke(button);
+            }
+            finally
+            {
+                MainMenuButtonPatchState.DrawingRegisteredButton = false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(button.Tooltip))
+                TooltipHandler.TipRegion(rect, button.Tooltip);
+
+            return height;
         }
     }
 
