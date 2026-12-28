@@ -389,7 +389,7 @@ namespace Lilly.Framework.Patches
 
                     if (option is RegisteredMainMenuListableOption)
                     {
-                        contentHeight += MainMenuButtonRegistry.RegisteredButtonHeight;
+                        contentHeight += MainMenuButtonRegistry.RegisteredButtonHeight\n                        * MainMenuButtonRegistry.VanillaButtonHeightScale;
                     }
                     else
                     {
@@ -433,7 +433,7 @@ namespace Lilly.Framework.Patches
 
                 if (option is RegisteredInGameMenuListableOption)
                 {
-                    contentHeightInGame += InGameMenuButtonRegistry.RegisteredButtonHeight;
+                    contentHeightInGame += InGameMenuButtonRegistry.RegisteredButtonHeight\n                        * InGameMenuButtonRegistry.VanillaButtonHeightScale;
                 }
                 else
                 {
@@ -554,7 +554,7 @@ namespace Lilly.Framework.Patches
 
         public override float DrawOption(Vector2 pos, float width)
         {
-            float height = InGameMenuButtonRegistry.RegisteredButtonHeight;
+            float height = InGameMenuButtonRegistry.RegisteredButtonHeight\n                * InGameMenuButtonRegistry.VanillaButtonHeightScale;
             var rect = new Rect(pos.x, pos.y, width, height);
             bool enabled = InGameMenuButtonRegistry.IsButtonEnabled(button);
 
@@ -588,7 +588,7 @@ namespace Lilly.Framework.Patches
 
         public override float DrawOption(Vector2 pos, float width)
         {
-            float height = MainMenuButtonRegistry.RegisteredButtonHeight;
+            float height = MainMenuButtonRegistry.RegisteredButtonHeight\n                * MainMenuButtonRegistry.VanillaButtonHeightScale;
             var rect = new Rect(pos.x, pos.y, width, height);
 
             bool enabled = MainMenuButtonRegistry.IsButtonEnabled(button);
