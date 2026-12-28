@@ -1,0 +1,95 @@
+---
+name: lilly-framework-in-game-menu-buttons
+description: Register consumer-mod buttons in the RimWorld 1.7 in-game pause menu and use the shared expandable, scrollable option layout.
+---
+
+# In-game menu button extension
+
+## Ownership
+
+`Lilly.Framework.UI.InGameMenuButtonRegistry` is the shared registration API for the in-game menu opened from the main Menu button while a game is running. It targets the vanilla options list containing actions such as Save, Options, and return-to-menu actions. It does not register buttons in the title screen or the bottom MainButton bar.
+
+Consumer mods register their own actions and visibility policies. The Framework merges those registrations into the actual vanilla in-game option list, expands the menu column, grows the visible list to its content height, and adds scrolling when the list exceeds the available or configured height. Do not create a competing `MainMenuDrawer` or `OptionListingUtility` patch just to add another in-game menu button.
+
+## Public API
+
+Namespace: `Lilly.Framework.UI`
+
+### InGameMenuButton
+
+`InGameMenuButton(id, label, action, tooltip = null, order = 0, isVisible = null, isEnabled = null)`
+
+- `Id`: stable, non-empty registration key. Comparison is ordinal and case-sensitive.
+- `Label`: non-empty displayed button label. Use a translated label where appropriate.
+- `Action`: required callback invoked when clicked.
+- `Tooltip`: optional tooltip.
+- `Order`: relative order among Framework registrations. Lower values appear first.
+- `IsVisible`: optional visibility predicate.
+- `IsEnabled`: optional enabled-state predicate.
+
+### InGameMenuButtonRegistry
+
+- `Register(InGameMenuButton button)`: append after the vanilla in-game options.
+- `Register(string id, string label, Action action, ...)`: convenience append overload.
+- `RegisterBefore(string targetButtonLabel, InGameMenuButton button)`: insert before the first option with the matching currently displayed label.
+- `RegisterBefore(string targetButtonLabel, string id, string label, Action action, ...)`: convenience insertion overload.
+- `Unregister(string id)`: remove a registration.
+- `InsertRegisteredButtons(List<ListableOption> options)`: merge visible registrations into a custom-rendered in-game menu list. The operation removes stale Framework entries before rebuilding and returns the number inserted.
+- `ColumnWidth`: menu column width. Default: 230 px; vanilla baseline: 170 px.
+- `VanillaButtonHeightScale`: scale for vanilla options. Default: 1.
+- `RegisteredButtonHeight`: registered button height. Default: 30 px.
+- `OptionSpacing`: spacing between options. Default: 5 px.
+- `MaximumVisibleHeight`: maximum visible list height before overflow scrolling. Default: 720 px.
+
+Repeated registration of the same ID replaces the existing entry, including its target label. Registrations sharing a target keep ascending `Order`, followed by registration sequence. If a target label is missing in the current game state, the button is appended and a warning is logged once. Match the localized displayed label, not a translation key.
+
+## Normal integration
+
+Register during the consumer mod's initialization path:
+
+~~~csharp
+using Lilly.Framework.UI;
+using Verse;
+
+public sealed class MyMod : Mod
+{
+    public MyMod(ModContentPack content) : base(content)
+    {
+        InGameMenuButtonRegistry.RegisterBefore(
+            "Options".Translate().ToString(),
+            id: "MyMod.OpenDashboard",
+            label: "My Mod",
+            action: () => Find.WindowStack.Add(new MyModDashboardWindow()),
+            tooltip: "Open the My Mod dashboard.",
+            order: 100);
+    }
+}
+~~~
+
+Use `isVisible` to restrict a button to the appropriate runtime state or game conditions, and `isEnabled` when the button should remain visible but temporarily unavailable. These predicates may be evaluated during GUI drawing, so keep them fast and side-effect-free. Button actions should open a window or schedule longer work instead of performing expensive work during the click callback.
+
+The Framework widens the in-game menu column while preserving its right edge. The list height grows to fit the visible option content, up to `MaximumVisibleHeight` and the available screen area. If more room is required, the Framework-owned scroll view makes all entries reachable. The title menu's `MainMenuButtonRegistry` settings are independent and do not affect this layout.
+
+## Other mods that replace the in-game menu renderer
+
+The Framework automatically inserts registrations when the vanilla `MainMenuDrawer.DoMainMenuControls` path draws the in-game primary option list. A mod that builds and draws a replacement list must call:
+
+~~~csharp
+InGameMenuButtonRegistry.InsertRegisteredButtons(inGameOptions);
+DrawMyInGameMenuOptions(inGameOptions);
+~~~
+
+Call this only for the in-game primary menu option list. Do not call it for the title screen, settings windows, language selectors, or unrelated option lists. The custom renderer owns its own column sizing and overflow layout; it can use the public layout properties above. The Framework cannot preserve a button if a replacement renderer discards the shared list and does not call the integration API.
+
+## Verification
+
+Test in RimWorld 1.7:
+
+1. Open the in-game menu from a loaded colony/map and confirm the vanilla Save, Options, and exit actions remain present.
+2. Register several buttons and verify append order, `RegisterBefore`, ascending `order`, and stable registration ties.
+3. Confirm the column expands without overlapping neighboring UI and the visible list height grows as buttons are added.
+4. Add enough buttons to exceed `MaximumVisibleHeight`; verify every button remains reachable by scrolling.
+5. Verify button actions, tooltips, `isVisible`, `isEnabled`, unregister, and same-ID replacement.
+6. Test with other mods that append options or patch `MainMenuDrawer.DoMainMenuControls` / `OptionListingUtility.DrawOptionListing`.
+
+A successful Release build does not prove in-game UI compatibility. Record compile, game load, layout, and interaction verification separately.
