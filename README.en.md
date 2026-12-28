@@ -36,8 +36,8 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 `Lilly.Framework.UI.MainMenuButtonRegistry` is the single shared API for the title-menu button column. Consumer mods register actions; the Framework owns merging the primary option list, insertion order, button dimensions, column width, official-links column position, and scrolling. Consumers should not create competing `MainMenuDrawer` or `OptionListingUtility` patches just to draw another title-menu button.
 
 - The primary column defaults to 230 px and contains both vanilla options and Framework-registered buttons.
-- The title-menu control area can expand upward by up to 80 px. The official-links column moves with the primary column.
-- Vanilla button height defaults to 0.67x; registered buttons are 30 px high with 5 px between options.
+- The title-menu control area stays at its original top position and expands downward by up to 110 px, clamped to the available space above the screen bottom. The official-links column moves with the primary column.
+- Vanilla button height defaults to 0.85x for a modest reduction; Framework-registered buttons use a consistent 30 px height, with 5 px between options.
 - Overflow is handled by one Framework-owned scroll view.
 - `Register` appends after vanilla options. `RegisterBefore` inserts immediately before the first option whose displayed label matches the localized target label.
 - Multiple buttons targeting the same option keep ascending `order`, followed by registration sequence.
@@ -67,7 +67,7 @@ public sealed class MyMod : Mod
 - `order` only sorts Framework registrations; it does not reorder vanilla options.
 - `isVisible` and `isEnabled` callbacks may run repeatedly during GUI drawing, so keep them fast and side-effect-free.
 - `Unregister(id)` removes a registration. Registering the same ID replaces the previous entry.
-- Shared layout can be configured with `ColumnWidth`, `VanillaButtonHeightScale`, `RegisteredButtonHeight`, `OptionSpacing`, and `TopExpansion`.
+- Shared layout can be configured with `ColumnWidth`, `VanillaButtonHeightScale`, `RegisteredButtonHeight`, `OptionSpacing`, and `BottomExpansion`. `TopExpansion` remains as a legacy compatibility alias and now controls downward expansion.
 - Mods that append options to the existing primary list are automatically included in the same scroll view. A mod that replaces the list and draws a custom renderer should call `MainMenuButtonRegistry.InsertRegisteredButtons(options)` immediately before drawing. The Framework cannot preserve entries for a renderer that discards the shared list and does not call this integration API.
 
 In-game verification should cover vanilla button order, options added by other mods, multiple registrations targeting one option, button actions, scrolling, and combinations with other title-menu renderers. A successful CI build is not proof of in-game UI compatibility.
@@ -77,7 +77,7 @@ In-game verification should cover vanilla button order, options added by other m
 `Lilly.Framework.UI.InGameMenuButtonRegistry` adds consumer-mod buttons to the menu opened from the in-game Main Menu button while a game is running (Save, Options, return-to-menu actions, and related entries). It is independent from the title-screen `MainMenuButtonRegistry`. The Framework merges registrations into the vanilla option list, expands the menu column and visible list height, and provides scrolling when the available space is exceeded.
 
 - The default menu column width is 230 px, wider than the vanilla 170 px while preserving its right edge.
-- Registered buttons are 30 px high with 5 px between options. Vanilla option heights are unchanged by default.
+- Vanilla button height defaults to 0.85x, and registered buttons use a matching compact 30 px height, with 5 px between options.
 - The visible list grows to its content height up to `MaximumVisibleHeight` (720 px by default) and the available screen area. Longer lists use the Framework scroll view.
 - `Register` appends after vanilla options; `RegisterBefore` inserts before the first option whose displayed label matches the target.
 - Registering the same ID replaces the previous entry; `Unregister(id)` removes it. A missing target is appended and logged once.
