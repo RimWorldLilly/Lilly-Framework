@@ -262,3 +262,14 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - Framework가 소유하지 않는 메인 메뉴 UI를 소비 모드가 직접 그리지 않는다. 폰 편집기와 모드 관리자처럼 자체 창을 여는 기능은 등록 버튼의 action에서 해당 기능만 호출한다.
 - 구현 파일: `Source/UI/MainMenuButtonRegistry.cs`, `Source/Patches/MainMenuButtonPatches.cs`. 자세한 통합 예제와 검증 항목은 [Main-menu button skill](Skills/main-menu-buttons/SKILL.md)을 따른다.
 - 실제 RimWorld 1.7에서 기본 버튼 순서, 다른 모드 추가 옵션 병합, 다중 등록 순서, 클릭, 스크롤 및 사용자 지정 렌더러 조합을 별도 검증한다. CI 컴파일 성공만으로 런타임 UI 호환성 완료라고 기록하지 않는다.
+
+
+## 12. 게임 중 메뉴 버튼 확장 API
+
+- 게임 플레이 중 메인 메뉴 버튼으로 열리는 저장 / 옵션 / 나가기 메뉴에 버튼을 추가할 때는 `Lilly.Framework.UI.InGameMenuButtonRegistry`를 사용한다. 타이틀 화면은 `MainMenuButtonRegistry`를 사용하며 두 등록부는 서로 독립적이다.
+- Framework가 바닐라 in-game primary option list 삽입, 메뉴 열 너비, 등록 버튼 크기, 옵션 간격, 목록 내용 기반 높이 확장, 최대 표시 높이 및 초과 목록 스크롤을 관리한다. 기본값은 열 너비 230px, 바닐라 버튼 높이 배율 1.0, 등록 버튼 30px, 간격 5px, 최대 표시 높이 720px이다.
+- `Register`는 바닐라 옵션 뒤에 추가하고 `RegisterBefore(targetButtonLabel, button)`은 현재 언어의 표시 라벨 앞에 삽입한다. 등록 순서는 낮은 `order` 먼저, 다음은 등록 순서다. 같은 ID는 교체하며 `Unregister`로 제거한다. 대상이 없는 현재 게임 상태에서는 항목을 목록 끝에 보존하고 경고를 한 번 기록한다.
+- `isVisible` / `isEnabled` 콜백은 GUI 중 반복 실행되므로 빠르고 부작용 없이 작성한다. 버튼 action에서 창을 열거나 작업을 예약하고, GUI 그리기 중 무거운 처리를 하지 않는다.
+- 다른 모드가 `MainMenuDrawer` / `OptionListingUtility` 기본 렌더러를 교체한다면 최종 게임 중 메뉴 옵션 목록을 그리기 직전에 `InGameMenuButtonRegistry.InsertRegisteredButtons(options)`를 호출한다. 타이틀 메뉴, 설정 창, 언어 선택 목록에는 호출하지 않는다. 사용자 지정 렌더러는 공개 레이아웃 속성을 이용해 자체 너비·스크롤을 관리한다.
+- 구현 파일: `Source/UI/InGameMenuButtonRegistry.cs`, `Source/Patches/MainMenuButtonPatches.cs`. 통합 예제와 RimWorld 1.7 검증 목록은 [In-game menu button skill](Skills/in-game-menu-buttons/SKILL.md)을 따른다.
+- 실제 게임 중 메뉴가 열리는 상태에서 바닐라 저장 / 옵션 / 나가기 버튼 보존, 여러 소비 모드 순서, 너비/높이 확장, 스크롤, 클릭, 가시성/활성 상태, 타 모드 메뉴 패치와의 상호작용을 확인한다. CI 성공만으로 UI 런타임 검증을 완료했다고 기록하지 않는다.
