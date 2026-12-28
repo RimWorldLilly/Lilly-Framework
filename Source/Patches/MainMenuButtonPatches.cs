@@ -18,7 +18,6 @@ namespace Lilly.Framework.Patches
         [ThreadStatic] internal static bool DrawingInGameMenuPrimaryList;
         [ThreadStatic] internal static bool DrawingRegisteredButton;
         [ThreadStatic] internal static bool HasVisibleInGameMenuButtons;
-        [ThreadStatic] internal static int VisibleInGameMenuButtonCount;
 
         internal static Vector2 ScrollPosition;
         internal static Vector2 InGameScrollPosition;
@@ -28,13 +27,8 @@ namespace Lilly.Framework.Patches
             DrawingMainMenu = true;
             DrawingPrimaryList = false;
             DrawingInGameMenuPrimaryList = false;
-            List<InGameMenuButtonRegistry.Registration> visibleButtons =
-                Current.ProgramState == ProgramState.Playing
-                    ? InGameMenuButtonRegistry.GetVisibleButtons()
-                    : null;
-            VisibleInGameMenuButtonCount =
-                visibleButtons == null ? 0 : visibleButtons.Count;
-            HasVisibleInGameMenuButtons = VisibleInGameMenuButtonCount > 0;
+            HasVisibleInGameMenuButtons = Current.ProgramState == ProgramState.Playing
+                && InGameMenuButtonRegistry.HasVisibleButtons();
         }
 
         internal static void EndMainMenu()
@@ -42,7 +36,6 @@ namespace Lilly.Framework.Patches
             DrawingPrimaryList = false;
             DrawingInGameMenuPrimaryList = false;
             HasVisibleInGameMenuButtons = false;
-            VisibleInGameMenuButtonCount = 0;
             DrawingMainMenu = false;
         }
     }
