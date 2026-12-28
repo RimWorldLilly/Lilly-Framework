@@ -135,7 +135,36 @@ namespace Lilly.Framework.Patches
             return false;
         }
 
-        private static void Prefix(ref Rect rect, List<ListableOption> optList)
+        private static bool HasPawnEditorTitleMenuRenderer(MethodBase originalMethod)
+        {
+            // Pawn Editor replaces DrawOptionListing with its own scroll view and
+            // returns false from its Prefix. We must inject registered ListableOptions
+            // before that Prefix executes, but must not open a second scroll view.
+            // This check is limited to the title-screen sandbox state: when returning
+            // to the title screen with a Game instance retained, Pawn Editor delegates
+            // drawing back to the normal Framework path.
+            if (Current.ProgramState != ProgramState.Entry || Current.Game != null)
+                return false;
+
+            HarmonyLib.Patches patchInfo = Harmony.GetPatchInfo(originalMethod);
+            if (patchInfo == null || patchInfo.Prefixes == null)
+                return false;
+
+            foreach (Patch patch in patchInfo.Prefixes)
+            {
+                if (patch != null &&
+                    string.Equals(patch.owner, "Lilly.PawnEditor", StringComparison.Ordinal))
+                    return true;
+            }
+
+            return false;
+        }
+
+        [HarmonyPriority(Priority.First)]
+        private static void Prefix(
+            ref Rect rect,
+            List<ListableOption> optList,
+            MethodBase __originalMethod)
         {
             // Identify the menu list from its contents instead of depending on a
             // separate MainMenuDrawer prefix having run first. The previous gate
@@ -219,6 +248,12 @@ namespace Lilly.Framework.Patches
                     }
                 }
             }
+
+            // Pawn Editor owns the title-menu scroll view and draws the ListableOption
+            // list itself. Because this prefix has Priority.First, it sees the injected
+            // options immediately before Pawn Editor's custom renderer.
+            if (HasPawnEditorTitleMenuRenderer(__originalMethod))
+                return;
 
             Rect viewport = rect;
             viewport.width = MainMenuButtonRegistry.ColumnWidth;
