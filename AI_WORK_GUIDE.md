@@ -273,3 +273,11 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - 다른 모드가 `MainMenuDrawer` / `OptionListingUtility` 기본 렌더러를 교체한다면 최종 게임 중 메뉴 옵션 목록을 그리기 직전에 `InGameMenuButtonRegistry.InsertRegisteredButtons(options)`를 호출한다. 타이틀 메뉴, 설정 창, 언어 선택 목록에는 호출하지 않는다. 사용자 지정 렌더러는 공개 레이아웃 속성을 이용해 자체 너비·스크롤을 관리한다.
 - 구현 파일: `Source/UI/InGameMenuButtonRegistry.cs`, `Source/Patches/MainMenuButtonPatches.cs`. 통합 예제와 RimWorld 1.7 검증 목록은 [In-game menu button skill](Skills/in-game-menu-buttons/SKILL.md)을 따른다.
 - 실제 게임 중 메뉴가 열리는 상태에서 바닐라 저장 / 옵션 / 나가기 버튼 보존, 여러 소비 모드 순서, 너비 확장, `ExpandUpwardForRegisteredButtons` 사용 시 등록 행 수만큼의 상단 확장과 하단 정렬 유지, 기본 하향 확장/스크롤, 클릭, 가시성/활성 상태, 타 모드 메뉴 패치와의 상호작용을 확인한다. CI 성공만으로 UI 런타임 검증을 완료했다고 기록하지 않는다.
+
+
+## 게임 중 메뉴 버튼 레이아웃 기본값 및 긴 라벨 처리
+
+- 게임 중 메뉴의 기본 열 너비는 280px이며, 오른쪽 끝을 유지하고 왼쪽으로 확장한다. 버튼별 라벨 길이로 열 너비를 늘리지 않는다.
+- Framework 등록 버튼 라벨은 고정 열 너비 안에서 줄바꿈하며, Text.CalcHeight로 최소 버튼 높이보다 필요한 경우 높이를 늘린다. 같은 높이 계산 함수를 실제 DrawOption, 전체 콘텐츠 높이 및 상향 확장 계산에서 공통 사용한다. 긴 라벨은 가로 UI 밖으로 튀어나오지 않고, 세로 공간이 부족하면 공통 스크롤로 접근한다.
+- ExpandUpwardForRegisteredButtons 기본값은 true다. 등록 버튼 행의 실제 높이만큼 메뉴 상단을 올리고 기존 하단 위치를 유지한다. 필요 시 소비 모드가 false로 설정할 수 있다.
+- 소비 모드에서 개별 버튼 폭/높이 또는 별도 메뉴 렌더러를 만들지 않는다. 긴 문구는 번역 문구 자체를 간결하게 유지하고, 설명은 Tooltip으로 제공한다.
