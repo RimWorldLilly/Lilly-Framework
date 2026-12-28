@@ -74,6 +74,42 @@ public sealed class MyMod : Mod
 
 게임 내 검증에서는 기본 버튼 순서, 다른 모드가 추가한 옵션과의 병합, 동일 대상의 여러 등록 버튼 순서, 버튼 클릭, 스크롤 및 다른 타이틀 메뉴 렌더러와의 조합을 확인합니다. CI 컴파일 성공은 게임 내 UI 검증 완료를 의미하지 않습니다.
 
+## 게임 중 메뉴 버튼 확장 API
+
+`Lilly.Framework.UI.InGameMenuButtonRegistry`는 게임 플레이 중 메인 메뉴 버튼을 눌렀을 때 열리는 메뉴(저장, 옵션, 메인 메뉴로 나가기 등)에 소비 모드 버튼을 추가하는 API입니다. 타이틀 화면의 `MainMenuButtonRegistry`와 독립적으로 동작합니다. Framework가 바닐라 옵션 목록에 등록 버튼을 병합하고, 메뉴 너비와 실제 목록 높이를 늘리며, 화면 공간을 초과하면 스크롤을 제공합니다.
+
+- 기본 메뉴 열 너비는 230px입니다. 바닐라 170px보다 넓히면서 오른쪽 가장자리는 유지합니다.
+- 등록된 버튼은 기본 30px 높이, 옵션 간격은 5px입니다. 바닐라 옵션의 기본 높이는 변경하지 않습니다.
+- 메뉴 목록은 실제 내용에 맞춰 최대 `MaximumVisibleHeight`(기본 720px) 및 화면 가용 높이까지 확장합니다. 그보다 긴 목록은 Framework 스크롤 영역에서 탐색합니다.
+- `Register`는 바닐라 메뉴 뒤에 추가하고 `RegisterBefore`는 현재 언어로 표시되는 대상 라벨 바로 앞에 삽입합니다.
+- 같은 ID로 다시 등록하면 기존 항목을 교체하며, `Unregister(id)`로 해제합니다. 대상 라벨을 찾지 못하면 버튼을 목록 끝에 추가하고 경고를 한 번 기록합니다.
+- 표시 조건과 활성 조건 콜백은 GUI 중 반복 호출될 수 있으므로 부작용 없이 빠르게 작성합니다.
+
+예시:
+
+```csharp
+using Lilly.Framework.UI;
+using Verse;
+
+public sealed class MyMod : Mod
+{
+    public MyMod(ModContentPack content) : base(content)
+    {
+        InGameMenuButtonRegistry.RegisterBefore(
+            "Options".Translate().ToString(),
+            id: "MyMod.OpenDashboard",
+            label: "My Mod",
+            action: () => Find.WindowStack.Add(new MyModDashboardWindow()),
+            tooltip: "Open the My Mod dashboard.",
+            order: 100);
+    }
+}
+```
+
+다른 모드가 기본 메뉴 렌더러를 자체 구현해 옵션 목록을 교체하는 경우, 최종 목록을 그리기 직전에 `InGameMenuButtonRegistry.InsertRegisteredButtons(options)`를 호출해 등록 항목을 병합해야 합니다. 이 API는 게임 중 메뉴의 실제 기본 옵션 목록에서만 호출하며 타이틀 화면, 설정 창, 언어 선택 메뉴에는 사용하지 않습니다. 사용자 지정 렌더러의 열 너비와 스크롤은 해당 렌더러가 별도로 맞춰야 합니다.
+
+실제 RimWorld 1.7에서는 기본 저장/옵션/나가기 버튼 보존, 다른 모드 옵션과의 병합, 삽입 순서, 메뉴 확장, 스크롤, 클릭 및 타 모드의 MainMenuDrawer 패치와의 조합을 확인해야 합니다. CI 컴파일 성공만으로 런타임 UI 검증을 완료했다고 기록하지 않습니다.
+
 ## 재사용 가능한 모드 / 카테고리 계층 선택기
 
 `Lilly.Framework.UI.ModCategoryTreeDrawer`는 EquipmentSettingsWindow에 종속되지 않고 Mod Options, 게임 내 Window, 프리셋 편집기, 레시피/스탯 선택기 등 여러 창과 탭에서 재사용할 수 있는 공통 선택 UI입니다. 모드 목록 / 계층 카테고리 트리 / 항목 목록 3열을 기본 제공하며, 카테고리 행은 바닐라 Reveal/Collapse 화살표로 접고 펼칠 수 있습니다. 부모 카테고리 선택은 펼침 상태와 관계없이 모든 하위 카테고리의 항목을 포함합니다.
