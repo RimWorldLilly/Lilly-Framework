@@ -698,3 +698,6 @@ Hosts that provide a separate TargetPicker candidate set can specify `IEquipment
 ## Third-party code and license notices
 
 The hover submenu behavior and FloatMenu distance handling used by the current-tab template loader are adapted from kathanon's [RimWorld-FloatSubMenu](https://github.com/kathanon/RimWorld-FloatSubMenu). That component is subject to the BSD 3-Clause License. Its original copyright notice, conditions, and disclaimer are preserved in the repository-root [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt). This notice does not replace the GPL-3.0-only license for independently written Lilly Framework code.
+
+
+In-game menu buttons use a fixed 280 px column that expands to the left while preserving its right edge. Registered labels wrap within the column, and button height is measured from the wrapped text. Upward expansion is enabled by default for registered buttons and preserves the original bottom edge.
