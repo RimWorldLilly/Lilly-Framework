@@ -50,8 +50,9 @@ namespace Lilly.Framework.UI
     /// <summary>
     /// Registers additional actions in the in-game menu opened from the main menu button.
     /// The Framework expands the vanilla option column and grows the visible list downward
-    /// up to MaximumVisibleHeight before providing scrolling for overflow. Consumers can
-    /// opt into upward growth with ExpandUpwardForRegisteredButtons.
+    /// up to MaximumVisibleHeight before providing scrolling for overflow. The menu also
+    /// grows upward for registered buttons by default; consumers can disable this with
+    /// ExpandUpwardForRegisteredButtons.
     /// Registration is process-wide and should normally happen during mod initialization.
     /// </summary>
     public static class InGameMenuButtonRegistry
@@ -68,19 +69,19 @@ namespace Lilly.Framework.UI
         private static readonly HashSet<string> MissingTargetWarnings =
             new HashSet<string>(StringComparer.Ordinal);
         private static long nextSequence;
-        private static float columnWidth = 230f;
+        private static float columnWidth = 280f;
         private static float vanillaButtonHeightScale = 0.85f;
         private static float registeredButtonHeight = 30f;
         private static float optionSpacing = 5f;
         private static float maximumVisibleHeight = 720f;
-        private static bool expandUpwardForRegisteredButtons;
+        private static bool expandUpwardForRegisteredButtons = true;
         private static float topExpansion = 80f;
 
-        /// <summary>Width in pixels of the in-game menu column. Defaults to 230; vanilla width is 170.</summary>
+        /// <summary>Width in pixels of the in-game menu column. Defaults to 280; the column expands left while preserving its right edge.</summary>
         public static float ColumnWidth
         {
             get => columnWidth;
-            set => columnWidth = IsFinite(value) ? Mathf.Clamp(value, 170f, 420f) : 230f;
+            set => columnWidth = IsFinite(value) ? Mathf.Clamp(value, 170f, 420f) : 280f;
         }
 
         /// <summary>
@@ -121,7 +122,7 @@ namespace Lilly.Framework.UI
 
         /// <summary>
         /// Moves the in-game menu top edge upward by the height of visible registered
-        /// buttons while preserving the original bottom edge. Disabled by default.
+        /// buttons while preserving the original bottom edge. Enabled by default.
         /// </summary>
         public static bool ExpandUpwardForRegisteredButtons
         {
@@ -334,6 +335,25 @@ namespace Lilly.Framework.UI
             }
 
             return visible;
+        }
+
+        internal static float GetRegisteredButtonHeight(string label, float width)
+        {
+            float minimumHeight = RegisteredButtonHeight * VanillaButtonHeightScale;
+            float textWidth = Mathf.Max(40f, width - 16f);
+            float wrappedTextHeight = Text.CalcHeight(label ?? string.Empty, textWidth);
+            return Mathf.Max(minimumHeight, wrappedTextHeight + 10f);
+        }
+
+        internal static float GetVisibleRegisteredButtonsHeight(float width)
+        {
+            float total = 0f;
+            foreach (Registration registration in GetVisibleButtons())
+            {
+                total += GetRegisteredButtonHeight(registration.Button.Label, width);
+                total += OptionSpacing;
+            }
+            return total;
         }
 
         internal static bool IsButtonEnabled(InGameMenuButton button)
