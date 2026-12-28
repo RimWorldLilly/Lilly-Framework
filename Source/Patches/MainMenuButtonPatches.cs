@@ -350,8 +350,13 @@ namespace Lilly.Framework.Patches
                 "SaveAndQuitToOS", "QuitToMainMenu", "QuitToOS"
             };
 
-            return markers.Any(marker =>
-                ContainsLabel(options, marker.Translate().ToString()));
+            foreach (string marker in markers)
+            {
+                if (ContainsLabel(options, marker.Translate().ToString()))
+                    return true;
+            }
+
+            return false;
         }
 
         [HarmonyPriority(Priority.First)]
