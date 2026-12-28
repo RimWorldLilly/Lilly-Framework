@@ -71,7 +71,7 @@ namespace Lilly.Framework.UI
         private static float optionSpacing = 5f;
         private static float topExpansion = 80f;
 
-        /// <summary>Width in pixels of the main-menu button column. The vanilla width is 170.</summary>
+        /// <summary>Width in pixels of the main-menu button column. Defaults to 230; vanilla width is 170.</summary>
         public static float ColumnWidth
         {
             get => columnWidth;
@@ -88,7 +88,7 @@ namespace Lilly.Framework.UI
             set => vanillaButtonHeightScale = IsFinite(value) ? Mathf.Clamp(value, 0.4f, 1f) : 0.67f;
         }
 
-        /// <summary>Height in pixels used to draw registered buttons. Defaults to 22.</summary>
+        /// <summary>Height in pixels used to draw registered buttons. Defaults to 30.</summary>
         public static float RegisteredButtonHeight
         {
             get => registeredButtonHeight;
