@@ -267,7 +267,7 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 ## 12. 게임 중 메뉴 버튼 확장 API
 
 - 게임 플레이 중 메인 메뉴 버튼으로 열리는 저장 / 옵션 / 나가기 메뉴에 버튼을 추가할 때는 `Lilly.Framework.UI.InGameMenuButtonRegistry`를 사용한다. 타이틀 화면은 `MainMenuButtonRegistry`를 사용하며 두 등록부는 서로 독립적이다.
-- Framework가 바닐라 in-game primary option list 삽입, 메뉴 열 너비, 등록 버튼 크기, 옵션 간격, 목록 내용 기반 높이 확장, 최대 표시 높이 및 초과 목록 스크롤을 관리한다. 등록 버튼으로 늘어나는 실제 표시 높이만큼 메뉴 상단을 위로 이동해 기존 하단 정렬을 유지하며, 이동 상한은 `InGameMenuButtonRegistry.TopExpansion`으로 조절한다. 기본값은 열 너비 230px, 바닐라 및 등록 버튼 높이 배율 0.85, 등록 버튼 기준 높이 30px(실제 약 25.5px), 간격 5px, 최대 표시 높이 720px, 상단 확장 상한 80px이다. 바닐라 버튼과 Framework 등록 버튼은 같은 높이 기준을 사용한다.
+- Framework가 바닐라 in-game primary option list 삽입, 메뉴 열 너비, 등록 버튼 크기, 옵션 간격, 목록 내용 기반 높이 확장, 최대 표시 높이 및 초과 목록 스크롤을 관리한다. 메뉴를 위로 이동시키지 않고 화면 아래 가용 공간까지 확장하며, 전체 옵션 높이가 가용 공간 또는 `MaximumVisibleHeight`(기본 720px)를 넘으면 세로 스크롤을 사용한다. 추가 버튼이 하나도 없는 바닐라 메뉴에도 같은 스크롤 처리를 적용한다. 기본값은 열 너비 230px, 바닐라 및 등록 버튼 높이 배율 0.85, 등록 버튼 기준 높이 30px(실제 약 25.5px), 간격 5px, 최대 표시 높이 720px이다. `TopExpansion`은 레이아웃에 영향을 주지 않는 폐기 예정 호환 속성이다.
 - `Register`는 바닐라 옵션 뒤에 추가하고 `RegisterBefore(targetButtonLabel, button)`은 현재 언어의 표시 라벨 앞에 삽입한다. 등록 순서는 낮은 `order` 먼저, 다음은 등록 순서다. 같은 ID는 교체하며 `Unregister`로 제거한다. 대상이 없는 현재 게임 상태에서는 항목을 목록 끝에 보존하고 경고를 한 번 기록한다.
 - `isVisible` / `isEnabled` 콜백은 GUI 중 반복 실행되므로 빠르고 부작용 없이 작성한다. 버튼 action에서 창을 열거나 작업을 예약하고, GUI 그리기 중 무거운 처리를 하지 않는다.
 - 다른 모드가 `MainMenuDrawer` / `OptionListingUtility` 기본 렌더러를 교체한다면 최종 게임 중 메뉴 옵션 목록을 그리기 직전에 `InGameMenuButtonRegistry.InsertRegisteredButtons(options)`를 호출한다. 타이틀 메뉴, 설정 창, 언어 선택 목록에는 호출하지 않는다. 사용자 지정 렌더러는 공개 레이아웃 속성을 이용해 자체 너비·스크롤을 관리한다.
