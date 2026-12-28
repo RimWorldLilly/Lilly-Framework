@@ -104,12 +104,11 @@ namespace Lilly.Framework.Patches
                     rect.width += addedWidth;
                 }
 
-                // Use the upper area freed by the shorter buttons. Keep the bottom edge
-                // in place so the menu remains aligned with the title-screen artwork.
+                // Keep the menu's top edge in place and use available space below it.
+                // The list itself scrolls if its content exceeds this expanded viewport.
                 float extraHeight = Mathf.Min(
-                    MainMenuButtonRegistry.TopExpansion,
-                    Mathf.Max(0f, rect.y - 20f));
-                rect.y -= extraHeight;
+                    MainMenuButtonRegistry.BottomExpansion,
+                    Mathf.Max(0f, Verse.UI.screenHeight - rect.yMax - 20f));
                 rect.height += extraHeight;
             }
             else if (Current.ProgramState == ProgramState.Playing
