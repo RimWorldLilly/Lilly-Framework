@@ -66,10 +66,10 @@ namespace Lilly.Framework.UI
             new List<MainMenuButtonRegistration>();
         private static long nextSequence;
         private static float columnWidth = 230f;
-        private static float vanillaButtonHeightScale = 0.67f;
+        private static float vanillaButtonHeightScale = 0.85f;
         private static float registeredButtonHeight = 30f;
         private static float optionSpacing = 5f;
-        private static float topExpansion = 80f;
+        private static float bottomExpansion = 110f;
 
         /// <summary>Width in pixels of the main-menu button column. Defaults to 230; vanilla width is 170.</summary>
         public static float ColumnWidth
@@ -79,13 +79,14 @@ namespace Lilly.Framework.UI
         }
 
         /// <summary>
-        /// Height multiplier applied to vanilla ListableOption buttons in the main-menu column.
-        /// The default 0.67 value reduces their height to approximately two thirds.
+        /// Height multiplier applied to vanilla ListableOption buttons in the title-menu column.
+        /// The default 0.85 value gives a modest reduction without making buttons unusually small.
+        /// Registered buttons use a matching fixed height.
         /// </summary>
         public static float VanillaButtonHeightScale
         {
             get => vanillaButtonHeightScale;
-            set => vanillaButtonHeightScale = IsFinite(value) ? Mathf.Clamp(value, 0.4f, 1f) : 0.67f;
+            set => vanillaButtonHeightScale = IsFinite(value) ? Mathf.Clamp(value, 0.6f, 1f) : 0.85f;
         }
 
         /// <summary>Height in pixels used to draw registered buttons. Defaults to 30.</summary>
@@ -102,11 +103,25 @@ namespace Lilly.Framework.UI
             set => optionSpacing = IsFinite(value) ? Mathf.Clamp(value, 0f, 24f) : 5f;
         }
 
-        /// <summary>Maximum number of pixels by which the title-menu column grows upward. Defaults to 80.</summary>
+        /// <summary>
+        /// Maximum additional height added below the title-menu controls. Defaults to 110 px.
+        /// The actual expansion is clamped to the space available above the screen bottom.
+        /// </summary>
+        public static float BottomExpansion
+        {
+            get => bottomExpansion;
+            set => bottomExpansion = IsFinite(value) ? Mathf.Clamp(value, 0f, 300f) : 110f;
+        }
+
+        /// <summary>
+        /// Legacy property retained for source and binary compatibility.
+        /// Its value now controls downward expansion; the title menu no longer grows upward.
+        /// </summary>
+        [Obsolete("Use BottomExpansion. The title-menu layout now expands downward.")]
         public static float TopExpansion
         {
-            get => topExpansion;
-            set => topExpansion = IsFinite(value) ? Mathf.Clamp(value, 0f, 200f) : 80f;
+            get => BottomExpansion;
+            set => BottomExpansion = value;
         }
 
         /// <summary>
