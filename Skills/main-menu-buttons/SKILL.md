@@ -87,7 +87,7 @@ The Framework cannot force a third-party renderer to display an entry if that re
 Defaults:
 
 - Primary column width: 230 px (vanilla baseline: 170 px).
-- Downward expansion: up to 110 px, clamped to available space below the original menu rect. The menu top edge stays in place.
+- Initial downward expansion: up to 110 px. When the full option list needs more room, the viewport grows into remaining screen space; if the content still exceeds available screen height, it scrolls. The menu top edge stays in place.
 - Vanilla button height scale: 0.85.
 - Registered button base height: 30 px; the same 0.85 scale is applied to it and vanilla options, so the rendered height is about 25.5 px.
 - Option spacing: 5 px.
