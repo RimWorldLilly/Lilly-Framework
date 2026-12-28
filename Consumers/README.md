@@ -10,6 +10,7 @@
 |---|---|---|
 | [Lilly-Clothes](https://github.com/RimWorldLilly/Lilly-Clothes) | `Lilly.Clothes` | EquipmentSettingsPresetHostBase, EquipmentSettingsWindow, EquipmentPresetLibrary 및 프로필·템플릿 모델, EquipmentSettingsApplier |
 | [Lilly-Random-Apparel](https://github.com/RimWorldLilly/Lilly-Random-Apparel) | `Lilly.RandomApparel` | EquipmentSettingsPresetHostBase, 창 생명주기·작업대·TargetPicker 확장 인터페이스, 사용자 정의 탭, EquipmentPresetLibrary 및 스탯·작업대 모델 |
+| [Lilly Mod Manager](https://github.com/RimWorldLilly/Lilly-Mod-Manager) | `Lilly.ModManager` | MainMenuButtonRegistry (in progress) |
 | [Colony Manager Redux](https://github.com/RimWorldLilly/colony-manager-redux) | `Lilly.ColonyManagerRedux` | ModCategoryTreeDrawer, ModCategoryTreeFactory, ModCategoryTreeState, DefIdentity, DefSelectionUtility |
 
 위 모드들은 프로젝트에서 `Lilly.Framework.dll`을 참조하고 `About/About.xml`에서 `Lilly.Framework`를 필수 의존성으로 선언합니다. 세부 API 멤버와 호출 소스 경로는 각각의 JSON 파일을 확인합니다. Colony Manager Redux는 생산 예약 리소스와 개별 작업 재료 예약 선택창에서 Framework의 모드 / 계층 카테고리 / 항목 탐색기를 사용합니다.
