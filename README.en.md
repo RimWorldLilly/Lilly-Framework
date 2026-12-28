@@ -72,6 +72,42 @@ public sealed class MyMod : Mod
 
 In-game verification should cover vanilla button order, options added by other mods, multiple registrations targeting one option, button actions, scrolling, and combinations with other title-menu renderers. A successful CI build is not proof of in-game UI compatibility.
 
+## In-game menu button extension API
+
+`Lilly.Framework.UI.InGameMenuButtonRegistry` adds consumer-mod buttons to the menu opened from the in-game Main Menu button while a game is running (Save, Options, return-to-menu actions, and related entries). It is independent from the title-screen `MainMenuButtonRegistry`. The Framework merges registrations into the vanilla option list, expands the menu column and visible list height, and provides scrolling when the available space is exceeded.
+
+- The default menu column width is 230 px, wider than the vanilla 170 px while preserving its right edge.
+- Registered buttons are 30 px high with 5 px between options. Vanilla option heights are unchanged by default.
+- The visible list grows to its content height up to `MaximumVisibleHeight` (720 px by default) and the available screen area. Longer lists use the Framework scroll view.
+- `Register` appends after vanilla options; `RegisterBefore` inserts before the first option whose displayed label matches the target.
+- Registering the same ID replaces the previous entry; `Unregister(id)` removes it. A missing target is appended and logged once.
+- Visibility and enabled predicates can be called repeatedly during GUI drawing, so keep them fast and side-effect-free.
+
+Example:
+
+```csharp
+using Lilly.Framework.UI;
+using Verse;
+
+public sealed class MyMod : Mod
+{
+    public MyMod(ModContentPack content) : base(content)
+    {
+        InGameMenuButtonRegistry.RegisterBefore(
+            "Options".Translate().ToString(),
+            id: "MyMod.OpenDashboard",
+            label: "My Mod",
+            action: () => Find.WindowStack.Add(new MyModDashboardWindow()),
+            tooltip: "Open the My Mod dashboard.",
+            order: 100);
+    }
+}
+```
+
+A mod that replaces the vanilla in-game menu renderer must call `InGameMenuButtonRegistry.InsertRegisteredButtons(options)` after building its final option list and immediately before drawing it. Call this only for the actual in-game primary menu list, not title-screen, settings, or language-selector lists. Custom renderers own their column width and scrolling layout.
+
+RimWorld 1.7 runtime verification should cover preservation of vanilla Save / Options / exit actions, merging of options from other mods, insertion order, menu expansion, scrolling, button actions, and interactions with other `MainMenuDrawer` patches. CI compilation alone is not in-game UI verification.
+
 ## Reusable mod and hierarchical category picker
 
 `Lilly.Framework.UI.ModCategoryTreeDrawer` is reusable outside EquipmentSettingsWindow, including Mod Options, in-game Windows, preset editors, recipe selectors and stat selectors. Its standard layout contains mod / hierarchical category / item columns. Category branches use vanilla-style Reveal / Collapse disclosure arrows. Selecting a parent category includes all descendant items regardless of whether its branch is expanded.
