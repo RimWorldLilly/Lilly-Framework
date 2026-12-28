@@ -6,7 +6,7 @@
   "status": "active",
   "framework": {
     "packageId": "Lilly.Framework",
-    "lastVerifiedVersion": "1.1.250"
+    "lastVerifiedVersion": "1.1.268"
   },
   "apis": [
     {
@@ -38,5 +38,5 @@
     "runtime": "not-run",
     "lastChecked": "2026-12-28"
   },
-  "notes": "The main branch registers Mod Manager immediately before the first vanilla Save option through InGameMenuButtonRegistry and opts into ExpandUpwardForRegisteredButtons. The Framework owns the shared menu button column, upward expansion and overflow scrolling. Framework build/runtime status is tracked separately."
+  "notes": "The main branch registers Mod Manager immediately before the first vanilla Save option through InGameMenuButtonRegistry and opts into ExpandUpwardForRegisteredButtons. The Framework shifts the menu top upward by the total displayed registered-row height while preserving the original bottom edge, and owns overflow scrolling. Framework 1.1.268 build passed; in-game UI testing remains pending."
 }
