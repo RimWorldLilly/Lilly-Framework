@@ -68,7 +68,7 @@ namespace Lilly.Framework.UI
             new HashSet<string>(StringComparer.Ordinal);
         private static long nextSequence;
         private static float columnWidth = 230f;
-        private static float vanillaButtonHeightScale = 1f;
+        private static float vanillaButtonHeightScale = 0.85f;
         private static float registeredButtonHeight = 30f;
         private static float optionSpacing = 5f;
         private static float maximumVisibleHeight = 720f;
@@ -80,11 +80,14 @@ namespace Lilly.Framework.UI
             set => columnWidth = IsFinite(value) ? Mathf.Clamp(value, 170f, 420f) : 230f;
         }
 
-        /// <summary>Height multiplier for vanilla options in the in-game menu. Defaults to 1.</summary>
+        /// <summary>
+        /// Height multiplier for vanilla options in the in-game menu.
+        /// The default 0.85 value keeps vanilla and Framework buttons compact and consistent.
+        /// </summary>
         public static float VanillaButtonHeightScale
         {
             get => vanillaButtonHeightScale;
-            set => vanillaButtonHeightScale = IsFinite(value) ? Mathf.Clamp(value, 0.5f, 1.25f) : 1f;
+            set => vanillaButtonHeightScale = IsFinite(value) ? Mathf.Clamp(value, 0.6f, 1f) : 0.85f;
         }
 
         /// <summary>Height in pixels for Framework-registered buttons. Defaults to 30.</summary>
