@@ -470,13 +470,13 @@ namespace Lilly.Framework.Patches
             // Grow the visible menu to the measured content height while screen
             // space remains. Only cap and scroll when the list would exceed the
             // configured maximum or the available height below the menu's top edge.
-            float availableScreenHeight = Mathf.Max(
+            float availableInGameScreenHeight = Mathf.Max(
                 0f, Verse.UI.screenHeight - rect.y - 20f);
             float viewportHeight = Mathf.Min(
                 contentHeightInGame,
                 Mathf.Min(
                     InGameMenuButtonRegistry.MaximumVisibleHeight,
-                    availableScreenHeight));
+                    availableInGameScreenHeight));
 
             Rect inGameViewport = new Rect(rect.x, rect.y, columnWidth, viewportHeight);
             var inGameViewRect = new Rect(0f, 0f, viewWidthInGame, contentHeightInGame);
