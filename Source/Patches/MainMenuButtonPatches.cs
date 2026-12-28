@@ -87,7 +87,7 @@ namespace Lilly.Framework.Patches
 
             columnWidthConstantFound = replaced;
             if (!replaced)
-                Log.Warning("[Lilly Framework] Could not locate the vanilla 170px main-menu column width. The title-menu width adjustment may be incomplete for this game build.");
+                Log.Warning("[Lilly Framework] Could not locate the vanilla 170px main-menu column width. The main-menu width adjustment may be incomplete for this game build.");
         }
 
         private static void Prefix(ref Rect rect)
