@@ -3,7 +3,7 @@
   "displayName": "Lilly Pawn Editor",
   "packageId": "Lilly.PawnEditor",
   "repository": "https://github.com/RimWorldLilly/Pawn-Editor-Forked",
-  "status": "in-progress",
+  "status": "active",
   "framework": {
     "packageId": "Lilly.Framework",
     "lastVerifiedVersion": "1.1.208"
@@ -22,9 +22,9 @@
     }
   ],
   "verification": {
-    "build": "not-run",
+    "build": "passed",
     "runtime": "not-run",
     "lastChecked": "2026-12-28"
   },
-  "notes": "Integration is in progress on feature/framework-main-menu-integration. Pawn Editor's title-menu rendering is being replaced by the shared Framework registration API to avoid two mods independently replacing OptionListingUtility.DrawOptionListing."
+  "notes": "Merged in Pawn-Editor-Forked PR #8. Pawn Editor now registers its standalone title-screen action through the shared MainMenuButtonRegistry and no longer patches MainMenuDrawer.DoMainMenuControls or OptionListingUtility.DrawOptionListing. The main-branch RimWorld 1.7 Release build and runtime DLL publication succeeded; in-game button visibility, order, click and scrolling remain to be verified."
 }
