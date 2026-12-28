@@ -14,6 +14,7 @@ namespace Lilly.Framework.Patches
     {
         [ThreadStatic] internal static bool DrawingMainMenu;
         [ThreadStatic] internal static bool DrawingPrimaryList;
+        [ThreadStatic] internal static bool DrawingRegisteredButton;
         [ThreadStatic] internal static int ListingIndex;
 
         internal static Vector2 ScrollPosition;
@@ -150,7 +151,8 @@ namespace Lilly.Framework.Patches
 
         private static void Prefix(ref Rect __0)
         {
-            if (!MainMenuButtonPatchState.DrawingPrimaryList)
+            if (!MainMenuButtonPatchState.DrawingPrimaryList
+                || MainMenuButtonPatchState.DrawingRegisteredButton)
                 return;
 
             __0.height *= MainMenuButtonRegistry.VanillaButtonHeightScale;
@@ -176,8 +178,16 @@ namespace Lilly.Framework.Patches
                 MainMenuButtonRegistry.RegisteredButtonHeight);
 
             bool enabled = MainMenuButtonRegistry.IsButtonEnabled(button);
-            if (Widgets.ButtonText(rect, button.Label, true, true, enabled) && enabled)
-                MainMenuButtonRegistry.Invoke(button);
+            MainMenuButtonPatchState.DrawingRegisteredButton = true;
+            try
+            {
+                if (Widgets.ButtonText(rect, button.Label, true, true, enabled) && enabled)
+                    MainMenuButtonRegistry.Invoke(button);
+            }
+            finally
+            {
+                MainMenuButtonPatchState.DrawingRegisteredButton = false;
+            }
 
             if (!string.IsNullOrWhiteSpace(button.Tooltip))
                 TooltipHandler.TipRegion(rect, button.Tooltip);
