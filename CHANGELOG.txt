@@ -28,6 +28,9 @@ v1.1.192
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
 Unreleased
+- [추가/API] 게임 중 메인 메뉴(InGameMenuButtonRegistry)에 소비 모드 버튼 등록, 표시/활성 조건, 순서 및 해제 API 추가
+- [개선/UI] 게임 중 메뉴 열 너비와 목록 높이를 내용에 맞춰 확장하고 최대 높이 초과 시 공통 스크롤 적용
+- [호환성] 바닐라 게임 중 메뉴 옵션과 타 모드 추가 옵션을 유지하고 사용자 지정 렌더러용 목록 병합 API 제공
 - [추가/TargetPicker] 모드 / ThingCategoryDef / 대상 타일 / BodyPartGroupDef 커버 파츠 4열 탐색을 공통 적용 대상 UI에 추가.
 - [추가/API] 필수 컴포넌트 대상 공급자 IEquipmentSettingsTargetPickerRequiredSelectionProvider를 추가하고, 필수 Def를 항상 선택 상태로 유지.
 - [개선/UI] 대상 타일을 왼쪽 체크박스 + 오른쪽 이름 + Def 아이콘 구성으로 바꾸고, 대상 항목 열에 Framework 공통 전체 / 체크됨 / 체크 안 됨 필터 적용.
