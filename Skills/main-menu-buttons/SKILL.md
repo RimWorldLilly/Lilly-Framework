@@ -89,7 +89,7 @@ Defaults:
 - Primary column width: 230 px (vanilla baseline: 170 px).
 - Downward expansion: up to 110 px, clamped to available space below the original menu rect. The menu top edge stays in place.
 - Vanilla button height scale: 0.85.
-- Registered button height: 30 px, matching the compact vanilla option height.
+- Registered button base height: 30 px; the same 0.85 scale is applied to it and vanilla options, so the rendered height is about 25.5 px.
 - Option spacing: 5 px.
 - The official-links column is shifted to stay beside the expanded primary column.
 - Both vanilla and registered buttons use the same scrollable primary list.
