@@ -69,7 +69,7 @@ public sealed class MyMod : Mod
 
 Use `isVisible` to restrict a button to the appropriate runtime state or game conditions, and `isEnabled` when the button should remain visible but temporarily unavailable. These predicates may be evaluated during GUI drawing, so keep them fast and side-effect-free. Button actions should open a window or schedule longer work instead of performing expensive work during the click callback.
 
-The Framework widens the in-game menu column while preserving its right edge. It also moves the menu's top edge upward by the additional height required by registered buttons, up to `TopExpansion`, while preserving the original bottom edge. The list height grows to fit visible option content, up to `MaximumVisibleHeight` and the available screen area. If more room is required, the Framework-owned scroll view makes all entries reachable. The title menu's `MainMenuButtonRegistry` settings are independent and do not affect this layout.
+The Framework widens the in-game menu column while preserving its right edge. It keeps the menu at its original vertical position and grows the visible list downward into available screen space, up to `MaximumVisibleHeight`. When the total vanilla and registered option height exceeds that space, a vertical scroll view makes every entry reachable. This bounded scroll layout also applies when no consumer button is registered. `TopExpansion` is retained only as an obsolete compatibility property and no longer changes layout. The title menu's `MainMenuButtonRegistry` settings are independent and do not affect this layout.
 
 ## Other mods that replace the in-game menu renderer
 
@@ -91,6 +91,7 @@ Test in RimWorld 1.7:
 3. Confirm the column expands without overlapping neighboring UI and the visible list height grows as buttons are added.
 4. Add enough buttons to exceed `MaximumVisibleHeight`; verify every button remains reachable by scrolling.
 5. Verify button actions, tooltips, `isVisible`, `isEnabled`, unregister, and same-ID replacement.
-6. Test with other mods that append options or patch `MainMenuDrawer.DoMainMenuControls` / `OptionListingUtility.DrawOptionListing`.
+6. Test overflow scrolling with only vanilla options and with many registered buttons; verify the menu never exceeds screen bounds and no entry becomes unreachable.
+7. Test with other mods that append options or patch `MainMenuDrawer.DoMainMenuControls` / `OptionListingUtility.DrawOptionListing`.
 
 A successful Release build does not prove in-game UI compatibility. Record compile, game load, layout, and interaction verification separately.
