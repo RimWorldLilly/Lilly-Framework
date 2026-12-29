@@ -93,7 +93,8 @@ namespace Lilly.Framework.Patches
             // RegisterBefore entries need real space above the vanilla Save row.
             // Allocate that space on the parent window, not by moving a local GUI Rect.
             if (InGameMenuButtonRegistry.ExpandUpwardForRegisteredButtons)
-                __result.y += InGameMenuButtonRegistry.GetVisibleRegisteredButtonsHeight();
+                __result.y += InGameMenuButtonRegistry.GetVisibleRegisteredButtonsHeight(
+                    effectiveColumnWidth);
         }
     }
 
@@ -608,16 +609,18 @@ namespace Lilly.Framework.Patches
                 if (option == null)
                     continue;
 
-                if (option is RegisteredInGameMenuListableOption)
+                RegisteredInGameMenuListableOption registeredOption =
+                    option as RegisteredInGameMenuListableOption;
+                if (registeredOption != null)
                 {
-                    contentHeightInGame += InGameMenuButtonRegistry.GetRegisteredButtonHeight();
+                    contentHeightInGame += registeredOption.GetDrawHeight(viewWidthInGame);
                 }
                 else
                 {
                     float labelHeight = Text.CalcHeight(option.label ?? string.Empty, viewWidthInGame);
                     float naturalHeight = Mathf.Max(option.minHeight, labelHeight);
-                    contentHeightInGame += naturalHeight
-                        * InGameMenuButtonRegistry.VanillaButtonHeightScale;
+                    contentHeightInGame += InGameMenuButtonRegistry.ScaleVanillaButtonHeight(
+                        naturalHeight);
                 }
 
                 contentHeightInGame += InGameMenuButtonRegistry.OptionSpacing;
@@ -672,13 +675,16 @@ namespace Lilly.Framework.Patches
     {
         private static void Postfix(ref float __result)
         {
-            if (MainMenuButtonPatchState.DrawingPrimaryList)
+            if (!MainMenuButtonPatchState.DrawingPrimaryList)
+                return;
+
+            if (MainMenuButtonPatchState.DrawingInGameMenuPrimaryList)
             {
-                float scale = MainMenuButtonPatchState.DrawingInGameMenuPrimaryList
-                    ? InGameMenuButtonRegistry.VanillaButtonHeightScale
-                    : MainMenuButtonRegistry.VanillaButtonHeightScale;
-                __result *= scale;
+                __result = InGameMenuButtonRegistry.ScaleVanillaButtonHeight(__result);
+                return;
             }
+
+            __result *= MainMenuButtonRegistry.VanillaButtonHeightScale;
         }
     }
 
@@ -709,10 +715,13 @@ namespace Lilly.Framework.Patches
                 || MainMenuButtonPatchState.DrawingRegisteredButton)
                 return;
 
-            float scale = MainMenuButtonPatchState.DrawingInGameMenuPrimaryList
-                ? InGameMenuButtonRegistry.VanillaButtonHeightScale
-                : MainMenuButtonRegistry.VanillaButtonHeightScale;
-            __0.height *= scale;
+            if (MainMenuButtonPatchState.DrawingInGameMenuPrimaryList)
+            {
+                __0.height = InGameMenuButtonRegistry.ScaleVanillaButtonHeight(__0.height);
+                return;
+            }
+
+            __0.height *= MainMenuButtonRegistry.VanillaButtonHeightScale;
         }
     }
 
@@ -728,9 +737,14 @@ namespace Lilly.Framework.Patches
             this.button = button;
         }
 
+        internal float GetDrawHeight(float width)
+        {
+            return InGameMenuButtonRegistry.GetRegisteredButtonHeight(button.Label, width);
+        }
+
         public override float DrawOption(Vector2 pos, float width)
         {
-            float height = InGameMenuButtonRegistry.GetRegisteredButtonHeight();
+            float height = GetDrawHeight(width);
             var rect = new Rect(pos.x, pos.y, width, height);
             bool enabled = InGameMenuButtonRegistry.IsButtonEnabled(button);
 

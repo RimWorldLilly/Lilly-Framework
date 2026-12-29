@@ -397,21 +397,34 @@ namespace Lilly.Framework.UI
         }
 
         /// <summary>
-        /// Returns the shared registered-row height. The in-game menu widens to fit
-        /// registered labels, so label length does not change individual button height.
-        /// This matches vanilla ListableOption's minimum row height and scale.
+        /// Applies the exact height scale used by both the vanilla button Rect and its
+        /// ListableOption row advance.
         /// </summary>
-        internal static float GetRegisteredButtonHeight()
+        internal static float ScaleVanillaButtonHeight(float naturalHeight)
         {
-            return RegisteredButtonHeight * VanillaButtonHeightScale;
+            return Mathf.Max(0f, naturalHeight) * VanillaButtonHeightScale;
         }
 
-        internal static float GetVisibleRegisteredButtonsHeight()
+        /// <summary>
+        /// Measures a registered row with the same minimum-height and wrapped-label
+        /// calculation used by vanilla ListableOption.DrawOption, then applies the
+        /// shared scale once. The same method is used for drawing, scroll content
+        /// measurement, and parent-window height reservation.
+        /// </summary>
+        internal static float GetRegisteredButtonHeight(string label, float width)
         {
+            float labelHeight = Text.CalcHeight(label ?? string.Empty, width);
+            float naturalHeight = Mathf.Max(RegisteredButtonHeight, labelHeight);
+            return ScaleVanillaButtonHeight(naturalHeight);
+        }
+
+        internal static float GetVisibleRegisteredButtonsHeight(float columnWidth)
+        {
+            float rowWidth = Mathf.Max(0f, columnWidth - ScrollbarWidth);
             float total = 0f;
             foreach (Registration registration in GetVisibleButtons())
             {
-                total += GetRegisteredButtonHeight();
+                total += GetRegisteredButtonHeight(registration.Button.Label, rowWidth);
                 total += OptionSpacing;
             }
             return total;
