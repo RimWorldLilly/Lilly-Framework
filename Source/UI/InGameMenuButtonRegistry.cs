@@ -49,10 +49,12 @@ namespace Lilly.Framework.UI
 
     /// <summary>
     /// Registers additional actions in the in-game menu opened from the main menu button.
-    /// The Framework expands the vanilla option column and grows the visible list downward
-    /// up to MaximumVisibleHeight before providing scrolling for overflow. The menu also
-    /// grows upward for registered buttons by default; consumers can disable this with
-    /// ExpandUpwardForRegisteredButtons.
+    /// The Framework resizes the actual right-anchored MainTabWindow_Menu window to
+    /// provide additional vertical room and enough horizontal space for the option column.
+    /// The window grows upward/left while preserving its bottom/right edges. The visible
+    /// option list uses the available parent-window area up to MaximumVisibleHeight, then
+    /// scrolls. ExpandUpwardForRegisteredButtons allocates extra parent-window height for
+    /// buttons inserted before vanilla entries.
     /// Registration is process-wide and should normally happen during mod initialization.
     /// </summary>
     public static class InGameMenuButtonRegistry
@@ -124,8 +126,8 @@ namespace Lilly.Framework.UI
         }
 
         /// <summary>
-        /// Moves the in-game menu top edge upward by the height of visible registered
-        /// buttons while preserving the original bottom edge. Enabled by default.
+        /// Reserves additional height in the actual right-anchored menu window for visible
+        /// registered buttons, preserving the window's bottom edge. Enabled by default.
         /// </summary>
         public static bool ExpandUpwardForRegisteredButtons
         {
@@ -135,7 +137,8 @@ namespace Lilly.Framework.UI
 
         /// <summary>
         /// Maximum visible height in pixels for the in-game menu option list.
-        /// The list grows to its content height up to this limit, then scrolls. Defaults to 720.
+        /// The actual parent window grows to provide room up to the screen limit; the list
+        /// uses at most this height and scrolls when its content exceeds it. Defaults to 720.
         /// </summary>
         public static float MaximumVisibleHeight
         {

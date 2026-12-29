@@ -58,13 +58,51 @@ namespace Lilly.Framework.Patches
     }
 
     [HarmonyPatch]
+    internal static class InGameMenuWindowSizePatch
+    {
+        private const float BaseInGameMenuColumnWidth = 280f;
+        private const float AdditionalInGameMenuHeight = 120f;
+
+        private static MethodBase TargetMethod()
+        {
+            return AccessTools.PropertyGetter(
+                typeof(MainTabWindow_Menu),
+                nameof(MainTabWindow_Menu.RequestedTabSize));
+        }
+
+        private static void Postfix(ref Vector2 __result)
+        {
+            if (Current.ProgramState != ProgramState.Playing)
+                return;
+
+            // MainTabWindow_Menu is anchored to the bottom-right. Increasing its
+            // RequestedTabSize therefore grows the real window upward and to the left.
+            __result.y += AdditionalInGameMenuHeight;
+
+            List<InGameMenuButtonRegistry.Registration> visibleButtons =
+                InGameMenuButtonRegistry.GetVisibleButtons();
+            if (visibleButtons.Count == 0)
+                return;
+
+            float effectiveColumnWidth =
+                InGameMenuButtonRegistry.GetEffectiveColumnWidth(visibleButtons);
+            __result.x += Mathf.Max(
+                0f,
+                effectiveColumnWidth - BaseInGameMenuColumnWidth);
+
+            // RegisterBefore entries need real space above the vanilla Save row.
+            // Allocate that space on the parent window, not by moving a local GUI Rect.
+            if (InGameMenuButtonRegistry.ExpandUpwardForRegisteredButtons)
+                __result.y += InGameMenuButtonRegistry.GetVisibleRegisteredButtonsHeight();
+        }
+    }
+
+    [HarmonyPatch]
     internal static class MainMenuDrawerLayoutPatch
     {
         // Used by the layout calculation in this patch; keep it local because the
         // option-list patch's constant is private to its own class.
         private const float ScrollbarWidth = 16f;
-        private const float MenuScreenMargin = 20f;
-        private const float AdditionalInGameMenuTopExpansion = 120f;
 
         private static MethodBase TargetMethod()
         {
@@ -136,67 +174,18 @@ namespace Lilly.Framework.Patches
             }
             else if (Current.ProgramState == ProgramState.Playing)
             {
-                if (MainMenuButtonPatchState.HasVisibleInGameMenuButtons)
-                {
-                    float addedWidth = MainMenuButtonPatchState.InGameMenuColumnWidth - 170f;
-                    if (addedWidth > 0f)
-                    {
-                        // Widen to the left without allowing the outer menu group to
-                        // cross the screen edge. The actual usable width is also passed
-                        // to OptionListingUtility through GetCurrentColumnWidth().
-                        float availableLeft = Mathf.Max(0f, rect.x - MenuScreenMargin);
-                        addedWidth = Mathf.Min(addedWidth, availableLeft);
-                        rect.x -= addedWidth;
-                        rect.width += addedWidth;
-                        MainMenuButtonPatchState.InGameMenuColumnWidth = 170f + addedWidth;
-                    }
-                }
-                else
-                {
+                // In-game Rect coordinates are local to MainTabWindow_Menu's content
+                // area. The parent window has already been resized by
+                // InGameMenuWindowSizePatch; do not treat these local coordinates as
+                // screen coordinates or expand the child group a second time.
+                if (!MainMenuButtonPatchState.HasVisibleInGameMenuButtons)
                     MainMenuButtonPatchState.InGameMenuColumnWidth = 170f;
-                }
-
-                // Bound the outer GUI group itself, not only the inner scroll viewport.
-                // Otherwise scrolling can work while the group still extends beyond
-                // the visible screen and clips/positions the menu incorrectly.
-                float screenBottom = Mathf.Max(
-                    MenuScreenMargin,
-                    Verse.UI.screenHeight - MenuScreenMargin);
-                float boundedTop = Mathf.Clamp(
-                    rect.y,
-                    MenuScreenMargin,
-                    screenBottom);
-                float boundedBottom = Mathf.Clamp(
-                    rect.yMax,
-                    boundedTop,
-                    screenBottom);
-
-                float registeredTopExpansion = 0f;
-                if (InGameMenuButtonRegistry.ExpandUpwardForRegisteredButtons
-                    && MainMenuButtonPatchState.HasVisibleInGameMenuButtons)
-                {
-                    // Preserve room above the vanilla first row for buttons inserted
-                    // before Save, while keeping the original bottom edge.
-                    registeredTopExpansion =
-                        InGameMenuButtonRegistry.GetVisibleRegisteredButtonsHeight();
-                }
-
-                float requestedTopExpansion =
-                    AdditionalInGameMenuTopExpansion + registeredTopExpansion;
-                float availableTopExpansion = Mathf.Max(
-                    0f,
-                    boundedTop - MenuScreenMargin);
-                float actualTopExpansion = Mathf.Min(
-                    requestedTopExpansion,
-                    availableTopExpansion);
-
-                rect.y = boundedTop - actualTopExpansion;
-                rect.height = Mathf.Max(0f, boundedBottom - rect.y);
             }
 
-            // DoMainMenuControls receives a screen-space Rect, then starts a GUI group.
-            // All nested OptionListingUtility rectangles are local to that group.
-            MainMenuButtonPatchState.MainMenuScreenTop = rect.y;
+            // The title-screen Rect is screen-space; the in-game menu Rect is local to
+            // its right-anchored MainTabWindow_Menu parent.
+            MainMenuButtonPatchState.MainMenuScreenTop =
+                Current.ProgramState == ProgramState.Playing ? 0f : rect.y;
             MainMenuButtonPatchState.MainMenuGroupHeight = rect.height;
         }
 
@@ -251,11 +240,18 @@ namespace Lilly.Framework.Patches
 
         private static float AvailableViewportHeight(float localTop)
         {
+            float parentGroupAvailable = Mathf.Max(
+                0f, MainMenuButtonPatchState.MainMenuGroupHeight - localTop);
+
+            // The in-game menu is clipped by its actual MainTabWindow_Menu parent.
+            // Its height is screen-clamped by MainTabWindow.InitialSize, so local
+            // parent bounds are the authoritative viewport limit here.
+            if (Current.ProgramState == ProgramState.Playing)
+                return parentGroupAvailable;
+
             float absoluteTop = MainMenuButtonPatchState.MainMenuScreenTop + localTop;
             float screenAvailable = Mathf.Max(
                 0f, Verse.UI.screenHeight - absoluteTop - 20f);
-            float parentGroupAvailable = Mathf.Max(
-                0f, MainMenuButtonPatchState.MainMenuGroupHeight - localTop);
             return Mathf.Min(screenAvailable, parentGroupAvailable);
         }
 
