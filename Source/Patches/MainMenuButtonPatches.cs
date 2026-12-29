@@ -63,6 +63,8 @@ namespace Lilly.Framework.Patches
         // Used by the layout calculation in this patch; keep it local because the
         // option-list patch's constant is private to its own class.
         private const float ScrollbarWidth = 16f;
+        private const float MenuScreenMargin = 20f;
+        private const float AdditionalInGameMenuTopExpansion = 120f;
 
         private static MethodBase TargetMethod()
         {
@@ -132,31 +134,64 @@ namespace Lilly.Framework.Patches
                     Mathf.Max(0f, Verse.UI.screenHeight - rect.yMax - 20f));
                 rect.height += extraHeight;
             }
-            else if (Current.ProgramState == ProgramState.Playing
-                && MainMenuButtonPatchState.HasVisibleInGameMenuButtons)
+            else if (Current.ProgramState == ProgramState.Playing)
             {
-                float addedWidth = MainMenuButtonPatchState.InGameMenuColumnWidth - 170f;
-                if (addedWidth > 0f)
+                if (MainMenuButtonPatchState.HasVisibleInGameMenuButtons)
                 {
-                    // Keep the in-game menu's right edge fixed while widening it.
-                    rect.x -= addedWidth;
-                    rect.width += addedWidth;
+                    float addedWidth = MainMenuButtonPatchState.InGameMenuColumnWidth - 170f;
+                    if (addedWidth > 0f)
+                    {
+                        // Widen to the left without allowing the outer menu group to
+                        // cross the screen edge. The actual usable width is also passed
+                        // to OptionListingUtility through GetCurrentColumnWidth().
+                        float availableLeft = Mathf.Max(0f, rect.x - MenuScreenMargin);
+                        addedWidth = Mathf.Min(addedWidth, availableLeft);
+                        rect.x -= addedWidth;
+                        rect.width += addedWidth;
+                        MainMenuButtonPatchState.InGameMenuColumnWidth = 170f + addedWidth;
+                    }
+                }
+                else
+                {
+                    MainMenuButtonPatchState.InGameMenuColumnWidth = 170f;
                 }
 
-                if (InGameMenuButtonRegistry.ExpandUpwardForRegisteredButtons)
+                // Bound the outer GUI group itself, not only the inner scroll viewport.
+                // Otherwise scrolling can work while the group still extends beyond
+                // the visible screen and clips/positions the menu incorrectly.
+                float screenBottom = Mathf.Max(
+                    MenuScreenMargin,
+                    Verse.UI.screenHeight - MenuScreenMargin);
+                float boundedTop = Mathf.Clamp(
+                    rect.y,
+                    MenuScreenMargin,
+                    screenBottom);
+                float boundedBottom = Mathf.Clamp(
+                    rect.yMax,
+                    boundedTop,
+                    screenBottom);
+
+                float registeredTopExpansion = 0f;
+                if (InGameMenuButtonRegistry.ExpandUpwardForRegisteredButtons
+                    && MainMenuButtonPatchState.HasVisibleInGameMenuButtons)
                 {
-                    // Shift the complete shared menu upward by the exact height added
-                    // by registered entries. This puts a button registered before Save
-                    // above the original first row without moving the original bottom edge.
-                    float addedRegisteredHeight =
+                    // Preserve room above the vanilla first row for buttons inserted
+                    // before Save, while keeping the original bottom edge.
+                    registeredTopExpansion =
                         InGameMenuButtonRegistry.GetVisibleRegisteredButtonsHeight();
-                    float upwardSpace = Mathf.Min(
-                        addedRegisteredHeight,
-                        Mathf.Max(0f, rect.y - 20f));
-                    rect.y -= upwardSpace;
-                    rect.height += upwardSpace;
                 }
-                // With the option disabled, retain the normal downward-growth behavior.
+
+                float requestedTopExpansion =
+                    AdditionalInGameMenuTopExpansion + registeredTopExpansion;
+                float availableTopExpansion = Mathf.Max(
+                    0f,
+                    boundedTop - MenuScreenMargin);
+                float actualTopExpansion = Mathf.Min(
+                    requestedTopExpansion,
+                    availableTopExpansion);
+
+                rect.y = boundedTop - actualTopExpansion;
+                rect.height = Mathf.Max(0f, boundedBottom - rect.y);
             }
 
             // DoMainMenuControls receives a screen-space Rect, then starts a GUI group.
