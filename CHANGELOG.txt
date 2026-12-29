@@ -32,6 +32,7 @@ v1.1.284
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
 Unreleased
+- [수정/UI] 바닐라 ListableOption.DrawOption의 높이 계산 자체를 교체해 게임 중 바닐라 버튼과 Framework 추가 버튼이 추가 버튼 기준 고정 높이를 공유하도록 수정. 동일한 높이가 버튼 Rect, 반환 행 높이, 스크롤 콘텐츠 및 부모 창 확장에 사용되며 ButtonText 오버로드 의존 패치를 제거.
 - [수정/UI] 게임 중 메뉴의 바닐라 행과 Framework 추가 행이 서로 다른 높이 계산을 사용하던 문제 수정. 두 경로가 동일한 최소 높이·줄바꿈 측정·배율 함수를 사용하며, 그 값을 버튼 Rect·행 이동·스크롤 콘텐츠·부모 창 확장에 공통 적용.
 - [수정/UI] 바닐라 메뉴 버튼 높이 배율 패치가 Widgets.ButtonText의 위임 오버로드와 최종 렌더링 오버로드에 중복 적용되던 문제 수정. 최종 Color 오버로드만 패치해 바닐라 버튼과 Framework 추가 버튼이 동일한 0.85배 높이로 표시되도록 통일. 타이틀 메뉴와 게임 중 메뉴 모두 적용.
 - [추가/API] InGameMenuButtonRegistry.RegisterAfter 및 편의 오버로드 추가. 특정 바닐라 메뉴 항목 바로 다음에 소비 모드 버튼을 삽입할 수 있습니다.

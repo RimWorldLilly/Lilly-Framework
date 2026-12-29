@@ -93,8 +93,7 @@ namespace Lilly.Framework.Patches
             // RegisterBefore entries need real space above the vanilla Save row.
             // Allocate that space on the parent window, not by moving a local GUI Rect.
             if (InGameMenuButtonRegistry.ExpandUpwardForRegisteredButtons)
-                __result.y += InGameMenuButtonRegistry.GetVisibleRegisteredButtonsHeight(
-                    effectiveColumnWidth);
+                __result.y += InGameMenuButtonRegistry.GetVisibleRegisteredButtonsHeight();
         }
     }
 
@@ -617,10 +616,7 @@ namespace Lilly.Framework.Patches
                 }
                 else
                 {
-                    float labelHeight = Text.CalcHeight(option.label ?? string.Empty, viewWidthInGame);
-                    float naturalHeight = Mathf.Max(option.minHeight, labelHeight);
-                    contentHeightInGame += InGameMenuButtonRegistry.ScaleVanillaButtonHeight(
-                        naturalHeight);
+                    contentHeightInGame += InGameMenuButtonRegistry.GetRegisteredButtonHeight();
                 }
 
                 contentHeightInGame += InGameMenuButtonRegistry.OptionSpacing;
@@ -673,55 +669,59 @@ namespace Lilly.Framework.Patches
     [HarmonyPatch(typeof(ListableOption), nameof(ListableOption.DrawOption))]
     internal static class MainMenuVanillaOptionSpacingPatch
     {
-        private static void Postfix(ref float __result)
+        /// <summary>
+        /// Computes the height before vanilla constructs the button Rect. For the
+        /// in-game menu, use exactly the registered-button height so the Rect and
+        /// DrawOption return value are produced from one identical value.
+        /// </summary>
+        internal static float GetMenuOptionHeight(float minimumHeight, float textHeight)
         {
+            float naturalHeight = Mathf.Max(minimumHeight, textHeight);
             if (!MainMenuButtonPatchState.DrawingPrimaryList)
-                return;
+                return naturalHeight;
 
             if (MainMenuButtonPatchState.DrawingInGameMenuPrimaryList)
-            {
-                __result = InGameMenuButtonRegistry.ScaleVanillaButtonHeight(__result);
-                return;
-            }
+                return InGameMenuButtonRegistry.GetRegisteredButtonHeight();
 
-            __result *= MainMenuButtonRegistry.VanillaButtonHeightScale;
+            return naturalHeight * MainMenuButtonRegistry.VanillaButtonHeightScale;
         }
-    }
 
-    [HarmonyPatch]
-    internal static class MainMenuVanillaButtonHeightPatch
-    {
-        private static MethodBase TargetMethod()
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
-            // Patch only the terminal color overload. The five-argument overload
-            // delegates to this overload, so patching both scales vanilla rows twice.
-            return AccessTools.Method(
-                typeof(Widgets),
-                nameof(Widgets.ButtonText),
-                new[]
+            var code = new List<CodeInstruction>(instructions);
+            MethodInfo vanillaMax = AccessTools.Method(
+                typeof(Mathf),
+                nameof(Mathf.Max),
+                new[] { typeof(float), typeof(float) });
+            MethodInfo sharedHeight = AccessTools.Method(
+                typeof(MainMenuVanillaOptionSpacingPatch),
+                nameof(GetMenuOptionHeight));
+
+            int matchCount = 0;
+            int matchIndex = -1;
+            for (int i = 0; i < code.Count; i++)
+            {
+                CodeInstruction instruction = code[i];
+                if (instruction.opcode == OpCodes.Call
+                    && Equals(instruction.operand, vanillaMax))
                 {
-                    typeof(Rect),
-                    typeof(string),
-                    typeof(bool),
-                    typeof(bool),
-                    typeof(Color),
-                    typeof(bool)
-                });
-        }
-
-        private static void Prefix(ref Rect __0)
-        {
-            if (!MainMenuButtonPatchState.DrawingPrimaryList
-                || MainMenuButtonPatchState.DrawingRegisteredButton)
-                return;
-
-            if (MainMenuButtonPatchState.DrawingInGameMenuPrimaryList)
-            {
-                __0.height = InGameMenuButtonRegistry.ScaleVanillaButtonHeight(__0.height);
-                return;
+                    matchCount++;
+                    matchIndex = i;
+                }
             }
 
-            __0.height *= MainMenuButtonRegistry.VanillaButtonHeightScale;
+            if (matchCount != 1)
+            {
+                Log.Error("[Lilly Framework] Could not safely replace the single ListableOption.DrawOption height calculation. Expected one Mathf.Max(float, float) call, found "
+                    + matchCount + ". Vanilla menu button heights were left unchanged.");
+                return code;
+            }
+
+            var replacement = new CodeInstruction(OpCodes.Call, sharedHeight);
+            replacement.labels.AddRange(code[matchIndex].labels);
+            replacement.blocks.AddRange(code[matchIndex].blocks);
+            code[matchIndex] = replacement;
+            return code;
         }
     }
 
@@ -739,7 +739,7 @@ namespace Lilly.Framework.Patches
 
         internal float GetDrawHeight(float width)
         {
-            return InGameMenuButtonRegistry.GetRegisteredButtonHeight(button.Label, width);
+            return InGameMenuButtonRegistry.GetRegisteredButtonHeight();
         }
 
         public override float DrawOption(Vector2 pos, float width)
