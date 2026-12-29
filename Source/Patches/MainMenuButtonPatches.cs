@@ -55,6 +55,10 @@ namespace Lilly.Framework.Patches
     [HarmonyPatch]
     internal static class MainMenuDrawerLayoutPatch
     {
+        // Used by the layout calculation in this patch; keep it local because the
+        // option-list patch's constant is private to its own class.
+        private const float ScrollbarWidth = 16f;
+
         private static MethodBase TargetMethod()
         {
             Type type = AccessTools.TypeByName("RimWorld.MainMenuDrawer");
