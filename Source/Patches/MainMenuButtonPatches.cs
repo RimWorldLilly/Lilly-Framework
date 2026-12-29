@@ -190,6 +190,22 @@ namespace Lilly.Framework.Patches
             return string.IsNullOrWhiteSpace(label) ? null : label.Trim();
         }
 
+        /// <summary>
+        /// Resolves a registered target at draw time, not when the consumer registers it.
+        /// Vanilla ListableOption instances expose their localized display label, so a
+        /// translation key such as "Mods" must be translated using the active language
+        /// immediately before matching. Already-localized labels remain valid as well.
+        /// </summary>
+        private static string ResolveTargetLabel(string targetLabel)
+        {
+            string normalized = NormalizeLabel(targetLabel);
+            if (normalized == null)
+                return null;
+
+            string translated = NormalizeLabel(normalized.Translate().ToString());
+            return translated ?? normalized;
+        }
+
         private static float AvailableViewportHeight(float localTop)
         {
             float absoluteTop = MainMenuButtonPatchState.MainMenuScreenTop + localTop;
@@ -242,14 +258,18 @@ namespace Lilly.Framework.Patches
             string expectedLabel)
         {
             string expected = NormalizeLabel(expectedLabel);
-            if (options == null || expected == null)
+            string resolvedExpected = ResolveTargetLabel(expected);
+            if (options == null || (expected == null && resolvedExpected == null))
                 return false;
 
             foreach (ListableOption option in options)
             {
                 string actual = option == null ? null : NormalizeLabel(option.label);
-                if (actual != null &&
-                    string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
+                if (actual == null)
+                    continue;
+
+                if (string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(actual, resolvedExpected, StringComparison.OrdinalIgnoreCase))
                     return true;
             }
 
@@ -293,7 +313,10 @@ namespace Lilly.Framework.Patches
 
             foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration in registrations)
             {
-                string target = NormalizeLabel(registration.TargetButtonLabel);
+                // Resolve translation keys against the language active now. Registrations
+                // may be created before menu translations are ready or before a language
+                // change; caching the translated label at registration time is unsafe.
+                string target = ResolveTargetLabel(registration.TargetButtonLabel);
                 if (target == null)
                 {
                     appendRegistrations.Add(registration);
@@ -365,10 +388,18 @@ namespace Lilly.Framework.Patches
                     return;
             }
 
+            string originalTarget = NormalizeLabel(registration.TargetButtonLabel);
+            string resolvedTarget = ResolveTargetLabel(originalTarget);
+            string targetDescription = string.Equals(
+                originalTarget, resolvedTarget, StringComparison.Ordinal)
+                    ? "'" + originalTarget + "'"
+                    : "'" + originalTarget + "' (resolved in the active language to '"
+                        + resolvedTarget + "')";
+
             Log.Warning(
-                "[Lilly Framework] Main-menu target label '" +
-                registration.TargetButtonLabel +
-                "' was not found for button '" +
+                "[Lilly Framework] Main-menu target " +
+                targetDescription +
+                " was not found for button '" +
                 registration.Button.Id +
                 "'. The button was appended to the primary list.");
         }
