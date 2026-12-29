@@ -177,4 +177,22 @@
   <LillyFramework_ModSettingsCategory>Lilly Framework</LillyFramework_ModSettingsCategory>
   <LillyFramework_CheckboxBeforeLabel>Place checkbox before label</LillyFramework_CheckboxBeforeLabel>
   <LillyFramework_CheckboxBeforeLabelTooltip>Applies to all UI using Widgets.CheckboxLabeled. Turn it off to restore the vanilla checkbox layout.</LillyFramework_CheckboxBeforeLabelTooltip>
+  <LillyFramework_TagManagerTitle>Tag Manager</LillyFramework_TagManagerTitle>
+  <LillyFramework_TagSelectionTitle>Assign tags</LillyFramework_TagSelectionTitle>
+  <LillyFramework_TagTargetCount>Targets selected: {0}</LillyFramework_TagTargetCount>
+  <LillyFramework_TagCreate>Create tag</LillyFramework_TagCreate>
+  <LillyFramework_TagRenameInvalid>Enter a unique, non-empty tag name.</LillyFramework_TagRenameInvalid>
+  <LillyFramework_TagCreateInvalid>Enter a unique, non-empty tag name.</LillyFramework_TagCreateInvalid>
+  <LillyFramework_TagDeleteConfirm>Delete tag '{0}' and remove its assignments?</LillyFramework_TagDeleteConfirm>
+  <LillyFramework_TagNoTags>No tags have been created.</LillyFramework_TagNoTags>
+  <LillyFramework_TagColor>Choose tag color</LillyFramework_TagColor>
+  <LillyFramework_TagColorPickerTitle>Tag Color</LillyFramework_TagColorPickerTitle>
+  <LillyFramework_TagColorPalette>Choose a palette color or enter a custom RGB hex value.</LillyFramework_TagColorPalette>
+  <LillyFramework_TagColorHex>RGB hex:</LillyFramework_TagColorHex>
+  <LillyFramework_TagColorApply>Apply</LillyFramework_TagColorApply>
+  <LillyFramework_TagColorRandom>Random color</LillyFramework_TagColorRandom>
+  <LillyFramework_TagColorInvalid>Enter exactly six hexadecimal RGB digits.</LillyFramework_TagColorInvalid>
+  <LillyFramework_TagManage>Manage tags</LillyFramework_TagManage>
+  <LillyFramework_TagNoTargets>No targets selected.</LillyFramework_TagNoTargets>
+  <LillyFramework_TagPartialAssignment>Assigned to only part of the selected targets.</LillyFramework_TagPartialAssignment>
 </LanguageData>

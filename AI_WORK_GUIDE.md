@@ -32,7 +32,7 @@
 | Source/Core/SafeExecutionUtility.cs | 예외 격리 실행, 결과 fallback 및 중복 오류 로그 억제 |
 | Source/Core/RecipeProductCategoryUtility.cs | RecipeDef 생산/수술/기타 유형 분류, 생산물 ThingCategory 계층 트리, 특수 생산물·미분류 그룹 |
 | Source/Core/ThingCategoryHierarchyUtility.cs | ThingCategoryDef 조상 확장, 경로 생성, 하위 카테고리 매칭 (cycle-safe) |
-| Source/UI/ModCategoryTreeDrawer.cs | 여러 독립 창에서 재사용하는 모드/계층 카테고리/항목 선택 UI, 창별 접힘 상태와 검색 중 조상 경로 임시 확장 |
+| Source/UI/ModCategoryTreeDrawer.cs | 여러 독립 창에서 재사용하는 모드/계층 카테고리/항목 선택 UI, 창별 접힘 상태와 검색 중 조상 경로 임시 확장 |\n| Source/UI/ModOptionsMenuEntryRegistry.cs | 바닐라 설정의 Mod Options 버튼 바로 아래에 소비 모드 진입 항목을 등록하는 API |\n| Source/Patches/ModOptionsMenuEntryPatches.cs | Dialog_Options 내부의 바닐라 ModSettings 행 다음에 등록 항목을 렌더링하는 범위 제한 패치 |
 | Source/Core/GraphicDataCloneUtility.cs | GraphicData mutable child graph 복제 및 Graphic cache 공유 정책 |
 | Source/Core/ThingFilterCloneUtility.cs | ThingFilter 허용 설정 복제 |
 | Source/Core/RecipeMakerPropertiesCloneUtility.cs | RecipeMakerProperties의 목록·재료 필터·SkillRequirement 독립 복제 |
@@ -50,7 +50,7 @@
 | Source/Integration/EquipmentSettingsPresetHost.cs | 대상별 PresetLibrary 적용 호스트 계약 및 기본 클래스 |
 | Source/Settings/EquipmentPresetLibrary.cs | 카테고리·프리셋·대상 연결·전역 템플릿 저장 모델 |
 | Source/UI/EquipmentSettingsTabRegistry.cs | 공통 탭 구성, 호스트 탭 위치 해석 및 Window별 선택기 상태 전달 |
-| Source/UI/ModCategoryTreeDrawer.cs | 모드 목록 / 들여쓰기 계층 카테고리 트리 / 항목 목록 공통 UI, ThingCategory 어댑터, 검색 및 상태 필터 |
+| Source/UI/ModCategoryTreeDrawer.cs | 모드 목록 / 들여쓰기 계층 카테고리 트리 / 항목 목록 공통 UI, ThingCategory 어댑터, 검색 및 상태 필터 |\n| Source/Tags/FrameworkTagModels.cs | 태그 정의 라이브러리, 대상별 다중 태그 연결, 보존형 정규화 및 Any/All 필터 모델 |\n| Source/Tags/FrameworkTagColorUtility.cs | RGB 색상 검증, 팔레트 및 자동 전경색 대비 계산 |\n| Source/UI/FrameworkTagManagerWindow.cs | 소비 모드 소유 태그 라이브러리의 생성·이름 변경·삭제·색상·순서 관리 창 |\n| Source/UI/FrameworkTagSelectionWindow.cs | 여러 대상의 태그 일괄 지정 및 부분 지정 상태 표시 창 |\n| Source/UI/FrameworkTagWidgets.cs | 한 줄 태그 칩 및 넘침 툴팁 렌더러 |
 
 | Source/UI/EquipmentSettingsWindow.cs | 적용 대상 공통 탭의 모드 / ThingCategoryDef / 타깃 아이콘 그리드 3열 선택기, 공통 탭 렌더링, 템플릿 조작, 적용 UI |
 | Source/UI/EquipmentSettingsCommonTabDrawer.cs | 공통 설정 탭에서 ModCategoryTreeDrawer를 사용하는 Stats/재료/태그/작업대 선택 렌더링 및 프로필별 편집 콜백 |
@@ -281,3 +281,14 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - 바닐라와 Framework 등록 버튼은 모두 45px 최소 높이에 0.85배를 적용해 약 38.25px로 표시하고 옵션 간격은 7px로 통일한다. 등록 버튼은 라벨 길이 때문에 개별 높이가 달라지지 않는다. 라벨의 가로 폭이 부족하면 공유 메뉴 열을 확장한다.
 - ExpandUpwardForRegisteredButtons 기본값은 true다. 등록 행 높이와 간격만큼 메뉴 상단을 올리고 기존 하단 위치를 유지한다. 필요 시 소비 모드가 false로 설정할 수 있다.
 - 소비 모드에서 개별 버튼 폭/높이 또는 별도 메뉴 렌더러를 만들지 않는다. 긴 문구는 메뉴의 자동 너비 확장에 맡기고, 보충 설명은 Tooltip으로 제공한다.
+
+
+## 바닐라 모드 옵션 메뉴 항목 등록
+
+- 소비 모드가 게임 설정의 기존 Mod Options 버튼 바로 아래에 별도 진입 버튼을 추가할 때 `Lilly.Framework.UI.ModOptionsMenuEntryRegistry`를 사용한다.
+- 기존 바닐라 버튼의 위치, 클릭 동작, `Dialog_ModSettings`는 교체하거나 수정하지 않는다.
+- `ModOptionsMenuEntryRegistry.Register`는 모드 초기화 시 한 번 호출한다. 동일 ID는 교체되고 `Unregister`로 등록을 해제한다.
+- 등록 항목은 낮은 `order`부터 표시한다. 라벨과 툴팁은 소비 모드의 번역 키를 사용한다.
+- 표시/활성 콜백은 빠르고 부작용 없이 작성한다. 콜백 및 클릭 예외는 개별 항목 경계에서 격리한다.
+- Framework는 `Dialog_Options.DoWindowContents` 안의 정확한 바닐라 `ModSettings` 버튼 다음에서만 항목을 표시한다. 다른 Listing_Standard 창에는 추가 항목을 그리지 않는다.
+- 실제 소비 모드 통합 예제와 게임 내 검증 항목은 [Mod Options menu entries Skill](Skills/mod-options-menu-entries/SKILL.md)을 따른다.
