@@ -33,6 +33,8 @@ Namespace: `Lilly.Framework.UI`
 - `Register(string id, string label, Action action, ...)`: convenience append overload.
 - `RegisterBefore(string targetButtonLabel, MainMenuButton button)`: insert before the first matching primary-list option. Pass a translation key such as `"Mods"` (preferred); the Framework resolves it against the active language when the list is inserted. Already-localized labels remain supported for compatibility.
 - `RegisterBefore(string targetButtonLabel, string id, string label, Action action, ...)`: convenience insertion overload.
+- `RegisterAfter(string targetButtonLabel, MainMenuButton button)`: insert immediately after the first matching primary-list option. Translation keys are resolved at insertion time.
+- `RegisterAfter(string targetButtonLabel, string id, string label, Action action, ...)`: convenience insertion overload.
 - `Unregister(string id)`: remove a registration.
 - `InsertRegisteredButtons(List<ListableOption> options)`: merge visible registrations into a custom-rendered primary list. It is idempotent for reused list instances and returns the number of inserted buttons.
 - `ColumnWidth`: primary button column width. Default: 230 px.
@@ -55,7 +57,7 @@ public sealed class MyMod : Mod
 {
     public MyMod(ModContentPack content) : base(content)
     {
-        MainMenuButtonRegistry.RegisterBefore(
+        MainMenuButtonRegistry.RegisterAfter(
             "Mods",
             id: "MyMod.OpenDashboard",
             label: "My Mod",

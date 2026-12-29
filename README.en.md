@@ -39,7 +39,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - The title-menu control area keeps its original top position and initially expands downward by up to 110 px. If the full option list needs more room, the viewport grows into the remaining screen space; if the content still exceeds the screen height, it uses vertical scrolling. The official-links column moves with the primary column.
 - Vanilla buttons use the same 0.85x scale as Framework-registered buttons. Registered buttons follow vanilla `ListableOption`'s 45 px minimum height and measured wrapped-label height, so a one-line button renders at about 38.25 px. Option spacing is also restored to the vanilla 7 px.
 - The vanilla title-menu list is also placed in the Framework vertical scroll view when it exceeds the available screen height, even when no consumer mod has registered an extra button.
-- `Register` appends after vanilla options. `RegisterBefore` inserts immediately before the first option matching its target. Pass a translation key such as `"Mods"` (preferred); the Framework resolves it against the active language when the menu list is built. Existing callers that pass an already localized label remain supported.
+- `Register` appends after vanilla options. `RegisterBefore` and `RegisterAfter` insert immediately before or after the first option matching their target. Pass a translation key such as `"Mods"` (preferred); the Framework resolves it against the active language when the menu list is built. Use `RegisterAfter("Mods", ...)` to place a button directly below Mods.
 - Multiple buttons targeting the same option keep ascending `order`, followed by registration sequence.
 
 Example:
@@ -52,7 +52,7 @@ public sealed class MyMod : Mod
 {
     public MyMod(ModContentPack content) : base(content)
     {
-        MainMenuButtonRegistry.RegisterBefore(
+        MainMenuButtonRegistry.RegisterAfter(
             "Mods",
             id: "MyMod.OpenDashboard",
             label: "My Mod",
@@ -63,7 +63,7 @@ public sealed class MyMod : Mod
 ```
 
 - `Register(MainMenuButton)` and `Register(id, label, action, ...)` append after the vanilla primary options.
-- `RegisterBefore(targetButtonLabel, MainMenuButton)` and its convenience overload insert before the first matching option. A translation key is translated at insertion time, so registrations created before menu translations are ready still match the active language. Already-localized labels are also accepted. If the resolved target is genuinely absent, the button is appended and a diagnostic warning is logged once instead of silently dropping it.
+- `RegisterBefore(targetButtonLabel, MainMenuButton)` and its convenience overload insert before the first matching option. `RegisterAfter` has matching overloads that insert after the first matching option. A translation key is translated at insertion time, so registrations created before menu translations are ready still match the active language. Already-localized labels are also accepted. If the resolved target is genuinely absent, the button is appended and a diagnostic warning is logged once instead of silently dropping it.
 - `order` only sorts Framework registrations; it does not reorder vanilla options.
 - `isVisible` and `isEnabled` callbacks may run repeatedly during GUI drawing, so keep them fast and side-effect-free.
 - `Unregister(id)` removes a registration. Registering the same ID replaces the previous entry.
@@ -74,7 +74,7 @@ In-game verification should cover vanilla button order, options added by other m
 
 ## In-game menu button extension API
 
-`Lilly.Framework.UI.InGameMenuButtonRegistry` adds consumer-mod buttons to the menu opened from the in-game Main Menu button while a game is running (Save, Options, return-to-menu actions, and related entries). It is independent from the title-screen `MainMenuButtonRegistry`. The Framework merges registrations into the vanilla option list, expands the menu column and visible list height, and provides scrolling when the available space is exceeded. It also registers a built-in **Mod Settings** button immediately after vanilla **Options**, opening `Dialog_Options` directly on the vanilla `OptionCategoryDefOf.Mods` category without replacing the vanilla Options action.
+`Lilly.Framework.UI.InGameMenuButtonRegistry` adds consumer-mod buttons to the menu opened from the in-game Main Menu button while a game is running (Save, Options, return-to-menu actions, and related entries). It is independent from the title-screen `MainMenuButtonRegistry`. The Framework merges consumer registrations into the vanilla option list, expands the menu column and visible list height, and provides scrolling when the available space is exceeded. Consumers decide which actions to register; the vanilla Options action is not replaced.
 
 - The default menu column width is 280 px and acts as a minimum. It automatically widens to fit the widest visible registered label (up to 640 px or the current screen width minus margins), expanding left while preserving its right edge.
 - Vanilla and Framework-registered buttons use the same 45 px minimum base height and 0.85x scale (about 38.25 px for a one-line row). Registered button height does not vary with label length, and the 7 px option spacing matches vanilla.

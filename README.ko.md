@@ -41,7 +41,7 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 타이틀 버튼 영역은 위로 이동하지 않고 아래로 최대 110px 기본 확장합니다. 전체 옵션이 더 필요로 하면 화면 아래 여유 공간까지 표시 영역을 늘리고, 그래도 화면 높이를 넘으면 세로 스크롤을 표시합니다. 오른쪽 공식 링크 열은 버튼 열 너비에 맞춰 이동합니다.
 - 바닐라 버튼은 기본 높이(45px)에 0.85배를 적용해 표시합니다. Framework 등록 버튼도 바닐라 `ListableOption`과 같은 45px 최소 높이와 라벨 줄바꿈 높이를 사용하므로 실제 버튼 크기가 일치합니다(한 줄 기준 약 38.25px). 버튼 사이 간격도 바닐라 기본값과 같은 7px입니다.
 - 타이틀 메뉴의 바닐라 옵션 목록은 소비 모드 버튼이 등록되지 않은 상태에서도 화면 가용 높이를 넘으면 같은 세로 스크롤 영역을 사용합니다.
-- `Register`는 기본 옵션 목록 뒤에 추가합니다. `RegisterBefore`는 대상 옵션 바로 앞에 삽입하며, 대상에는 `"Mods"` 같은 번역 키를 전달하는 것을 권장합니다. Framework가 메뉴 목록을 병합하는 시점에 현재 언어로 번역하므로, 등록 시점에 번역 데이터가 준비되지 않았어도 정상적으로 대상과 일치합니다. 기존처럼 이미 번역된 표시 문자열을 전달하는 코드도 계속 지원합니다.
+- `Register`는 기본 옵션 목록 뒤에 추가합니다. `RegisterBefore` / `RegisterAfter`는 대상 옵션의 앞 / 뒤에 삽입합니다. 타이틀 화면의 `Mods` 바로 뒤에는 `RegisterAfter("Mods", ...)`를 사용합니다. 번역 키는 목록 병합 시점의 현재 언어로 확인합니다.
 - 동일 대상에 여러 등록 버튼이 있으면 낮은 `order`가 위에 오며, 등록 순서가 같은 경우 먼저 등록한 항목이 위에 표시됩니다.
 
 예시:
@@ -54,7 +54,7 @@ public sealed class MyMod : Mod
 {
     public MyMod(ModContentPack content) : base(content)
     {
-        MainMenuButtonRegistry.RegisterBefore(
+        MainMenuButtonRegistry.RegisterAfter(
             "Mods",
             id: "MyMod.OpenDashboard",
             label: "My Mod",
@@ -65,7 +65,7 @@ public sealed class MyMod : Mod
 ```
 
 - `Register(MainMenuButton)` 또는 간편 오버로드 `Register(id, label, action, ...)`는 바닐라 기본 옵션 뒤에 추가합니다.
-- `RegisterBefore(targetButtonLabel, MainMenuButton)` 또는 간편 오버로드 `RegisterBefore(targetButtonLabel, id, label, action, ...)`는 첫 번째 일치 옵션 바로 앞에 삽입합니다. `"Mods"`처럼 원본 번역 키를 전달하면 실제 메뉴 목록을 처리하는 시점의 언어로 번역해 비교합니다. 이미 번역된 표시 문자열도 지원합니다. 번역 후에도 대상이 실제로 없을 때만 목록 끝에 추가하고 진단 경고를 한 번 기록합니다.
+- `RegisterBefore(targetButtonLabel, MainMenuButton)` 또는 간편 오버로드 `RegisterBefore(targetButtonLabel, id, label, action, ...)`는 첫 번째 일치 옵션 바로 앞에 삽입합니다. `RegisterAfter`의 두 오버로드는 첫 번째 일치 옵션 바로 뒤에 삽입합니다. `"Mods"`처럼 원본 번역 키를 전달하면 실제 메뉴 목록을 처리하는 시점의 언어로 번역해 비교합니다. 이미 번역된 표시 문자열도 지원합니다. 번역 후에도 대상이 실제로 없을 때만 목록 끝에 추가하고 진단 경고를 한 번 기록합니다.
 - `order`는 Framework 등록 버튼 사이의 순서이며, 바닐라 옵션 자체의 순서는 변경하지 않습니다.
 - `isVisible`과 `isEnabled`는 GUI 프레임마다 반복 호출될 수 있으므로 빠르고 부작용이 없어야 합니다.
 - `Unregister(id)`는 해당 등록을 해제합니다. 같은 ID로 재등록하면 기존 등록을 교체합니다.
@@ -76,7 +76,7 @@ public sealed class MyMod : Mod
 
 ## 게임 중 메뉴 버튼 확장 API
 
-`Lilly.Framework.UI.InGameMenuButtonRegistry`는 게임 플레이 중 메인 메뉴 버튼을 눌렀을 때 열리는 메뉴(저장, 옵션, 메인 메뉴로 나가기 등)에 소비 모드 버튼을 추가하는 API입니다. 타이틀 화면의 `MainMenuButtonRegistry`와 독립적으로 동작합니다. Framework가 바닐라 옵션 목록에 등록 버튼을 병합하고, 메뉴 너비와 실제 목록 높이를 늘리며, 화면 공간을 초과하면 스크롤을 제공합니다. 또한 바닐라 `옵션` 버튼 바로 다음에 `모드 설정` 버튼을 기본 등록해 바닐라 `Dialog_Options`의 `OptionCategoryDefOf.Mods` 카테고리를 바로 엽니다. 이 버튼은 `InGameMenuButtonRegistry`의 동일한 등록·레이아웃 경로를 사용하며, 바닐라 옵션 버튼은 교체하지 않습니다.
+`Lilly.Framework.UI.InGameMenuButtonRegistry`는 게임 플레이 중 메인 메뉴 버튼을 눌렀을 때 열리는 메뉴(저장, 옵션, 메인 메뉴로 나가기 등)에 소비 모드 버튼을 추가하는 API입니다. 타이틀 화면의 `MainMenuButtonRegistry`와 독립적으로 동작합니다. Framework가 바닐라 옵션 목록에 등록 버튼을 병합하고, 메뉴 너비와 실제 목록 높이를 늘리며, 화면 공간을 초과하면 스크롤을 제공합니다. 소비 모드는 필요한 진입 버튼을 직접 등록하며, 바닐라 옵션 버튼은 교체하지 않습니다.
 
 - 기본 메뉴 열 너비는 280px이며 최소 너비로 취급합니다. 긴 등록 버튼 이름이 있으면 가장 긴 라벨이 한 줄로 들어가도록 최대 640px 또는 화면 가용 너비까지 자동 확장합니다. 메뉴 오른쪽 가장자리는 유지하고 왼쪽으로 확장합니다.
 - 바닐라 버튼과 Framework 추가 버튼은 모두 45px 최소 높이에 0.85배를 적용해 한 줄 기준 약 38.25px로 표시합니다. 등록 버튼은 라벨 길이와 무관하게 같은 높이를 유지하며 옵션 간격도 바닐라와 같은 7px로 통일합니다.

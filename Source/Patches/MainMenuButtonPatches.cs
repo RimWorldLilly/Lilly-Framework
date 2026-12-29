@@ -344,7 +344,10 @@ namespace Lilly.Framework.Patches
                 return 0;
             }
 
-            var registrationsByTarget =
+            var registrationsBeforeTargets =
+                new Dictionary<string, List<MainMenuButtonRegistry.MainMenuButtonRegistration>>(
+                    StringComparer.OrdinalIgnoreCase);
+            var registrationsAfterTargets =
                 new Dictionary<string, List<MainMenuButtonRegistry.MainMenuButtonRegistration>>(
                     StringComparer.OrdinalIgnoreCase);
             var appendRegistrations =
@@ -362,12 +365,14 @@ namespace Lilly.Framework.Patches
                     continue;
                 }
 
+                Dictionary<string, List<MainMenuButtonRegistry.MainMenuButtonRegistration>> targetMap =
+                    registration.InsertAfterTarget ? registrationsAfterTargets : registrationsBeforeTargets;
                 List<MainMenuButtonRegistry.MainMenuButtonRegistration> targetRegistrations;
-                if (!registrationsByTarget.TryGetValue(target, out targetRegistrations))
+                if (!targetMap.TryGetValue(target, out targetRegistrations))
                 {
                     targetRegistrations =
                         new List<MainMenuButtonRegistry.MainMenuButtonRegistration>();
-                    registrationsByTarget.Add(target, targetRegistrations);
+                    targetMap.Add(target, targetRegistrations);
                 }
 
                 targetRegistrations.Add(registration);
@@ -375,39 +380,54 @@ namespace Lilly.Framework.Patches
 
             var result = new List<ListableOption>(
                 originalOptions.Count + registrations.Count);
-            var matchedTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var matchedBeforeTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var matchedAfterTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (ListableOption option in originalOptions)
             {
                 string label = option == null ? null : NormalizeLabel(option.label);
                 List<MainMenuButtonRegistry.MainMenuButtonRegistration> matchingRegistrations;
-                if (label != null && registrationsByTarget.TryGetValue(label, out matchingRegistrations))
+                if (label != null
+                    && registrationsBeforeTargets.TryGetValue(label, out matchingRegistrations)
+                    && matchedBeforeTargets.Add(label))
                 {
                     foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration
                         in matchingRegistrations)
                     {
                         result.Add(new RegisteredMainMenuListableOption(registration.Button));
                     }
-
-                    matchedTargets.Add(label);
                 }
 
                 result.Add(option);
+
+                if (label != null
+                    && registrationsAfterTargets.TryGetValue(label, out matchingRegistrations)
+                    && matchedAfterTargets.Add(label))
+                {
+                    foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration
+                        in matchingRegistrations)
+                    {
+                        result.Add(new RegisteredMainMenuListableOption(registration.Button));
+                    }
+                }
             }
 
             // Missing target labels do not make a registered action disappear. Append
             // those buttons in their declared order and emit one diagnostic per button.
-            foreach (KeyValuePair<string,
-                List<MainMenuButtonRegistry.MainMenuButtonRegistration>> pair in registrationsByTarget)
+            foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration in registrations)
             {
-                if (matchedTargets.Contains(pair.Key))
+                string target = ResolveTargetLabel(registration.TargetButtonLabel);
+                if (target == null)
                     continue;
 
-                foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration in pair.Value)
-                {
-                    result.Add(new RegisteredMainMenuListableOption(registration.Button));
-                    WarnMissingTarget(registration);
-                }
+                bool targetFound = registration.InsertAfterTarget
+                    ? matchedAfterTargets.Contains(target)
+                    : matchedBeforeTargets.Contains(target);
+                if (targetFound)
+                    continue;
+
+                result.Add(new RegisteredMainMenuListableOption(registration.Button));
+                WarnMissingTarget(registration);
             }
 
             foreach (MainMenuButtonRegistry.MainMenuButtonRegistration registration in appendRegistrations)

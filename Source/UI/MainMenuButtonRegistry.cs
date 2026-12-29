@@ -58,6 +58,7 @@ namespace Lilly.Framework.UI
         {
             internal MainMenuButton Button;
             internal string TargetButtonLabel;
+            internal bool InsertAfterTarget;
             internal long Sequence;
         }
 
@@ -130,7 +131,7 @@ namespace Lilly.Framework.UI
         /// </summary>
         public static void Register(MainMenuButton button)
         {
-            RegisterCore(button, null);
+            RegisterCore(button, null, false);
         }
 
         /// <summary>
@@ -149,7 +150,24 @@ namespace Lilly.Framework.UI
                     "A non-empty target button label is required.",
                     nameof(targetButtonLabel));
 
-            RegisterCore(button, targetButtonLabel);
+            RegisterCore(button, targetButtonLabel, false);
+        }
+
+        /// <summary>
+        /// Registers a button immediately after the first primary-menu option matching
+        /// targetButtonLabel. Translation keys are resolved when the list is inserted.
+        /// If no match is present, the button is appended after the primary-menu options.
+        /// </summary>
+        public static void RegisterAfter(
+            string targetButtonLabel,
+            MainMenuButton button)
+        {
+            if (string.IsNullOrWhiteSpace(targetButtonLabel))
+                throw new ArgumentException(
+                    "A non-empty target button label is required.",
+                    nameof(targetButtonLabel));
+
+            RegisterCore(button, targetButtonLabel, true);
         }
 
         /// <summary>
@@ -177,9 +195,35 @@ namespace Lilly.Framework.UI
                     isEnabled));
         }
 
+        /// <summary>
+        /// Convenience overload for registering a button after a primary-menu option.
+        /// </summary>
+        public static void RegisterAfter(
+            string targetButtonLabel,
+            string id,
+            string label,
+            Action action,
+            string tooltip = null,
+            int order = 0,
+            Func<bool> isVisible = null,
+            Func<bool> isEnabled = null)
+        {
+            RegisterAfter(
+                targetButtonLabel,
+                new MainMenuButton(
+                    id,
+                    label,
+                    action,
+                    tooltip,
+                    order,
+                    isVisible,
+                    isEnabled));
+        }
+
         private static void RegisterCore(
             MainMenuButton button,
-            string targetButtonLabel)
+            string targetButtonLabel,
+            bool insertAfterTarget)
         {
             if (button == null)
                 throw new ArgumentNullException(nameof(button));
@@ -194,6 +238,7 @@ namespace Lilly.Framework.UI
                 {
                     existing.Button = button;
                     existing.TargetButtonLabel = targetButtonLabel;
+                    existing.InsertAfterTarget = insertAfterTarget;
                     return;
                 }
 
@@ -201,6 +246,7 @@ namespace Lilly.Framework.UI
                 {
                     Button = button,
                     TargetButtonLabel = targetButtonLabel,
+                    InsertAfterTarget = insertAfterTarget,
                     Sequence = nextSequence++
                 });
             }

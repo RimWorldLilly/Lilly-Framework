@@ -268,7 +268,7 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 
 - 게임 플레이 중 메인 메뉴 버튼으로 열리는 저장 / 옵션 / 나가기 메뉴에 버튼을 추가할 때는 `Lilly.Framework.UI.InGameMenuButtonRegistry`를 사용한다. 타이틀 화면은 `MainMenuButtonRegistry`를 사용하며 두 등록부는 서로 독립적이다.
 - Framework가 바닐라 in-game primary option list 삽입, 메뉴 열 너비, 등록 버튼 크기, 옵션 간격, 목록 내용 기반 높이 확장, 최대 표시 높이 및 초과 목록 스크롤을 관리한다. 기본 열 너비는 280px이며 표시 중인 등록 버튼 중 가장 긴 라벨을 측정해 최대 640px 또는 화면 가용 너비까지 메뉴 전체를 자동 확장한다. 확장은 왼쪽으로 이뤄지며 오른쪽 가장자리는 유지한다. 바닐라 및 등록 버튼은 45px 최소 높이에 0.85배를 적용하고 옵션 간격은 7px로 통일한다. 등록 버튼의 라벨 길이는 개별 버튼 높이를 바꾸지 않고 공유 메뉴 너비를 늘린다. 전체 옵션 높이가 화면 가용 공간 또는 `MaximumVisibleHeight`(기본 720px)를 넘으면 세로 스크롤을 사용한다. `ExpandUpwardForRegisteredButtons`는 기본 true이며 표시 중인 등록 행 높이만큼 메뉴 상단을 위로 이동해 기존 하단을 유지한다. 추가 버튼이 없는 바닐라 메뉴에도 기본 스크롤 처리를 적용한다. `TopExpansion`은 레이아웃에 영향을 주지 않는 폐기 예정 호환 속성이다.
-- `Register`는 바닐라 옵션 뒤에 추가하고 `RegisterBefore(targetButtonLabel, button)`은 현재 언어의 표시 라벨 앞에 삽입한다. 등록 순서는 낮은 `order` 먼저, 다음은 등록 순서다. 같은 ID는 교체하며 `Unregister`로 제거한다. 대상이 없는 현재 게임 상태에서는 항목을 목록 끝에 보존하고 경고를 한 번 기록한다.
+- `Register`는 바닐라 옵션 뒤에 추가하고 `RegisterBefore` / `RegisterAfter`는 현재 언어의 표시 라벨 앞 / 뒤에 삽입한다. 등록 순서는 낮은 `order` 먼저, 다음은 등록 순서다. 같은 ID는 교체하며 `Unregister`로 제거한다. 대상이 없는 현재 게임 상태에서는 항목을 목록 끝에 보존하고 경고를 한 번 기록한다.
 - `isVisible` / `isEnabled` 콜백은 GUI 중 반복 실행되므로 빠르고 부작용 없이 작성한다. 버튼 action에서 창을 열거나 작업을 예약하고, GUI 그리기 중 무거운 처리를 하지 않는다.
 - 다른 모드가 `MainMenuDrawer` / `OptionListingUtility` 기본 렌더러를 교체한다면 최종 게임 중 메뉴 옵션 목록을 그리기 직전에 `InGameMenuButtonRegistry.InsertRegisteredButtons(options)`를 호출한다. 타이틀 메뉴, 설정 창, 언어 선택 목록에는 호출하지 않는다. 사용자 지정 렌더러는 공개 레이아웃 속성을 이용해 자체 너비·스크롤을 관리한다.
 - 구현 파일: `Source/UI/InGameMenuButtonRegistry.cs`, `Source/Patches/MainMenuButtonPatches.cs`. 통합 예제와 RimWorld 1.7 검증 목록은 [In-game menu button skill](Skills/in-game-menu-buttons/SKILL.md)을 따른다.
@@ -276,7 +276,7 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 
 
 
-Framework 자체는 바닐라 `Options` 버튼 바로 다음에 `ModSettings` 번역 라벨의 모드 설정 버튼을 기본 등록하며, 클릭 시 `new Dialog_Options(OptionCategoryDefOf.Mods)`를 열어 바닐라 모드 옵션 목록으로 바로 이동합니다. 추가 버튼을 특정 옵션 바로 아래에 배치할 때는 `InGameMenuButtonRegistry.RegisterAfter(targetButtonLabel, ...)`를 사용합니다. 타깃 라벨은 현재 언어의 표시 문자열이어야 하며, 누락되면 버튼은 목록 끝에 안전하게 추가됩니다.
+소비 모드는 자체 진입 버튼을 필요한 게임 중 메뉴 항목에 등록한다. 바닐라 `Options` 버튼 바로 다음에 배치하려면 `InGameMenuButtonRegistry.RegisterAfter("Options".Translate().ToString(), ...)`를 사용한다. 타깃 라벨은 현재 언어의 표시 문자열이어야 하며, 누락되면 버튼은 목록 끝에 안전하게 추가됩니다.
 
 ## 게임 중 메뉴 버튼 레이아웃 기본값 및 긴 라벨 처리
 
