@@ -31,17 +31,17 @@ Namespace: `Lilly.Framework.UI`
 
 - `Register(MainMenuButton button)`: append after vanilla primary options.
 - `Register(string id, string label, Action action, ...)`: convenience append overload.
-- `RegisterBefore(string targetButtonLabel, MainMenuButton button)`: insert before the first primary-list option with a matching displayed label.
+- `RegisterBefore(string targetButtonLabel, MainMenuButton button)`: insert before the first matching primary-list option. Pass a translation key such as `"Mods"` (preferred); the Framework resolves it against the active language when the list is inserted. Already-localized labels remain supported for compatibility.
 - `RegisterBefore(string targetButtonLabel, string id, string label, Action action, ...)`: convenience insertion overload.
 - `Unregister(string id)`: remove a registration.
 - `InsertRegisteredButtons(List<ListableOption> options)`: merge visible registrations into a custom-rendered primary list. It is idempotent for reused list instances and returns the number of inserted buttons.
 - `ColumnWidth`: primary button column width. Default: 230 px.
-- `VanillaButtonHeightScale`: scale for vanilla buttons. Default: 0.67.
+- `VanillaButtonHeightScale`: scale for vanilla buttons. Default: 0.85.
 - `RegisteredButtonHeight`: registered button height. Default: 30 px.
 - `OptionSpacing`: spacing between options. Default: 5 px.
-- `TopExpansion`: maximum title-menu area expansion upward. Default: 80 px.
+- `BottomExpansion`: maximum initial title-menu area expansion downward. Default: 110 px. The legacy `TopExpansion` alias also controls downward expansion.
 
-Repeated registration of the same ID replaces the existing entry including its target. Registrations sharing a target keep ascending `Order`, followed by registration sequence. If a target label is missing, the button is appended so it remains accessible and a warning is logged once. The target is matched against the currently displayed label; pass a translated display value such as `"Mods".Translate().ToString()`, not an internal translation key.
+Repeated registration of the same ID replaces the existing entry including its target. Registrations sharing a target keep ascending `Order`, followed by registration sequence. If a target label is missing, the button is appended so it remains accessible and a warning is logged once. The target is resolved when the primary list is inserted, not when the consumer registers it. Prefer the original translation key such as `"Mods"`; the Framework translates it using the active language immediately before matching the localized `ListableOption.label`. Already-localized labels are still accepted. This avoids caching a translation too early during startup and remains correct if the active language changes before the menu is drawn. The game-provided option list exposes localized labels rather than the original translation keys, so matching still occurs against the resolved display label at this integration point.
 
 ## Normal integration
 
@@ -56,7 +56,7 @@ public sealed class MyMod : Mod
     public MyMod(ModContentPack content) : base(content)
     {
         MainMenuButtonRegistry.RegisterBefore(
-            "Mods".Translate().ToString(),
+            "Mods",
             id: "MyMod.OpenDashboard",
             label: "My Mod",
             action: () => Find.WindowStack.Add(new MyModDashboardWindow()),
@@ -101,7 +101,7 @@ Configure the public properties during initialization only when a consumer has a
 Test in RimWorld 1.7:
 
 1. Confirm the title menu contains every vanilla option and all Framework registrations.
-2. Confirm a `RegisterBefore("Mods".Translate(), ...)` entry appears directly before Mods.
+2. Confirm a `RegisterBefore("Mods", ...)` entry appears directly before Mods in English and Korean. Also verify a registration created before translations are ready still resolves at draw time.
 3. Register several buttons for one target and verify ascending order and stable ties.
 4. Add options from another mod to the same list; confirm Framework entries survive.
 5. For a custom renderer, call `InsertRegisteredButtons` after its final list mutations and before it draws.
