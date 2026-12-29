@@ -35,10 +35,10 @@ Namespace: `Lilly.Framework.UI`
 - `RegisterBefore(string targetButtonLabel, string id, string label, Action action, ...)`: convenience insertion overload.
 - `Unregister(string id)`: remove a registration.
 - `InsertRegisteredButtons(List<ListableOption> options)`: merge visible registrations into a custom-rendered in-game menu list. The operation removes stale Framework entries before rebuilding and returns the number inserted.
-- `ColumnWidth`: menu column width. Default: 280 px; vanilla baseline: 170 px. The Framework expands left while preserving the right edge.
+- `ColumnWidth`: minimum menu column width. Default: 280 px; vanilla baseline: 170 px. The Framework automatically expands beyond this width to fit the widest visible registered label (up to 640 px or the current screen width minus margins), expanding left while preserving the right edge.
 - `VanillaButtonHeightScale`: scale for vanilla options. Default: 0.85 so vanilla entries are modestly smaller.
-- `RegisteredButtonHeight`: minimum base registered button height. Default: 30 px; the same 0.85 scale is applied, with additional height calculated when a wrapped label needs more room.
-- `OptionSpacing`: spacing between options. Default: 5 px.
+- `RegisteredButtonHeight`: minimum base registered button height. Default: 45 px to match vanilla `ListableOption.minHeight`; the same 0.85 scale is applied to every registered button. Long labels widen the shared menu instead of making individual buttons taller.
+- `OptionSpacing`: spacing between options. Default: 7 px, matching vanilla `OptionListingUtility`.
 - `MaximumVisibleHeight`: maximum visible list height before overflow scrolling. Default: 720 px.
 - `ExpandUpwardForRegisteredButtons`: when true, shifts the menu top upward by the actual displayed height of visible registered buttons and preserves the original bottom edge. Default: true.
 - `TopExpansion`: obsolete compatibility property; it no longer changes layout. Use `ExpandUpwardForRegisteredButtons` to opt into upward growth.
@@ -71,7 +71,7 @@ public sealed class MyMod : Mod
 
 Use `isVisible` to restrict a button to the appropriate runtime state or game conditions, and `isEnabled` when the button should remain visible but temporarily unavailable. These predicates may be evaluated during GUI drawing, so keep them fast and side-effect-free. Button actions should open a window or schedule longer work instead of performing expensive work during the click callback.
 
-The Framework uses a fixed 280 px in-game menu column and widens it to the left while preserving its right edge. Registered labels wrap within that fixed width; button height is calculated from the wrapped label, and the same measured height is used by the content and scroll calculations. The visible list grows downward into available screen space, up to `MaximumVisibleHeight`, and scrolls when necessary. Upward expansion is enabled by default when registered buttons are visible; it shifts the menu top upward by their actual displayed height while preserving the original bottom edge. Consumers can explicitly set `ExpandUpwardForRegisteredButtons = false` to retain downward-only placement. This option-list behavior also applies when no consumer button is registered. The obsolete `TopExpansion` property remains only for compatibility. The title menu's `MainMenuButtonRegistry` settings are independent and do not affect this layout.
+The Framework uses a 280 px minimum in-game menu column and measures the widest currently visible registered label before drawing. It automatically widens the complete menu column to fit that label (up to 640 px or the current screen width minus margins), expanding left while preserving its right edge. Registered buttons all use the same 45 px minimum base height scaled by 0.85 (38.25 px by default) and the same 7 px spacing as vanilla menu options. Label length therefore changes the shared menu width, not the height of an individual registered button. The visible list grows downward into available screen space, up to `MaximumVisibleHeight`, and scrolls when necessary. Upward expansion is enabled by default when registered buttons are visible; it shifts the menu top upward by their actual displayed height while preserving the original bottom edge. Consumers can explicitly set `ExpandUpwardForRegisteredButtons = false` to retain downward-only placement. This option-list behavior also applies when no consumer button is registered. The obsolete `TopExpansion` property remains only for compatibility. The title menu's `MainMenuButtonRegistry` settings are independent and do not affect this layout.
 
 ## Other mods that replace the in-game menu renderer
 
@@ -90,9 +90,9 @@ Test in RimWorld 1.7:
 
 1. Open the in-game menu from a loaded colony/map and confirm the vanilla Save, Options, and exit actions remain present.
 2. Register several buttons and verify append order, `RegisterBefore`, ascending `order`, and stable registration ties.
-3. Confirm the column expands without overlapping neighboring UI and the visible list height grows as buttons are added.
-4. With `ExpandUpwardForRegisteredButtons` enabled, verify the menu top moves up by the registered rows' displayed height while the original bottom edge stays fixed. Then disable it and verify the default downward-growth and overflow scrolling behavior.
-5. Add enough buttons to exceed `MaximumVisibleHeight`; verify every button remains reachable by scrolling.
+3. Confirm the menu column automatically widens for long registered labels, its right edge remains fixed, and registered buttons keep identical height and spacing.
+4. With `ExpandUpwardForRegisteredButtons` enabled (the default), verify the menu top moves up by the registered rows' uniform displayed height while the original bottom edge stays fixed. Then disable it and verify downward growth and overflow scrolling.
+5. Test short, medium, and very long translated labels; verify automatic width expansion, equal registered-button heights, equal 7 px spacing, screen-bound clamping, and scrolling when the menu height exceeds `MaximumVisibleHeight`.
 5. Verify button actions, tooltips, `isVisible`, `isEnabled`, unregister, and same-ID replacement.
 6. Test overflow scrolling with only vanilla options and with many registered buttons; verify the menu never exceeds screen bounds and no entry becomes unreachable.
 7. Test with other mods that append options or patch `MainMenuDrawer.DoMainMenuControls` / `OptionListingUtility.DrawOptionListing`.

@@ -71,11 +71,14 @@ namespace Lilly.Framework.UI
         private static long nextSequence;
         private static float columnWidth = 280f;
         private static float vanillaButtonHeightScale = 0.85f;
-        private static float registeredButtonHeight = 30f;
-        private static float optionSpacing = 5f;
+        private static float registeredButtonHeight = 45f;
+        private static float optionSpacing = 7f;
         private static float maximumVisibleHeight = 720f;
         private static bool expandUpwardForRegisteredButtons = true;
         private static float topExpansion = 80f;
+        private const float ScrollbarWidth = 16f;
+        private const float AutomaticWidthPadding = 32f;
+        private const float MaximumAutoExpandedColumnWidth = 640f;
 
         /// <summary>Width in pixels of the in-game menu column. Defaults to 280; the column expands left while preserving its right edge.</summary>
         public static float ColumnWidth
@@ -94,18 +97,18 @@ namespace Lilly.Framework.UI
             set => vanillaButtonHeightScale = IsFinite(value) ? Mathf.Clamp(value, 0.6f, 1f) : 0.85f;
         }
 
-        /// <summary>Base height in pixels for Framework-registered buttons before VanillaButtonHeightScale is applied. Defaults to 30.</summary>
+        /// <summary>Minimum base height in pixels for Framework-registered buttons before VanillaButtonHeightScale is applied. Defaults to 45 to match vanilla ListableOption.minHeight.</summary>
         public static float RegisteredButtonHeight
         {
             get => registeredButtonHeight;
-            set => registeredButtonHeight = IsFinite(value) ? Mathf.Clamp(value, 16f, 48f) : 30f;
+            set => registeredButtonHeight = IsFinite(value) ? Mathf.Clamp(value, 16f, 60f) : 45f;
         }
 
-        /// <summary>Vertical spacing in pixels between in-game menu options. Defaults to 5.</summary>
+        /// <summary>Vertical spacing in pixels between in-game menu options. Defaults to the vanilla 7px spacing.</summary>
         public static float OptionSpacing
         {
             get => optionSpacing;
-            set => optionSpacing = IsFinite(value) ? Mathf.Clamp(value, 0f, 24f) : 5f;
+            set => optionSpacing = IsFinite(value) ? Mathf.Clamp(value, 0f, 24f) : 7f;
         }
 
         /// <summary>
@@ -337,23 +340,72 @@ namespace Lilly.Framework.UI
             return visible;
         }
 
-        internal static float GetRegisteredButtonHeight(string label, float width)
+        /// <summary>
+        /// Returns the shared registered-row height. The in-game menu widens to fit
+        /// registered labels, so label length does not change individual button height.
+        /// This matches vanilla ListableOption's minimum row height and scale.
+        /// </summary>
+        internal static float GetRegisteredButtonHeight()
         {
-            float minimumHeight = RegisteredButtonHeight * VanillaButtonHeightScale;
-            float textWidth = Mathf.Max(40f, width - 16f);
-            float wrappedTextHeight = Text.CalcHeight(label ?? string.Empty, textWidth);
-            return Mathf.Max(minimumHeight, wrappedTextHeight + 10f);
+            return RegisteredButtonHeight * VanillaButtonHeightScale;
         }
 
-        internal static float GetVisibleRegisteredButtonsHeight(float width)
+        internal static float GetVisibleRegisteredButtonsHeight()
         {
             float total = 0f;
             foreach (Registration registration in GetVisibleButtons())
             {
-                total += GetRegisteredButtonHeight(registration.Button.Label, width);
+                total += GetRegisteredButtonHeight();
                 total += OptionSpacing;
             }
             return total;
+        }
+
+        /// <summary>
+        /// Calculates the shared column width required by all currently visible
+        /// Framework buttons. It is capped to a practical width and the current
+        /// screen, with the menu's right edge kept fixed by the layout patch.
+        /// </summary>
+        internal static float GetEffectiveColumnWidth(IList<Registration> visibleButtons)
+        {
+            if (visibleButtons == null || visibleButtons.Count == 0)
+                return ColumnWidth;
+
+            float widestLabel = 0f;
+            GameFont previousFont = Text.Font;
+            bool previousWordWrap = Text.WordWrap;
+            try
+            {
+                Text.Font = GameFont.Small;
+                Text.WordWrap = false;
+
+                foreach (Registration registration in visibleButtons)
+                {
+                    string label = registration?.Button?.Label;
+                    if (string.IsNullOrEmpty(label))
+                        continue;
+
+                    widestLabel = Mathf.Max(widestLabel, Text.CalcSize(label).x);
+                }
+            }
+            finally
+            {
+                Text.Font = previousFont;
+                Text.WordWrap = previousWordWrap;
+            }
+
+            float requiredWidth = widestLabel + AutomaticWidthPadding + ScrollbarWidth;
+            float screenWidthLimit = Mathf.Max(
+                ColumnWidth,
+                Verse.UI.screenWidth - 40f);
+            float maximumWidth = Mathf.Max(
+                ColumnWidth,
+                Mathf.Min(MaximumAutoExpandedColumnWidth, screenWidthLimit));
+
+            return Mathf.Clamp(
+                Mathf.Max(ColumnWidth, requiredWidth),
+                ColumnWidth,
+                maximumWidth);
         }
 
         internal static bool IsButtonEnabled(InGameMenuButton button)

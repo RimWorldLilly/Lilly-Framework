@@ -19,6 +19,7 @@ namespace Lilly.Framework.Patches
         [ThreadStatic] internal static bool DrawingRegisteredButton;
         [ThreadStatic] internal static bool HasVisibleInGameMenuButtons;
         [ThreadStatic] internal static int VisibleInGameMenuButtonCount;
+        [ThreadStatic] internal static float InGameMenuColumnWidth;
 
         internal static Vector2 ScrollPosition;
         internal static Vector2 InGameScrollPosition;
@@ -38,6 +39,9 @@ namespace Lilly.Framework.Patches
                 ? 0
                 : visibleInGameButtons.Count;
             HasVisibleInGameMenuButtons = VisibleInGameMenuButtonCount > 0;
+            InGameMenuColumnWidth = HasVisibleInGameMenuButtons
+                ? InGameMenuButtonRegistry.GetEffectiveColumnWidth(visibleInGameButtons)
+                : InGameMenuButtonRegistry.ColumnWidth;
         }
 
         internal static void EndMainMenu()
@@ -46,6 +50,7 @@ namespace Lilly.Framework.Patches
             DrawingInGameMenuPrimaryList = false;
             HasVisibleInGameMenuButtons = false;
             VisibleInGameMenuButtonCount = 0;
+            InGameMenuColumnWidth = 0f;
             MainMenuScreenTop = 0f;
             MainMenuGroupHeight = 0f;
             DrawingMainMenu = false;
@@ -74,7 +79,7 @@ namespace Lilly.Framework.Patches
 
             if (Current.ProgramState == ProgramState.Playing
                 && MainMenuButtonPatchState.HasVisibleInGameMenuButtons)
-                return InGameMenuButtonRegistry.ColumnWidth;
+                return MainMenuButtonPatchState.InGameMenuColumnWidth;
 
             return 170f;
         }
@@ -130,7 +135,7 @@ namespace Lilly.Framework.Patches
             else if (Current.ProgramState == ProgramState.Playing
                 && MainMenuButtonPatchState.HasVisibleInGameMenuButtons)
             {
-                float addedWidth = InGameMenuButtonRegistry.ColumnWidth - 170f;
+                float addedWidth = MainMenuButtonPatchState.InGameMenuColumnWidth - 170f;
                 if (addedWidth > 0f)
                 {
                     // Keep the in-game menu's right edge fixed while widening it.
@@ -144,8 +149,7 @@ namespace Lilly.Framework.Patches
                     // by registered entries. This puts a button registered before Save
                     // above the original first row without moving the original bottom edge.
                     float addedRegisteredHeight =
-                        InGameMenuButtonRegistry.GetVisibleRegisteredButtonsHeight(
-                            Mathf.Max(1f, InGameMenuButtonRegistry.ColumnWidth - ScrollbarWidth));
+                        InGameMenuButtonRegistry.GetVisibleRegisteredButtonsHeight();
                     float upwardSpace = Mathf.Min(
                         addedRegisteredHeight,
                         Mathf.Max(0f, rect.y - 20f));
@@ -544,7 +548,7 @@ namespace Lilly.Framework.Patches
             InGameMenuButtonRegistry.InsertRegisteredButtons(optList);
 
             float columnWidth = MainMenuButtonPatchState.HasVisibleInGameMenuButtons
-                ? InGameMenuButtonRegistry.ColumnWidth
+                ? MainMenuButtonPatchState.InGameMenuColumnWidth
                 : Mathf.Max(170f, rect.width);
             float viewWidthInGame = Mathf.Max(0f, columnWidth - ScrollbarWidth);
             float contentHeightInGame = 1f;
@@ -555,9 +559,7 @@ namespace Lilly.Framework.Patches
 
                 if (option is RegisteredInGameMenuListableOption)
                 {
-                    contentHeightInGame += InGameMenuButtonRegistry.GetRegisteredButtonHeight(
-                        ((RegisteredInGameMenuListableOption)option).ButtonLabel,
-                        viewWidthInGame);
+                    contentHeightInGame += InGameMenuButtonRegistry.GetRegisteredButtonHeight();
                 }
                 else
                 {
@@ -675,8 +677,7 @@ namespace Lilly.Framework.Patches
 
         public override float DrawOption(Vector2 pos, float width)
         {
-            float height = InGameMenuButtonRegistry.GetRegisteredButtonHeight(
-                button.Label, width);
+            float height = InGameMenuButtonRegistry.GetRegisteredButtonHeight();
             var rect = new Rect(pos.x, pos.y, width, height);
             bool enabled = InGameMenuButtonRegistry.IsButtonEnabled(button);
 
