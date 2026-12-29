@@ -23,7 +23,7 @@ namespace Lilly.Framework
                 "Options".Translate().ToString(),
                 id: "Lilly.Framework.OpenVanillaModSettings",
                 label: "ModSettings".Translate().ToString(),
-                action: () => Find.WindowStack.Add(new Dialog_ModSettings()),
+                action: () => Find.WindowStack.Add(new Dialog_Options(OptionCategoryDefOf.Mods)),
                 tooltip: "LillyFramework_OpenModOptionsTooltip".Translate().ToString(),
                 order: -1000);
         }

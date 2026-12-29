@@ -276,7 +276,7 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 
 
 
-Framework 자체는 바닐라 `Options` 버튼 바로 다음에 `ModSettings` 번역 라벨의 모드 설정 버튼을 기본 등록하며, 클릭 시 기존 `Dialog_ModSettings` 창을 엽니다. 추가 버튼을 특정 옵션 바로 아래에 배치할 때는 `InGameMenuButtonRegistry.RegisterAfter(targetButtonLabel, ...)`를 사용합니다. 타깃 라벨은 현재 언어의 표시 문자열이어야 하며, 누락되면 버튼은 목록 끝에 안전하게 추가됩니다.
+Framework 자체는 바닐라 `Options` 버튼 바로 다음에 `ModSettings` 번역 라벨의 모드 설정 버튼을 기본 등록하며, 클릭 시 `new Dialog_Options(OptionCategoryDefOf.Mods)`를 열어 바닐라 모드 옵션 목록으로 바로 이동합니다. 추가 버튼을 특정 옵션 바로 아래에 배치할 때는 `InGameMenuButtonRegistry.RegisterAfter(targetButtonLabel, ...)`를 사용합니다. 타깃 라벨은 현재 언어의 표시 문자열이어야 하며, 누락되면 버튼은 목록 끝에 안전하게 추가됩니다.
 
 ## 게임 중 메뉴 버튼 레이아웃 기본값 및 긴 라벨 처리
 

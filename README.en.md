@@ -28,7 +28,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - Optional ThingDef Clone create/update service.
 - Shared StatFactor, apparel layer sorting, and base-body visibility Harmony patches.
 - Shared Def identity keys and migration of legacy defName-only selections.
-- Expandable, scrollable title-screen and in-game menu buttons with public registration APIs for consumer mods. The in-game menu includes a built-in Mod Settings button immediately after vanilla Options.
+- Expandable, scrollable title-screen and in-game menu buttons with public registration APIs for consumer mods. The in-game menu includes a built-in Mod Settings button immediately after vanilla Options; it opens the Mods category in the game options dialog.
 
 
 ## Main-menu button extension API
@@ -74,7 +74,7 @@ In-game verification should cover vanilla button order, options added by other m
 
 ## In-game menu button extension API
 
-`Lilly.Framework.UI.InGameMenuButtonRegistry` adds consumer-mod buttons to the menu opened from the in-game Main Menu button while a game is running (Save, Options, return-to-menu actions, and related entries). It is independent from the title-screen `MainMenuButtonRegistry`. The Framework merges registrations into the vanilla option list, expands the menu column and visible list height, and provides scrolling when the available space is exceeded. It also registers a built-in **Mod Settings** button immediately after vanilla **Options**, opening the existing `Dialog_ModSettings` window without replacing the vanilla Options action.
+`Lilly.Framework.UI.InGameMenuButtonRegistry` adds consumer-mod buttons to the menu opened from the in-game Main Menu button while a game is running (Save, Options, return-to-menu actions, and related entries). It is independent from the title-screen `MainMenuButtonRegistry`. The Framework merges registrations into the vanilla option list, expands the menu column and visible list height, and provides scrolling when the available space is exceeded. It also registers a built-in **Mod Settings** button immediately after vanilla **Options**, opening `Dialog_Options` directly on the vanilla `OptionCategoryDefOf.Mods` category without replacing the vanilla Options action.
 
 - The default menu column width is 280 px and acts as a minimum. It automatically widens to fit the widest visible registered label (up to 640 px or the current screen width minus margins), expanding left while preserving its right edge.
 - Vanilla and Framework-registered buttons use the same 45 px minimum base height and 0.85x scale (about 38.25 px for a one-line row). Registered button height does not vary with label length, and the 7 px option spacing matches vanilla.
