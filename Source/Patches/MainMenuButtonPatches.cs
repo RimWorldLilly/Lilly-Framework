@@ -507,10 +507,10 @@ namespace Lilly.Framework.Patches
                     if (option == null)
                         continue;
 
-                    if (option is RegisteredMainMenuListableOption)
+                    if (option is RegisteredMainMenuListableOption registeredOption)
                     {
-                        contentHeight += MainMenuButtonRegistry.RegisteredButtonHeight
-                        * MainMenuButtonRegistry.VanillaButtonHeightScale;
+                        // Use the same measured height as the registered option's DrawOption.
+                        contentHeight += registeredOption.GetDrawHeight(viewWidth);
                     }
                     else
                     {
@@ -708,10 +708,20 @@ namespace Lilly.Framework.Patches
             this.button = button;
         }
 
+        internal float GetDrawHeight(float width)
+        {
+            // Vanilla ListableOption uses max(minHeight, CalcHeight(label, width)),
+            // then the shared title-menu height postfix applies the configured scale.
+            float labelHeight = Text.CalcHeight(button.Label ?? string.Empty, width);
+            float naturalHeight = Mathf.Max(
+                MainMenuButtonRegistry.RegisteredButtonHeight,
+                labelHeight);
+            return naturalHeight * MainMenuButtonRegistry.VanillaButtonHeightScale;
+        }
+
         public override float DrawOption(Vector2 pos, float width)
         {
-            float height = MainMenuButtonRegistry.RegisteredButtonHeight
-                * MainMenuButtonRegistry.VanillaButtonHeightScale;
+            float height = GetDrawHeight(width);
             var rect = new Rect(pos.x, pos.y, width, height);
 
             bool enabled = MainMenuButtonRegistry.IsButtonEnabled(button);

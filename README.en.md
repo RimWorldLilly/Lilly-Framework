@@ -37,7 +37,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 
 - The primary column defaults to 230 px and contains both vanilla options and Framework-registered buttons.
 - The title-menu control area keeps its original top position and initially expands downward by up to 110 px. If the full option list needs more room, the viewport grows into the remaining screen space; if the content still exceeds the screen height, it uses vertical scrolling. The official-links column moves with the primary column.
-- Vanilla button height defaults to 0.85x for a modest reduction. Framework-registered buttons use the same 0.85x scale on a 30 px base height, so both render at about 25.5 px, with 5 px between options.
+- Vanilla buttons use the same 0.85x scale as Framework-registered buttons. Registered buttons follow vanilla `ListableOption`'s 45 px minimum height and measured wrapped-label height, so a one-line button renders at about 38.25 px. Option spacing is also restored to the vanilla 7 px.
 - The vanilla title-menu list is also placed in the Framework vertical scroll view when it exceeds the available screen height, even when no consumer mod has registered an extra button.
 - `Register` appends after vanilla options. `RegisterBefore` inserts immediately before the first option matching its target. Pass a translation key such as `"Mods"` (preferred); the Framework resolves it against the active language when the menu list is built. Existing callers that pass an already localized label remain supported.
 - Multiple buttons targeting the same option keep ascending `order`, followed by registration sequence.

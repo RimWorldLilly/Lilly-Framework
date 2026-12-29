@@ -58,8 +58,9 @@
 | REQ-26 | 탭별 독립 적용 | 탭별 포함 상태 저장, 현재 탭 단독 적용 시 기존 적용 탭 보존, 활성 탭 일괄 적용 시 제외 탭 원본 복원 | [~] |
 | REQ-27 | 외부 모드 소유 Def 전용 Focused Host | 소비 모드가 소유한 단일/소수 ThingDef만 대상으로 TargetPicker 없이 지정 공통 탭(예: RecipeWorktables)을 열고, 소비 모드 ModSettings에 프로필을 저장하며 PackageId 소유권을 검증 | [ ] |
 | REQ-28 | 독립 창용 범용 계층 카테고리 선택 UI | 모드/카테고리/항목 탐색을 임의 창과 탭에서 재사용하고, 창별 접힘 상태·검색 조상 경로·2열 모드를 제공 | [~] |
-| REQ-29 | 타이틀 메뉴 버튼 레이아웃 및 확장 API | 버튼 열 확장, 바닐라 버튼 높이 0.85배 축소, 등록 버튼 30px 정렬, 아래쪽 확장 및 화면 가용 공간 초과 시 바닐라 목록 포함 세로 스크롤 제공 | [~] |
+| REQ-29 | 타이틀 메뉴 버튼 레이아웃 및 확장 API | 버튼 열 확장, 바닐라·등록 버튼 공통 45px 최소 높이 및 0.85배 배율, 라벨 줄바꿈 높이 반영, 바닐라 기본 7px 간격, 아래쪽 확장 및 세로 스크롤 제공 | [~] |
 | REQ-30 | 게임 중 메뉴 버튼 등록 및 레이아웃 확장 API | 저장/옵션/나가기 메뉴에 소비 모드 버튼을 등록하고 너비·높이 확장, 바닐라 목록 포함 화면 가용 공간 초과 시 세로 스크롤 제공 | [~] |
+| REQ-31 | Framework 체크박스 위치 설정 | `Widgets.CheckboxLabeled`의 체크박스를 라벨 왼쪽에 배치하는 모드 옵션 제공, 기본값 켜짐, 설정 저장 및 끄면 바닐라 배치 복원 | [~] |
 
 ## 3. 초기 구현 산출물
 
@@ -195,7 +196,7 @@
 | TEST-32 | AI usage documentation | 기능별 SKILL.md의 클래스·메서드·책임 경계를 Source와 대조하고 README/AI_WORK_GUIDE 링크 및 Bill API 상태 확인 | 문서 링크와 API 사용 절차가 현재 main 구현과 일치 | [x] 2026-12-26, 문서 및 소스 대조 완료 |
 | TEST-34 | Reusable mod/category tree UI | 중첩 ThingCategoryDef와 사용자 정의 ParentKey, 다중 카테고리 항목, 모드 필터, 카테고리 검색 및 부모/자식 선택, All/Enabled/Disabled, 미분류/누락 항목, 표시 목록 전체 선택/해제, 카테고리 없는 2열 표시 | 각 창의 상태가 서로 간섭하지 않고 부모 선택은 모든 후손 항목을 포함하며 선택 변경은 전달받은 집합/콜백에만 반영 | [~] Release CI 성공; 실제 RimWorld UI 검증 대기 |
 | TEST-35 | Collapsible category tree UI | 부모·자식 접기/펼치기, 부모 접힘 중 후손 선택 유지, 숨겨진 자식 선택 상태에서 부모 접을 때 활성 필터 부모로 이동, 다른 형제 가지를 자손으로 오인하지 않음, 검색 중 매칭 조상 자동 표시, 검색 해제 후 접힘 상태 복원, 창별 접힘 상태 격리, 접기 후 스크롤 범위 | 접힘은 표시 행만 변경하고 선택 데이터는 보존하며 검색/다중 창 상태가 서로 간섭하지 않음 | [~] Release CI 성공; 실제 RimWorld UI 검증 대기 |
-| TEST-36 | Main menu button layout and API | 기본 버튼 열 너비/정렬, 바닐라 버튼 0.67 높이, 등록 버튼 액션·툴팁·표시/활성 조건·Order·중복 ID 교체·Unregister, 목록 초과 시 스크롤 및 마지막 버튼 도달, 다른 메인 메뉴 Harmony 모드와 조합 | 버튼 열이 중앙 정렬되고 공식 링크 열과 겹치지 않으며, 기본/등록 버튼이 스크롤·클릭 가능 | [~] Release CI 통과; 실제 RimWorld UI 테스트 대기 |
+| TEST-36 | Main menu button layout and API | 기본 버튼 열 너비/정렬, 바닐라·등록 버튼 공통 45px 최소 높이 및 0.85배 배율, 라벨 줄바꿈 높이, 동일 7px 간격, 등록 버튼 액션·툴팁·표시/활성 조건·Order·중복 ID 교체·Unregister, 스크롤 및 타 모드 조합 | 기본/등록 버튼의 높이와 간격이 일치하고 버튼 열·공식 링크 열 정렬, 클릭 및 스크롤이 정상 | [~] Release CI 통과; 실제 RimWorld UI 테스트 대기 |
 | TEST-37 | CheckboxLabeled layout setting | 첫 실행 기본 켜짐, 모드 옵션에서 즉시 전환, 재시작 후 설정 유지, 꺼짐 시 바닐라 배치, disabled/texture/paintable/placeCheckboxNearText 및 클릭 영역 | [~] Release CI 대기; 게임 내 UI 검증 대기 |
 | TEST-33 | Common list navigation and active-state filters | 각 공통 목록에서 All/Enabled/Disabled 전환, 모드 필터, 카테고리 계층(ThingCategoryDef / StatCategoryDef), 항목 체크, 제작 재료 수량, 태그 카테고리 병합, 누락 저장 항목 보존, TargetPicker 필터를 확인 | 목록별 필터 상태가 서로 독립적이고 보기 필터가 프로필 값에 영향을 주지 않으며, 선택·수량 편집 및 누락값 보존이 정상 | [~] GitHub Actions Release 빌드 성공(0 warning / 0 error); 실제 RimWorld UI·세이브 검증 대기 |
 ### 탭별 독립 적용 검증 (2026-12-27)
@@ -255,16 +256,17 @@
 - [ ] 게임 내 확인: 전체 선택 후 필터를 바꿔도 모든 호스트 대상이 선택되어 있는지 확인.
 
 
-## 타이틀 메뉴 버튼 확장 (REQ-29, 2026-12-28)
+## 타이틀 메뉴 버튼 확장 (REQ-29, 2026-12-29)
 
 - `MainMenuButtonRegistry`는 소비 모드가 초기화 시 버튼을 등록하고 필요 시 ID로 해제하는 공개 UI API다. 같은 ID 등록은 항목 교체로 처리한다.
-- 등록 버튼은 바닐라 기본 버튼 목록 뒤에 추가되며, `order`는 Framework 등록 버튼 사이에서만 적용된다.
-- 기본 왼쪽 버튼 열은 170px에서 220px로 확장하고, 오른쪽 공식 링크 열을 같은 폭 차이만큼 이동한다. 메인 컨트롤 전체는 중심을 유지하도록 확장한다.
-- 바닐라 기본 버튼 높이 배율은 0.67, 등록 버튼 높이는 22px로 설정한다. 기본 버튼과 소비 모드 추가 버튼은 하나의 스크롤 뷰에서 처리한다.
+- 등록 버튼은 바닐라 기본 버튼 목록에 병합되며, `order`는 Framework 등록 버튼 사이에서만 적용된다.
+- 기본 버튼 열 너비는 230px이고, 오른쪽 공식 링크 열은 열 너비에 맞춰 이동한다. 메뉴 영역은 아래로 확장하고 초과 목록은 공통 스크롤 뷰에서 처리한다.
+- 바닐라 `ListableOption.minHeight`는 45px이다. 등록 버튼도 동일한 45px 최소 높이와 라벨 줄바꿈 높이를 사용하고, 양쪽 모두 0.85배를 적용한다. 한 줄 버튼의 실제 높이는 약 38.25px이다.
+- 옵션 간격 기본값은 바닐라 `OptionListingUtility`와 같은 7px로 설정해 기본 버튼과 등록 버튼 모두 같은 간격을 사용한다.
 - 구현: `Source/UI/MainMenuButtonRegistry.cs`, `Source/Patches/MainMenuButtonPatches.cs`, `Skills/main-menu-buttons/SKILL.md`.
-- 구현 커밋 시점의 검증: Release CI 및 실제 RimWorld 게임 내 UI 검증 대기. TEST-36을 수행하고 빌드/게임 로드/UI 상호작용 결과를 각각 기록한다.
+- [ ] Release CI 빌드 및 DLL 갱신 확인. [ ] 실제 RimWorld 게임 내 높이·간격·줄바꿈·스크롤 검증.
 
-## CheckboxLabeled 체크박스 위치 옵션 (REQ-30, 2026-12-29)
+## CheckboxLabeled 체크박스 위치 옵션 (REQ-31, 2026-12-29)
 
 - `LillyFrameworkMod`가 Framework 전용 모드 옵션 카테고리와 `ModSettings` 저장을 제공한다.
 - `CheckboxBeforeLabel`은 `Widgets.CheckboxLabeled` 호출의 체크박스를 라벨 앞(왼쪽)에 그린다. 기본값과 누락된 설정의 마이그레이션 기본값은 `true`다.

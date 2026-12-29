@@ -37,8 +37,8 @@ Namespace: `Lilly.Framework.UI`
 - `InsertRegisteredButtons(List<ListableOption> options)`: merge visible registrations into a custom-rendered primary list. It is idempotent for reused list instances and returns the number of inserted buttons.
 - `ColumnWidth`: primary button column width. Default: 230 px.
 - `VanillaButtonHeightScale`: scale for vanilla buttons. Default: 0.85.
-- `RegisteredButtonHeight`: registered button height. Default: 30 px.
-- `OptionSpacing`: spacing between options. Default: 5 px.
+- `RegisteredButtonHeight`: minimum base height for registered buttons before scaling. Default: 45 px, matching vanilla `ListableOption.minHeight`.
+- `OptionSpacing`: spacing between options. Default: 7 px, matching vanilla `OptionListingUtility`.
 - `BottomExpansion`: maximum initial title-menu area expansion downward. Default: 110 px. The legacy `TopExpansion` alias also controls downward expansion.
 
 Repeated registration of the same ID replaces the existing entry including its target. Registrations sharing a target keep ascending `Order`, followed by registration sequence. If a target label is missing, the button is appended so it remains accessible and a warning is logged once. The target is resolved when the primary list is inserted, not when the consumer registers it. Prefer the original translation key such as `"Mods"`; the Framework translates it using the active language immediately before matching the localized `ListableOption.label`. Already-localized labels are still accepted. This avoids caching a translation too early during startup and remains correct if the active language changes before the menu is drawn. The game-provided option list exposes localized labels rather than the original translation keys, so matching still occurs against the resolved display label at this integration point.
@@ -89,8 +89,8 @@ Defaults:
 - Primary column width: 230 px (vanilla baseline: 170 px).
 - Initial downward expansion: up to 110 px. When the full option list needs more room, the viewport grows into remaining screen space; if the content still exceeds available screen height, it scrolls. The menu top edge stays in place.
 - Vanilla button height scale: 0.85.
-- Registered button base height: 30 px; the same 0.85 scale is applied to it and vanilla options, so the rendered height is about 25.5 px.
-- Option spacing: 5 px.
+- Registered button minimum base height: 45 px, matching vanilla `ListableOption.minHeight`. Its label's measured wrap height is also respected. The same 0.85 scale is applied to both, so a one-line button renders at about 38.25 px.
+- Option spacing: 7 px, matching vanilla `OptionListingUtility`.
 - The official-links column is shifted to stay beside the expanded primary column.
 - Both vanilla and registered buttons use the same scrollable primary list. The vanilla title list is wrapped even when no Framework button is registered, so vanilla-only overflow also scrolls.
 

@@ -67,8 +67,8 @@ namespace Lilly.Framework.UI
         private static long nextSequence;
         private static float columnWidth = 230f;
         private static float vanillaButtonHeightScale = 0.85f;
-        private static float registeredButtonHeight = 30f;
-        private static float optionSpacing = 5f;
+        private static float registeredButtonHeight = 45f;
+        private static float optionSpacing = 7f;
         private static float bottomExpansion = 110f;
 
         /// <summary>Width in pixels of the main-menu button column. Defaults to 230; vanilla width is 170.</summary>
@@ -89,18 +89,18 @@ namespace Lilly.Framework.UI
             set => vanillaButtonHeightScale = IsFinite(value) ? Mathf.Clamp(value, 0.6f, 1f) : 0.85f;
         }
 
-        /// <summary>Base height in pixels for registered buttons before VanillaButtonHeightScale is applied. Defaults to 30.</summary>
+        /// <summary>Minimum base height in pixels for registered buttons before VanillaButtonHeightScale is applied. Matches ListableOption.minHeight by default (45).</summary>
         public static float RegisteredButtonHeight
         {
             get => registeredButtonHeight;
-            set => registeredButtonHeight = IsFinite(value) ? Mathf.Clamp(value, 16f, 36f) : 30f;
+            set => registeredButtonHeight = IsFinite(value) ? Mathf.Clamp(value, 16f, 60f) : 45f;
         }
 
-        /// <summary>Vertical spacing in pixels between title-menu options. Defaults to 5.</summary>
+        /// <summary>Vertical spacing in pixels between title-menu options. Defaults to the vanilla 7px spacing.</summary>
         public static float OptionSpacing
         {
             get => optionSpacing;
-            set => optionSpacing = IsFinite(value) ? Mathf.Clamp(value, 0f, 24f) : 5f;
+            set => optionSpacing = IsFinite(value) ? Mathf.Clamp(value, 0f, 24f) : 7f;
         }
 
         /// <summary>
