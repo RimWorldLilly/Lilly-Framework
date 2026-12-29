@@ -39,7 +39,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - The title-menu control area keeps its original top position and initially expands downward by up to 110 px. If the full option list needs more room, the viewport grows into the remaining screen space; if the content still exceeds the screen height, it uses vertical scrolling. The official-links column moves with the primary column.
 - Vanilla button height defaults to 0.85x for a modest reduction. Framework-registered buttons use the same 0.85x scale on a 30 px base height, so both render at about 25.5 px, with 5 px between options.
 - The vanilla title-menu list is also placed in the Framework vertical scroll view when it exceeds the available screen height, even when no consumer mod has registered an extra button.
-- `Register` appends after vanilla options. `RegisterBefore` inserts immediately before the first option whose displayed label matches the localized target label.
+- `Register` appends after vanilla options. `RegisterBefore` inserts immediately before the first option matching its target. Pass a translation key such as `"Mods"` (preferred); the Framework resolves it against the active language when the menu list is built. Existing callers that pass an already localized label remain supported.
 - Multiple buttons targeting the same option keep ascending `order`, followed by registration sequence.
 
 Example:
@@ -53,7 +53,7 @@ public sealed class MyMod : Mod
     public MyMod(ModContentPack content) : base(content)
     {
         MainMenuButtonRegistry.RegisterBefore(
-            "Mods".Translate().ToString(),
+            "Mods",
             id: "MyMod.OpenDashboard",
             label: "My Mod",
             action: () => Find.WindowStack.Add(new MyModDashboardWindow()),
@@ -63,7 +63,7 @@ public sealed class MyMod : Mod
 ```
 
 - `Register(MainMenuButton)` and `Register(id, label, action, ...)` append after the vanilla primary options.
-- `RegisterBefore(targetButtonLabel, MainMenuButton)` and its convenience overload insert before the first matching option. If the target is missing, the button is appended and a warning is logged once instead of silently dropping it.
+- `RegisterBefore(targetButtonLabel, MainMenuButton)` and its convenience overload insert before the first matching option. A translation key is translated at insertion time, so registrations created before menu translations are ready still match the active language. Already-localized labels are also accepted. If the resolved target is genuinely absent, the button is appended and a diagnostic warning is logged once instead of silently dropping it.
 - `order` only sorts Framework registrations; it does not reorder vanilla options.
 - `isVisible` and `isEnabled` callbacks may run repeatedly during GUI drawing, so keep them fast and side-effect-free.
 - `Unregister(id)` removes a registration. Registering the same ID replaces the previous entry.

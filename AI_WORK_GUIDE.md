@@ -255,7 +255,7 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 
 - 타이틀 메뉴 버튼은 `Lilly.Framework.UI.MainMenuButtonRegistry`로만 등록한다. LMM, Pawn Editor 등 소비 모드가 별도 `MainMenuDrawer` / `OptionListingUtility` 렌더러나 스크롤 영역을 중복 구현하지 않는다.
 - Framework가 기본 옵션 목록 병합, 버튼 너비와 크기, 간격, 아래쪽 확장, 오른쪽 공식 링크 열 위치 및 스크롤을 소유한다. 기본값은 열 너비 230px, 바닐라 버튼 높이 배율 0.85, 등록 버튼 기준 높이 30px, 같은 0.85배 적용 후 실제 높이 약 25.5px, 간격 5px, 최대 아래쪽 확장 110px이다. 버튼을 지나치게 축소하지 말고 바닐라 버튼과 Framework 등록 버튼에 같은 배율을 적용한다. 타이틀 메뉴 기본 목록도 등록 버튼이 없어도 화면 가용 높이를 넘으면 공통 세로 스크롤로 감싼다.
-- `Register`는 바닐라 기본 옵션 뒤에 추가하고, `RegisterBefore(targetButtonLabel, button)`은 현재 언어로 표시된 대상 라벨 바로 앞에 삽입한다. 예: `"Mods".Translate().ToString()`.
+- `Register`는 바닐라 기본 옵션 뒤에 추가하고, `RegisterBefore(targetButtonLabel, button)`은 대상 옵션 바로 앞에 삽입한다. `"Mods"`처럼 원본 번역 키를 전달하는 것을 권장한다. Framework가 실제 메뉴 목록을 병합하는 시점에 현재 언어로 번역해 비교하므로 등록 시점과 메뉴 생성 시점의 번역 준비 상태 차이 및 언어 변경에 안전하다. 이미 번역된 표시 문자열도 하위 호환으로 지원한다.
 - 여러 등록 버튼이 같은 기본 옵션을 대상으로 하면 낮은 `order`부터 표시하고, 동률이면 등록 순서를 유지한다. 삽입 대상이 없으면 버튼을 버리지 않고 기본 목록 끝에 표시하며 경고를 한 번 기록한다.
 - 등록 ID는 PackageId/모드 식별자를 접두사로 사용한다. 같은 ID 재등록은 기존 항목을 교체한다. `isVisible` / `isEnabled` 콜백은 GUI 중 반복 호출될 수 있으므로 빠르고 부작용 없이 작성한다.
 - Framework는 바닐라 옵션 목록을 보존해 다른 모드가 기존 목록에 추가한 항목을 같은 스크롤 영역에서 표시한다. 자체 Prefix에서 새 목록을 구성해 직접 그리는 모드는 렌더링 직전에 `MainMenuButtonRegistry.InsertRegisteredButtons(options)`를 호출해야 등록 버튼을 합친다. 공유 목록을 폐기하고 연동 API도 호출하지 않는 타 모드의 내부 렌더링은 Framework가 자동으로 수정할 수 없다.

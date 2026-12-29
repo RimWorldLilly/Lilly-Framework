@@ -134,9 +134,11 @@ namespace Lilly.Framework.UI
         }
 
         /// <summary>
-        /// Registers a button immediately before the first primary-menu option whose
-        /// displayed label exactly matches targetButtonLabel. If no match is present,
-        /// the button is appended after the primary-menu options.
+        /// Registers a button immediately before the first primary-menu option matching
+        /// targetButtonLabel. The value may be a translation key (preferred) or an already
+        /// localized display label. Translation keys are resolved when the list is inserted,
+        /// using the language active at that time. If no match is present, the button is
+        /// appended after the primary-menu options.
         /// </summary>
         public static void RegisterBefore(
             string targetButtonLabel,
