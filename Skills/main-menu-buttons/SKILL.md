@@ -9,7 +9,7 @@ description: Register consumer-mod buttons in the vanilla RimWorld 1.7 main menu
 
 `Lilly.Framework.UI.MainMenuButtonRegistry` is the single owner of the shared title-menu button column. Consumer mods register their own action and visibility policy; they do not create competing `MainMenuDrawer` / `OptionListingUtility` renderers, scroll views, or separate title-menu coordinates.
 
-The Framework merges registrations into the vanilla primary option list and owns the shared column width, top expansion, button height, spacing, official-links column offset, and overflow scrolling. Existing vanilla options and other mods' options are kept in the list.
+The Framework merges registrations into the vanilla primary option list and owns the shared column width, top expansion, button height, spacing, official-links column offset, and overflow scrolling. Existing vanilla options and other mods' options are kept in the list. Button labels and tooltips are resolved at draw time, so consumers should pass translation keys directly instead of caching an early `.Translate()` result.
 
 ## Public API
 
@@ -20,9 +20,9 @@ Namespace: `Lilly.Framework.UI`
 `MainMenuButton(id, label, action, tooltip = null, order = 0, isVisible = null, isEnabled = null)`
 
 - `Id`: stable, non-empty registration key. Comparison is ordinal and case-sensitive.
-- `Label`: non-empty button label. Use a translated display label where appropriate.
+- `Label`: non-empty button label. Pass the translation key directly; do not call `.Translate()` during registration. `DisplayLabel` resolves it using the active language when drawn.
 - `Action`: required callback invoked when the button is clicked.
-- `Tooltip`: optional tooltip.
+- `Tooltip`: optional tooltip; translation keys are also resolved when drawn.
 - `Order`: relative order among registered buttons. Lower values appear first.
 - `IsVisible`: optional visibility predicate.
 - `IsEnabled`: optional enabled-state predicate.
@@ -60,7 +60,7 @@ public sealed class MyMod : Mod
         MainMenuButtonRegistry.RegisterAfter(
             "Mods",
             id: "MyMod.OpenDashboard",
-            label: "My Mod",
+            label: "MyMod_OpenDashboard", // translation key; resolved when the button is drawn
             action: () => Find.WindowStack.Add(new MyModDashboardWindow()),
             order: 100);
     }

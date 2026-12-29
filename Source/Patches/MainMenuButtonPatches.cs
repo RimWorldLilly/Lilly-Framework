@@ -729,10 +729,10 @@ namespace Lilly.Framework.Patches
     internal sealed class RegisteredInGameMenuListableOption : ListableOption
     {
         private readonly InGameMenuButton button;
-        internal string ButtonLabel => button.Label;
+        internal string ButtonLabel => button.DisplayLabel;
 
         internal RegisteredInGameMenuListableOption(InGameMenuButton button)
-            : base(button.Label, () => InGameMenuButtonRegistry.Invoke(button), null)
+            : base(button.DisplayLabel, () => InGameMenuButtonRegistry.Invoke(button), null)
         {
             this.button = button;
         }
@@ -751,7 +751,7 @@ namespace Lilly.Framework.Patches
             MainMenuButtonPatchState.DrawingRegisteredButton = true;
             try
             {
-                if (Widgets.ButtonText(rect, button.Label, true, true, enabled) && enabled)
+                if (Widgets.ButtonText(rect, button.DisplayLabel, true, true, enabled) && enabled)
                     InGameMenuButtonRegistry.Invoke(button);
             }
             finally
@@ -759,8 +759,8 @@ namespace Lilly.Framework.Patches
                 MainMenuButtonPatchState.DrawingRegisteredButton = false;
             }
 
-            if (!string.IsNullOrWhiteSpace(button.Tooltip))
-                TooltipHandler.TipRegion(rect, button.Tooltip);
+            if (!string.IsNullOrWhiteSpace(button.DisplayTooltip))
+                TooltipHandler.TipRegion(rect, button.DisplayTooltip);
 
             return height;
         }
@@ -771,7 +771,7 @@ namespace Lilly.Framework.Patches
         private readonly MainMenuButton button;
 
         internal RegisteredMainMenuListableOption(MainMenuButton button)
-            : base(button.Label, () => MainMenuButtonRegistry.Invoke(button), null)
+            : base(button.DisplayLabel, () => MainMenuButtonRegistry.Invoke(button), null)
         {
             this.button = button;
         }
@@ -780,7 +780,7 @@ namespace Lilly.Framework.Patches
         {
             // Vanilla ListableOption uses max(minHeight, CalcHeight(label, width)),
             // then the shared title-menu height postfix applies the configured scale.
-            float labelHeight = Text.CalcHeight(button.Label ?? string.Empty, width);
+            float labelHeight = Text.CalcHeight(button.DisplayLabel ?? string.Empty, width);
             float naturalHeight = Mathf.Max(
                 MainMenuButtonRegistry.RegisteredButtonHeight,
                 labelHeight);

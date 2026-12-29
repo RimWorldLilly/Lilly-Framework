@@ -20,9 +20,9 @@ Namespace: `Lilly.Framework.UI`
 `InGameMenuButton(id, label, action, tooltip = null, order = 0, isVisible = null, isEnabled = null)`
 
 - `Id`: stable, non-empty registration key. Comparison is ordinal and case-sensitive.
-- `Label`: non-empty displayed button label. Use a translated label where appropriate.
+- `Label`: non-empty button label. Pass the translation key directly; do not call `.Translate()` during registration. `DisplayLabel` resolves it using the active language when drawn.
 - `Action`: required callback invoked when clicked.
-- `Tooltip`: optional tooltip.
+- `Tooltip`: optional tooltip; translation keys are also resolved when drawn.
 - `Order`: relative order among Framework registrations. Lower values appear first.
 - `IsVisible`: optional visibility predicate.
 - `IsEnabled`: optional enabled-state predicate.
@@ -45,7 +45,7 @@ Namespace: `Lilly.Framework.UI`
 - `ExpandUpwardForRegisteredButtons`: when true, increases the actual parent menu window height by the displayed height of visible registered buttons, preserving the window's bottom edge. This reserves room for buttons inserted before vanilla entries. Default: true.
 - `TopExpansion`: obsolete compatibility property; it no longer changes layout. Use `ExpandUpwardForRegisteredButtons` to opt into upward growth.
 
-Repeated registration of the same ID replaces the existing entry, including its target label. Registrations sharing a target keep ascending `Order`, followed by registration sequence. If a target label is missing in the current game state, the button is appended and a warning is logged once. Match the localized displayed label, not a translation key.
+Repeated registration of the same ID replaces the existing entry, including its target label. Registrations sharing a target keep ascending `Order`, followed by registration sequence. If a target label is missing in the current game state, the button is appended and a warning is logged once. Target translation keys are resolved when the in-game option list is assembled, so pass keys such as `"Options"` directly rather than calling `.Translate()` during mod initialization.
 
 ## Normal integration
 
@@ -61,9 +61,9 @@ public sealed class MyMod : Mod
     {
         InGameMenuButtonRegistry.ExpandUpwardForRegisteredButtons = true;
         InGameMenuButtonRegistry.RegisterBefore(
-            "Save".Translate().ToString(),
+            "Save",
             id: "MyMod.OpenDashboard",
-            label: "My Mod",
+            label: "MyMod_OpenDashboard", // translation key; resolved when the button is drawn
             action: () => Find.WindowStack.Add(new MyModDashboardWindow()),
             tooltip: "Open the My Mod dashboard.",
             order: 100);

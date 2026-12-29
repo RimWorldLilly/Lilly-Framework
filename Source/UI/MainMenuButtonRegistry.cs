@@ -15,8 +15,12 @@ namespace Lilly.Framework.UI
     {
         public string Id { get; }
         public string Label { get; }
+        /// <summary>Resolves a translation key using the language active when the button is drawn.</summary>
+        public string DisplayLabel => Label.Translate().ToString();
         public Action Action { get; }
         public string Tooltip { get; }
+        /// <summary>Resolves a tooltip translation key using the language active when the button is drawn.</summary>
+        public string DisplayTooltip => string.IsNullOrWhiteSpace(Tooltip) ? Tooltip : Tooltip.Translate().ToString();
         public int Order { get; }
         public Func<bool> IsVisible { get; }
         public Func<bool> IsEnabled { get; }

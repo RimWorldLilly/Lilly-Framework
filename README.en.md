@@ -40,6 +40,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - Vanilla buttons use the same 0.85x scale as Framework-registered buttons. Registered buttons follow vanilla `ListableOption`'s 45 px minimum height and measured wrapped-label height, so a one-line button renders at about 38.25 px. Option spacing is also restored to the vanilla 7 px.
 - The vanilla title-menu list is also placed in the Framework vertical scroll view when it exceeds the available screen height, even when no consumer mod has registered an extra button.
 - `Register` appends after vanilla options. `RegisterBefore` and `RegisterAfter` insert immediately before or after the first option matching their target. Pass a translation key such as `"Mods"` (preferred); the Framework resolves it against the active language when the menu list is built. Use `RegisterAfter("Mods", ...)` to place a button directly below Mods.
+- Pass translation keys directly for button labels and tooltips; do not call `.Translate()` during registration. The Framework resolves them at draw time so a key cannot be cached before language data is ready.
 - Multiple buttons targeting the same option keep ascending `order`, followed by registration sequence.
 
 Example:
@@ -80,7 +81,8 @@ In-game verification should cover vanilla button order, options added by other m
 - Vanilla and Framework-registered buttons use the same 45 px minimum base height and 0.85x scale (about 38.25 px for a one-line row). Registered button height does not vary with label length, and the 7 px option spacing matches vanilla.
 - The Framework resizes the actual `MainTabWindow_Menu` parent window, not only the inner option list. The window remains anchored to the bottom-right, so added width extends left and added height extends upward. It receives 120 px of base extra height; `ExpandUpwardForRegisteredButtons` (true by default) reserves additional parent-window height equal to visible registered rows. Vanilla `MainTabWindow.InitialSize` clamps the result to the screen.
 - The expanded window content becomes the option-list viewport. Entries beyond `MaximumVisibleHeight` (720 px by default) remain accessible through vertical scrolling. The same parent-window and scrolling behavior applies when no consumer button is registered.
-- `Register` appends after vanilla options; `RegisterBefore` and `RegisterAfter` insert immediately before or after the first option whose displayed label matches the target. Use `RegisterAfter("Options".Translate().ToString(), ...)` to place an entry directly below Options.
+- `Register` appends after vanilla options; `RegisterBefore` and `RegisterAfter` insert immediately before or after the first option whose displayed label matches the target. Pass the target translation key directly, for example `RegisterAfter("Options", ...)`; the Framework resolves it when the option list is assembled.
+- Pass translation keys directly for button labels and tooltips; do not call `.Translate()` during registration. The Framework resolves them at draw time, after language data is ready.
 - Registering the same ID replaces the previous entry; `Unregister(id)` removes it. A missing target is appended and logged once.
 - Visibility and enabled predicates can be called repeatedly during GUI drawing, so keep them fast and side-effect-free.
 

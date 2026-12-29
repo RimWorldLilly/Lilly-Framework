@@ -15,8 +15,12 @@ namespace Lilly.Framework.UI
     {
         public string Id { get; }
         public string Label { get; }
+        /// <summary>Resolves a translation key using the language active when the button is drawn.</summary>
+        public string DisplayLabel => Label.Translate().ToString();
         public Action Action { get; }
         public string Tooltip { get; }
+        /// <summary>Resolves a tooltip translation key using the language active when the button is drawn.</summary>
+        public string DisplayTooltip => string.IsNullOrWhiteSpace(Tooltip) ? Tooltip : Tooltip.Translate().ToString();
         public int Order { get; }
         public Func<bool> IsVisible { get; }
         public Func<bool> IsEnabled { get; }
@@ -437,7 +441,7 @@ namespace Lilly.Framework.UI
 
                 foreach (Registration registration in visibleButtons)
                 {
-                    string label = registration?.Button?.Label;
+                    string label = registration?.Button?.DisplayLabel;
                     if (string.IsNullOrEmpty(label))
                         continue;
 
@@ -492,7 +496,12 @@ namespace Lilly.Framework.UI
 
         private static string NormalizeLabel(string label)
         {
-            return string.IsNullOrWhiteSpace(label) ? null : label.Trim();
+            if (string.IsNullOrWhiteSpace(label))
+                return null;
+
+            // Resolve consumer target translation keys when the in-game options
+            // list is assembled, not during the consumer mod's initialization.
+            return label.Trim().Translate().ToString().Trim();
         }
 
         private static void WarnMissingTarget(Registration registration)

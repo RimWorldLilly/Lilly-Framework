@@ -41,7 +41,8 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 타이틀 버튼 영역은 위로 이동하지 않고 아래로 최대 110px 기본 확장합니다. 전체 옵션이 더 필요로 하면 화면 아래 여유 공간까지 표시 영역을 늘리고, 그래도 화면 높이를 넘으면 세로 스크롤을 표시합니다. 오른쪽 공식 링크 열은 버튼 열 너비에 맞춰 이동합니다.
 - 바닐라 버튼은 기본 높이(45px)에 0.85배를 적용해 표시합니다. Framework 등록 버튼도 바닐라 `ListableOption`과 같은 45px 최소 높이와 라벨 줄바꿈 높이를 사용하므로 실제 버튼 크기가 일치합니다(한 줄 기준 약 38.25px). 버튼 사이 간격도 바닐라 기본값과 같은 7px입니다.
 - 타이틀 메뉴의 바닐라 옵션 목록은 소비 모드 버튼이 등록되지 않은 상태에서도 화면 가용 높이를 넘으면 같은 세로 스크롤 영역을 사용합니다.
-- `Register`는 기본 옵션 목록 뒤에 추가합니다. `RegisterBefore` / `RegisterAfter`는 대상 옵션의 앞 / 뒤에 삽입합니다. 타이틀 화면의 `Mods` 바로 뒤에는 `RegisterAfter("Mods", ...)`를 사용합니다. 번역 키는 목록 병합 시점의 현재 언어로 확인합니다.
+- `Register`는 기본 옵션 목록 뒤에 추가합니다. `RegisterBefore` / `RegisterAfter`는 대상 옵션의 앞 / 뒤에 삽입합니다. 타이틀 화면의 `Mods` 바로 뒤에는 `RegisterAfter("Mods", ...)`를 사용합니다. 대상 번역 키는 목록 병합 시점에 현재 언어로 확인합니다.
+- 버튼 `label`과 `tooltip`에는 번역 키를 그대로 전달하고 등록 시점에 `.Translate()`를 호출하지 않습니다. Framework가 실제 표시 시점의 현재 언어로 해석하므로 초기화 순서에 따라 키 문자열이 버튼에 고정되지 않습니다.
 - 동일 대상에 여러 등록 버튼이 있으면 낮은 `order`가 위에 오며, 등록 순서가 같은 경우 먼저 등록한 항목이 위에 표시됩니다.
 
 예시:
@@ -97,11 +98,11 @@ public sealed class MyMod : Mod
     public MyMod(ModContentPack content) : base(content)
     {
         InGameMenuButtonRegistry.RegisterAfter(
-            "Options".Translate().ToString(),
+            "Options",
             id: "MyMod.OpenDashboard",
-            label: "My Mod",
+            label: "MyMod_OpenDashboard",
             action: () => Find.WindowStack.Add(new MyModDashboardWindow()),
-            tooltip: "Open the My Mod dashboard.",
+            tooltip: "MyMod_OpenDashboardTooltip",
             order: 100);
     }
 }
