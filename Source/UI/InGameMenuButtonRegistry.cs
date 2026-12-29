@@ -398,16 +398,20 @@ namespace Lilly.Framework.UI
             }
 
             float requiredWidth = widestLabel + AutomaticWidthPadding + ScrollbarWidth;
+            // Reserve 198 px for the vanilla web-links column, its gap, and the
+            // parent Window's 18 px margins on both sides. This keeps the complete
+            // menu content inside the actual right-anchored tab window.
             float screenWidthLimit = Mathf.Max(
-                ColumnWidth,
-                Verse.UI.screenWidth - 40f);
+                170f,
+                Verse.UI.screenWidth - 198f);
             float maximumWidth = Mathf.Max(
-                ColumnWidth,
+                Mathf.Min(ColumnWidth, screenWidthLimit),
                 Mathf.Min(MaximumAutoExpandedColumnWidth, screenWidthLimit));
+            float minimumWidth = Mathf.Min(ColumnWidth, maximumWidth);
 
             return Mathf.Clamp(
                 Mathf.Max(ColumnWidth, requiredWidth),
-                ColumnWidth,
+                minimumWidth,
                 maximumWidth);
         }
 

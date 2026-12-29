@@ -60,7 +60,6 @@ namespace Lilly.Framework.Patches
     [HarmonyPatch]
     internal static class InGameMenuWindowSizePatch
     {
-        private const float BaseInGameMenuColumnWidth = 280f;
         private const float AdditionalInGameMenuHeight = 120f;
 
         private static MethodBase TargetMethod()
@@ -86,9 +85,10 @@ namespace Lilly.Framework.Patches
 
             float effectiveColumnWidth =
                 InGameMenuButtonRegistry.GetEffectiveColumnWidth(visibleButtons);
-            __result.x += Mathf.Max(
-                0f,
-                effectiveColumnWidth - BaseInGameMenuColumnWidth);
+            // MainTabWindow applies its 18 px margin on both sides. The right-hand
+            // vanilla links column also needs 145 px plus its 17 px gap.
+            float requiredWindowWidth = effectiveColumnWidth + 198f;
+            __result.x = Mathf.Max(__result.x, requiredWindowWidth);
 
             // RegisterBefore entries need real space above the vanilla Save row.
             // Allocate that space on the parent window, not by moving a local GUI Rect.
