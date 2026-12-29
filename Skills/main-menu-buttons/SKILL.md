@@ -105,10 +105,11 @@ Test in RimWorld 1.7:
 1. Confirm the title menu contains every vanilla option and all Framework registrations.
 2. Confirm a `RegisterBefore("Mods", ...)` entry appears directly before Mods in English and Korean. Also verify a registration created before translations are ready still resolves at draw time.
 3. Register several buttons for one target and verify ascending order and stable ties.
-4. Add options from another mod to the same list; confirm Framework entries survive.
-5. For a custom renderer, call `InsertRegisteredButtons` after its final list mutations and before it draws.
-6. Verify button actions, visibility, enabled state, tooltips and repeated-list idempotence.
-7. Verify scroll reachability, column alignment and the in-game return-to-title flow.
-8. Test with first-party consumers such as Lilly Mod Manager and Pawn Editor enabled together.
+4. Compare one-line vanilla and Framework buttons at the default 0.85 scale; verify their visible heights and spacing are identical.
+5. Add options from another mod to the same list; confirm Framework entries survive.
+6. For a custom renderer, call `InsertRegisteredButtons` after its final list mutations and before it draws.
+7. Verify button actions, visibility, enabled state, tooltips and repeated-list idempotence.
+8. Verify scroll reachability, column alignment and the in-game return-to-title flow.
+9. Test with first-party consumers such as Lilly Mod Manager and Pawn Editor enabled together.
 
 A successful Release build does not prove in-game UI compatibility. Record compile, load, layout, and interaction verification separately.

@@ -94,7 +94,7 @@ Test in RimWorld 1.7:
 
 1. Open the in-game menu from a loaded colony/map and confirm the vanilla Save, Options, and exit actions remain present.
 2. Register several buttons and verify append order, `RegisterBefore`, ascending `order`, and stable registration ties.
-3. Confirm the menu column automatically widens for long registered labels, its right edge remains fixed, and registered buttons keep identical height and spacing.
+3. Confirm the menu column automatically widens for long registered labels, its right edge remains fixed, and registered buttons have the same visible height and spacing as one-line vanilla options.
 4. With `ExpandUpwardForRegisteredButtons` enabled (the default), verify the actual menu window grows taller by the displayed height of visible registered rows while its bottom edge remains fixed. Disable it and verify only the base 120 px height expansion remains.
 5. Test short, medium, and very long translated labels; verify the actual window widens left while its right edge remains fixed, equal registered-button heights, equal 7 px spacing, screen-size clamping, and scrolling when content exceeds `MaximumVisibleHeight`.
 6. Verify button actions, tooltips, `isVisible`, `isEnabled`, unregister, and same-ID replacement.

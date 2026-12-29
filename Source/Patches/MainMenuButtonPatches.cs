@@ -685,20 +685,22 @@ namespace Lilly.Framework.Patches
     [HarmonyPatch]
     internal static class MainMenuVanillaButtonHeightPatch
     {
-        private static IEnumerable<MethodBase> TargetMethods()
+        private static MethodBase TargetMethod()
         {
-            const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
-            foreach (MethodInfo method in typeof(Widgets).GetMethods(flags))
-            {
-                if (method.Name != "ButtonText")
-                    continue;
-
-                ParameterInfo[] parameters = method.GetParameters();
-                if (parameters.Length >= 2
-                    && parameters[0].ParameterType == typeof(Rect)
-                    && parameters[1].ParameterType == typeof(string))
-                    yield return method;
-            }
+            // Patch only the terminal color overload. The five-argument overload
+            // delegates to this overload, so patching both scales vanilla rows twice.
+            return AccessTools.Method(
+                typeof(Widgets),
+                nameof(Widgets.ButtonText),
+                new[]
+                {
+                    typeof(Rect),
+                    typeof(string),
+                    typeof(bool),
+                    typeof(bool),
+                    typeof(Color),
+                    typeof(bool)
+                });
         }
 
         private static void Prefix(ref Rect __0)
