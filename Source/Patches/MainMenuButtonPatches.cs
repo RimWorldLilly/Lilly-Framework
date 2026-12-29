@@ -796,7 +796,7 @@ namespace Lilly.Framework.Patches
             MainMenuButtonPatchState.DrawingRegisteredButton = true;
             try
             {
-                if (Widgets.ButtonText(rect, button.Label, true, true, enabled) && enabled)
+                if (Widgets.ButtonText(rect, button.DisplayLabel, true, true, enabled) && enabled)
                     MainMenuButtonRegistry.Invoke(button);
             }
             finally
@@ -804,8 +804,8 @@ namespace Lilly.Framework.Patches
                 MainMenuButtonPatchState.DrawingRegisteredButton = false;
             }
 
-            if (!string.IsNullOrWhiteSpace(button.Tooltip))
-                TooltipHandler.TipRegion(rect, button.Tooltip);
+            if (!string.IsNullOrWhiteSpace(button.DisplayTooltip))
+                TooltipHandler.TipRegion(rect, button.DisplayTooltip);
 
             return height;
         }
