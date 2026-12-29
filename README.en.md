@@ -715,3 +715,10 @@ In-game menu buttons use a 280 px minimum column that automatically expands to f
 - Removing a definition can also remove its target associations through the shared assignment API. Unknown tag IDs are not silently pruned during normalization.
 
 See [Tag management skill](Skills/tag-management/SKILL.md) for API signatures and examples. Consumers continue to own tag storage, target identity, search and grouping policy.
+
+
+## Registering entries below the vanilla Mod Options button
+
+`Lilly.Framework.UI.ModOptionsMenuEntryRegistry` registers consumer actions directly below the vanilla **Mod Options** button in the game's Options dialog. The vanilla button and its original action remain unchanged. The Framework manages entry order, visibility/enabled callbacks, tooltips, duplicate IDs and isolated click-action failures.
+
+See [Mod Options menu entries Skill](Skills/mod-options-menu-entries/SKILL.md) for API usage and verification criteria.

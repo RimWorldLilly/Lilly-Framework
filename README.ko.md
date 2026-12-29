@@ -730,3 +730,10 @@ TargetPicker 후보 목록을 별도로 제공하는 호스트는 `IEquipmentSet
 - 태그 정의를 삭제하면 소비 모드가 해당 태그 ID의 연결도 제거할 수 있도록 공통 삭제 API를 제공합니다. 누락된 태그 정의의 ID는 자동으로 지우지 않습니다.
 
 사용법과 코드 예제는 [Tag management skill](Skills/tag-management/SKILL.md)을 참고하세요. 소비 모드는 태그 데이터 저장, 대상 식별, 검색·그룹화 정책을 계속 소유합니다.
+
+
+## 바닐라 모드 옵션 아래 항목 등록 API
+
+`Lilly.Framework.UI.ModOptionsMenuEntryRegistry`는 게임 설정의 바닐라 **모드 옵션** 버튼 바로 아래에 소비 모드의 추가 진입 버튼을 등록합니다. 바닐라 버튼 및 원래 동작은 유지됩니다. 항목의 표시 순서, 표시/활성 조건, 툴팁, 중복 등록 방지 및 클릭 예외 격리를 Framework가 처리합니다.
+
+API 사용법과 검증 기준은 [Mod Options menu entries Skill](Skills/mod-options-menu-entries/SKILL.md)을 참고하세요.

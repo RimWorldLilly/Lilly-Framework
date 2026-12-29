@@ -14,6 +14,9 @@ v1.1.284
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
 Unreleased
+- [추가/API] 바닐라 게임 설정의 기존 모드 옵션 버튼 아래에 소비 모드 진입 항목을 등록하는 ModOptionsMenuEntryRegistry 추가. 바닐라 버튼과 원래 동작은 유지.
+- [추가/UI] Dialog_Options의 ModSettings 행 다음에서만 등록 항목을 렌더링하고 다른 Listing_Standard 창은 제외.
+- [문서] Mod Options 메뉴 항목 등록 Skill, 한국어·영어 README 및 AI 통합 지침 추가.
 - [추가/API] 소비 모드가 자체 ModSettings 또는 GameComponent에 보관하는 다중 태그 정의·대상 연결 모델과 일괄 지정 유틸리티 추가.
 - [추가/UI] 공통 태그 관리창, 다중 대상 선택창, RGB 색상 팔레트 및 사용자 지정 색상 입력 추가.
 - [추가/API] 자동 전경색 대비 태그 칩 렌더러와 Any / All 필터 판정 API 추가. 누락된 태그 ID는 자동 삭제하지 않도록 보존.

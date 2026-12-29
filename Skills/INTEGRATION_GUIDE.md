@@ -32,7 +32,7 @@
 | 선택적 콜백 예외 격리 | SafeExecutionUtility |
 | 운송·수송 적재 선택 | TransferableSelectionUtility |
 | 새 생산 Bill 반복 기본값 | BillDefaultsService |
-| Storyteller 편집·등록 | Lilly.Framework.Storytellers |
+| Storyteller 편집·등록 | Lilly.Framework.Storytellers |\n| 바닐라 설정의 Mod Options 버튼 아래 추가 항목 | ModOptionsMenuEntryRegistry |
 | 장비·의류 공통 편집 UI | EquipmentSettingsHostBase 또는 EquipmentSettingsPresetHostBase |
 | 개별 프리셋 파일 저장 | PresetStorageUtility |
 | 호스트 설정 전체 백업 | EquipmentSettingsBackupManager |
