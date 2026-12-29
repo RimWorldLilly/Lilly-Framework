@@ -50,7 +50,7 @@
 | Source/Integration/EquipmentSettingsPresetHost.cs | 대상별 PresetLibrary 적용 호스트 계약 및 기본 클래스 |
 | Source/Settings/EquipmentPresetLibrary.cs | 카테고리·프리셋·대상 연결·전역 템플릿 저장 모델 |
 | Source/UI/EquipmentSettingsTabRegistry.cs | 공통 탭 구성, 호스트 탭 위치 해석 및 Window별 선택기 상태 전달 |
-| Source/UI/ModCategoryTreeDrawer.cs | 모드 목록 / 들여쓰기 계층 카테고리 트리 / 항목 목록 공통 UI, ThingCategory 어댑터, 검색 및 상태 필터 |
+| Source/UI/ModCategoryTreeDrawer.cs | 모드 목록 / 들여쓰기 계층 카테고리 트리 / 항목 목록 공통 UI, ThingCategory 어댑터, 검색 및 상태 필터 |\n| Source/Tags/FrameworkTagModels.cs | 태그 정의 라이브러리, 대상별 다중 태그 연결, 보존형 정규화 및 Any/All 필터 모델 |\n| Source/Tags/FrameworkTagColorUtility.cs | RGB 색상 검증, 팔레트 및 자동 전경색 대비 계산 |\n| Source/UI/FrameworkTagManagerWindow.cs | 소비 모드 소유 태그 라이브러리의 생성·이름 변경·삭제·색상·순서 관리 창 |\n| Source/UI/FrameworkTagSelectionWindow.cs | 여러 대상의 태그 일괄 지정 및 부분 지정 상태 표시 창 |\n| Source/UI/FrameworkTagWidgets.cs | 한 줄 태그 칩 및 넘침 툴팁 렌더러 |
 
 | Source/UI/EquipmentSettingsWindow.cs | 적용 대상 공통 탭의 모드 / ThingCategoryDef / 타깃 아이콘 그리드 3열 선택기, 공통 탭 렌더링, 템플릿 조작, 적용 UI |
 | Source/UI/EquipmentSettingsCommonTabDrawer.cs | 공통 설정 탭에서 ModCategoryTreeDrawer를 사용하는 Stats/재료/태그/작업대 선택 렌더링 및 프로필별 편집 콜백 |

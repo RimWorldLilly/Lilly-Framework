@@ -701,3 +701,17 @@ The hover submenu behavior and FloatMenu distance handling used by the current-t
 
 
 In-game menu buttons use a 280 px minimum column that automatically expands to fit the widest visible registered label (up to 640 px or the current screen width minus margins). The column expands left while preserving its right edge. All registered buttons use the same 45 px minimum base height at 0.85x scale and 7 px spacing; longer text widens the shared menu rather than changing individual button height. Upward expansion is enabled by default for registered buttons and preserves the original bottom edge.
+
+
+## Shared tag management API
+
+`Lilly.Framework.Tags` provides reusable tag definitions and target assignments owned by consumer mods. Store `FrameworkTagLibrary` and `FrameworkTagAssignments` in the consumer's own ModSettings or GameComponent; the Framework does not choose a storage scope or target lifecycle.
+
+- Tags use stable IDs independent of their editable names.
+- One target can have multiple tags, and one tag can be assigned to many targets in a batch.
+- Tag names are checked for case-insensitive duplicates. Colors are stored as six-digit RGB hex values.
+- Shared tag manager and multi-target selector windows, a color palette, and compact one-line tag chips are available.
+- Tag filtering supports Any (at least one selected tag) and All (every selected tag). An empty filter matches all targets.
+- Removing a definition can also remove its target associations through the shared assignment API. Unknown tag IDs are not silently pruned during normalization.
+
+See [Tag management skill](Skills/tag-management/SKILL.md) for API signatures and examples. Consumers continue to own tag storage, target identity, search and grouping policy.
