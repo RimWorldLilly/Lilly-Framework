@@ -447,6 +447,8 @@ namespace Lilly.Framework.Tags
                     Items.RemoveAt(i);
             }
 
+            if (changedTargets > 0)
+                RebuildTargetLookup();
             return changedTargets;
         }
 
