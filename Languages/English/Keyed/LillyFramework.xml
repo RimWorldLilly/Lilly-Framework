@@ -174,4 +174,7 @@
   <LillyFramework_ClearAllTargets>Clear all targets</LillyFramework_ClearAllTargets>
   <LillyFramework_SelectAllTargetsTooltip>Select every target owned by this host, regardless of search, mod, or category filters.</LillyFramework_SelectAllTargetsTooltip>
   <LillyFramework_ClearAllTargetsTooltip>Clear every selected target owned by this host, regardless of search, mod, or category filters.</LillyFramework_ClearAllTargetsTooltip>
+  <LillyFramework_ModSettingsCategory>Lilly Framework</LillyFramework_ModSettingsCategory>
+  <LillyFramework_CheckboxBeforeLabel>Place checkbox before label</LillyFramework_CheckboxBeforeLabel>
+  <LillyFramework_CheckboxBeforeLabelTooltip>Applies to all UI using Widgets.CheckboxLabeled. Turn it off to restore the vanilla checkbox layout.</LillyFramework_CheckboxBeforeLabelTooltip>
 </LanguageData>

@@ -174,4 +174,7 @@
   <LillyFramework_ClearAllTargets>전체 대상 해제</LillyFramework_ClearAllTargets>
   <LillyFramework_SelectAllTargetsTooltip>검색·모드·카테고리 필터와 관계없이 이 호스트의 모든 대상을 선택합니다.</LillyFramework_SelectAllTargetsTooltip>
   <LillyFramework_ClearAllTargetsTooltip>검색·모드·카테고리 필터와 관계없이 이 호스트의 모든 선택을 해제합니다.</LillyFramework_ClearAllTargetsTooltip>
+  <LillyFramework_ModSettingsCategory>Lilly Framework</LillyFramework_ModSettingsCategory>
+  <LillyFramework_CheckboxBeforeLabel>체크박스를 이름 왼쪽에 표시</LillyFramework_CheckboxBeforeLabel>
+  <LillyFramework_CheckboxBeforeLabelTooltip>Widgets.CheckboxLabeled를 사용하는 UI 전체에 적용합니다. 끄면 바닐라 체크박스 배치로 돌아갑니다.</LillyFramework_CheckboxBeforeLabelTooltip>
 </LanguageData>

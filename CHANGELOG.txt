@@ -1,3 +1,7 @@
+Unreleased
+- [추가/설정] Framework 모드 옵션에서 Widgets.CheckboxLabeled 체크박스를 이름 앞(왼쪽)에 배치하는 설정 추가(기본 켜짐). 끄면 바닐라 배치로 복원.
+- [호환성/UI] 체크박스 비활성화, 사용자 지정 텍스처, 드래그 입력 및 placeCheckboxNearText 처리를 보존.
+
 v1.1.283
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
