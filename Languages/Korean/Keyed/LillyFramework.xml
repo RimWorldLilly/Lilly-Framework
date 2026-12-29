@@ -195,4 +195,5 @@
   <LillyFramework_TagManage>태그 관리</LillyFramework_TagManage>
   <LillyFramework_TagNoTargets>선택된 대상이 없습니다.</LillyFramework_TagNoTargets>
   <LillyFramework_TagPartialAssignment>선택한 대상 중 일부에만 지정된 태그입니다.</LillyFramework_TagPartialAssignment>
+  <LillyFramework_OpenModOptionsTooltip>바닐라 모드 설정 창을 엽니다.</LillyFramework_OpenModOptionsTooltip>
 </LanguageData>

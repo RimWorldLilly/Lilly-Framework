@@ -30,7 +30,7 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 공통 Def 식별 키 생성 및 defName 단독 저장값 마이그레이션.
 - 레시피 유형(생산 / 수술 / 기타) 1차 분류, 생산물 ThingCategoryDef 계층 및 생산물 카테고리 없음 그룹 생성.
 - TransferableOneWay 수송 적재의 최대 선택, 폰 수 제한 선택, 질량 용량 자동 채우기 알고리즘.
-- 타이틀 화면 및 게임 중 메뉴 버튼 열 확장, 크기 조정, 초과 항목 스크롤 및 모드별 버튼 등록 API.
+- 타이틀 화면 및 게임 중 메뉴 버튼 열 확장, 크기 조정, 초과 항목 스크롤 및 모드별 버튼 등록 API. 게임 중 메뉴에는 바닐라 옵션 바로 다음에 모드 설정 버튼을 기본 제공합니다.
 
 
 ## 타이틀 메뉴 버튼 확장 API
@@ -76,13 +76,13 @@ public sealed class MyMod : Mod
 
 ## 게임 중 메뉴 버튼 확장 API
 
-`Lilly.Framework.UI.InGameMenuButtonRegistry`는 게임 플레이 중 메인 메뉴 버튼을 눌렀을 때 열리는 메뉴(저장, 옵션, 메인 메뉴로 나가기 등)에 소비 모드 버튼을 추가하는 API입니다. 타이틀 화면의 `MainMenuButtonRegistry`와 독립적으로 동작합니다. Framework가 바닐라 옵션 목록에 등록 버튼을 병합하고, 메뉴 너비와 실제 목록 높이를 늘리며, 화면 공간을 초과하면 스크롤을 제공합니다.
+`Lilly.Framework.UI.InGameMenuButtonRegistry`는 게임 플레이 중 메인 메뉴 버튼을 눌렀을 때 열리는 메뉴(저장, 옵션, 메인 메뉴로 나가기 등)에 소비 모드 버튼을 추가하는 API입니다. 타이틀 화면의 `MainMenuButtonRegistry`와 독립적으로 동작합니다. Framework가 바닐라 옵션 목록에 등록 버튼을 병합하고, 메뉴 너비와 실제 목록 높이를 늘리며, 화면 공간을 초과하면 스크롤을 제공합니다. 또한 바닐라 `옵션` 버튼 바로 다음에 `모드 설정` 버튼을 기본 등록해 기존 `Dialog_ModSettings` 창을 엽니다. 이 버튼은 `InGameMenuButtonRegistry`의 동일한 등록·레이아웃 경로를 사용하며, 바닐라 옵션 버튼은 교체하지 않습니다.
 
 - 기본 메뉴 열 너비는 280px이며 최소 너비로 취급합니다. 긴 등록 버튼 이름이 있으면 가장 긴 라벨이 한 줄로 들어가도록 최대 640px 또는 화면 가용 너비까지 자동 확장합니다. 메뉴 오른쪽 가장자리는 유지하고 왼쪽으로 확장합니다.
 - 바닐라 버튼과 Framework 추가 버튼은 모두 45px 최소 높이에 0.85배를 적용해 한 줄 기준 약 38.25px로 표시합니다. 등록 버튼은 라벨 길이와 무관하게 같은 높이를 유지하며 옵션 간격도 바닐라와 같은 7px로 통일합니다.
 - 게임 중 메뉴는 내부 목록이 아니라 실제 `MainTabWindow_Menu` 창 크기를 확장합니다. 오른쪽 아래 앵커를 유지하므로 추가 너비는 왼쪽으로, 추가 높이는 위쪽으로 확장됩니다. 기본 세로 여유 공간은 120px이며, `ExpandUpwardForRegisteredButtons`(기본 true)는 등록 버튼 행 높이만큼 실제 창 높이를 추가 확보합니다. 화면 크기 제한은 바닐라 `MainTabWindow.InitialSize`가 적용합니다.
 - 확장된 창의 콘텐츠 영역을 목록 표시 공간으로 사용하고 `MaximumVisibleHeight`(기본 720px)를 넘는 항목은 세로 스크롤로 접근합니다. 바닐라 메뉴만 사용하는 경우에도 동일한 창 크기 및 스크롤 처리를 적용합니다.
-- `Register`는 바닐라 메뉴 뒤에 추가하고 `RegisterBefore`는 현재 언어로 표시되는 대상 라벨 바로 앞에 삽입합니다.
+- `Register`는 바닐라 메뉴 뒤에 추가하고 `RegisterBefore` / `RegisterAfter`는 현재 언어로 표시되는 대상 라벨 바로 앞 / 뒤에 삽입합니다. 예를 들어 `RegisterAfter("Options".Translate().ToString(), ...)`는 옵션 버튼 바로 다음에 항목을 배치합니다.
 - 같은 ID로 다시 등록하면 기존 항목을 교체하며, `Unregister(id)`로 해제합니다. 대상 라벨을 찾지 못하면 버튼을 목록 끝에 추가하고 경고를 한 번 기록합니다.
 - 표시 조건과 활성 조건 콜백은 GUI 중 반복 호출될 수 있으므로 부작용 없이 빠르게 작성합니다.
 
@@ -96,7 +96,7 @@ public sealed class MyMod : Mod
 {
     public MyMod(ModContentPack content) : base(content)
     {
-        InGameMenuButtonRegistry.RegisterBefore(
+        InGameMenuButtonRegistry.RegisterAfter(
             "Options".Translate().ToString(),
             id: "MyMod.OpenDashboard",
             label: "My Mod",

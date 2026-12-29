@@ -9,7 +9,7 @@ description: Register consumer-mod buttons in the RimWorld 1.7 in-game pause men
 
 `Lilly.Framework.UI.InGameMenuButtonRegistry` is the shared registration API for the in-game menu opened from the main Menu button while a game is running. It targets the vanilla options list containing actions such as Save, Options, and return-to-menu actions. It does not register buttons in the title screen or the bottom MainButton bar.
 
-Consumer mods register their own actions and visibility policies. The Framework merges those registrations into the actual vanilla in-game option list and resizes the real `MainTabWindow_Menu` parent window. The window remains anchored to the bottom-right, so added width extends left and added height extends upward. The list uses the expanded parent content area up to the configured visible-height limit, then scrolls. Do not create a competing `MainMenuDrawer` or `OptionListingUtility` patch just to add another in-game menu button.
+Consumer mods register their own actions and visibility policies. The Framework also registers a built-in **Mod Settings** button immediately after the vanilla **Options** button; it opens RimWorld's existing `Dialog_ModSettings`. Consumer registrations use the same API and do not replace the vanilla Options action. The Framework merges those registrations into the actual vanilla in-game option list and resizes the real `MainTabWindow_Menu` parent window. The window remains anchored to the bottom-right, so added width extends left and added height extends upward. The list uses the expanded parent content area up to the configured visible-height limit, then scrolls. Do not create a competing `MainMenuDrawer` or `OptionListingUtility` patch just to add another in-game menu button.
 
 ## Public API
 
@@ -33,6 +33,8 @@ Namespace: `Lilly.Framework.UI`
 - `Register(string id, string label, Action action, ...)`: convenience append overload.
 - `RegisterBefore(string targetButtonLabel, InGameMenuButton button)`: insert before the first option with the matching currently displayed label.
 - `RegisterBefore(string targetButtonLabel, string id, string label, Action action, ...)`: convenience insertion overload.
+- `RegisterAfter(string targetButtonLabel, InGameMenuButton button)`: insert immediately after the first option with the matching currently displayed label.
+- `RegisterAfter(string targetButtonLabel, string id, string label, Action action, ...)`: convenience insertion overload.
 - `Unregister(string id)`: remove a registration.
 - `InsertRegisteredButtons(List<ListableOption> options)`: merge visible registrations into a custom-rendered in-game menu list. The operation removes stale Framework entries before rebuilding and returns the number inserted.
 - `ColumnWidth`: minimum menu column width. Default: 280 px; vanilla baseline: 170 px. The Framework automatically expands beyond this width to fit the widest visible registered label (up to 640 px or the current screen width minus margins), expanding left while preserving the right edge.
@@ -68,6 +70,8 @@ public sealed class MyMod : Mod
     }
 }
 ~~~
+
+Use `RegisterAfter("Options".Translate().ToString(), ...)` when a consumer action belongs immediately below the vanilla Options button. The built-in Mod Settings button already occupies that position; other registrations targeting the same vanilla Options row are ordered by ascending `Order` and then registration sequence.
 
 Use `isVisible` to restrict a button to the appropriate runtime state or game conditions, and `isEnabled` when the button should remain visible but temporarily unavailable. These predicates may be evaluated during GUI drawing, so keep them fast and side-effect-free. Button actions should open a window or schedule longer work instead of performing expensive work during the click callback.
 

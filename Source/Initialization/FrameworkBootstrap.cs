@@ -1,5 +1,7 @@
 using System.Reflection;
 using HarmonyLib;
+using Lilly.Framework.UI;
+using RimWorld;
 using Verse;
 
 namespace Lilly.Framework
@@ -12,6 +14,18 @@ namespace Lilly.Framework
         static FrameworkBootstrap()
         {
             new Harmony(HarmonyId).PatchAll(Assembly.GetExecutingAssembly());
+            RegisterVanillaModSettingsButton();
+        }
+
+        private static void RegisterVanillaModSettingsButton()
+        {
+            InGameMenuButtonRegistry.RegisterAfter(
+                "Options".Translate().ToString(),
+                id: "Lilly.Framework.OpenVanillaModSettings",
+                label: "ModSettings".Translate().ToString(),
+                action: () => Find.WindowStack.Add(new Dialog_ModSettings()),
+                tooltip: "LillyFramework_OpenModOptionsTooltip".Translate().ToString(),
+                order: -1000);
         }
     }
 }

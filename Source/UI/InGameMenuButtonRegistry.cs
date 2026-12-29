@@ -54,7 +54,7 @@ namespace Lilly.Framework.UI
     /// The window grows upward/left while preserving its bottom/right edges. The visible
     /// option list uses the available parent-window area up to MaximumVisibleHeight, then
     /// scrolls. ExpandUpwardForRegisteredButtons allocates extra parent-window height for
-    /// buttons inserted before vanilla entries.
+    /// buttons inserted relative to vanilla entries.
     /// Registration is process-wide and should normally happen during mod initialization.
     /// </summary>
     public static class InGameMenuButtonRegistry
@@ -63,6 +63,7 @@ namespace Lilly.Framework.UI
         {
             internal InGameMenuButton Button;
             internal string TargetButtonLabel;
+            internal bool InsertAfterTarget;
             internal long Sequence;
         }
 
@@ -149,7 +150,7 @@ namespace Lilly.Framework.UI
         /// <summary>Registers a button after the vanilla in-game menu options.</summary>
         public static void Register(InGameMenuButton button)
         {
-            RegisterCore(button, null);
+            RegisterCore(button, null, false);
         }
 
         /// <summary>
@@ -161,7 +162,19 @@ namespace Lilly.Framework.UI
             if (string.IsNullOrWhiteSpace(targetButtonLabel))
                 throw new ArgumentException("A non-empty target button label is required.", nameof(targetButtonLabel));
 
-            RegisterCore(button, targetButtonLabel);
+            RegisterCore(button, targetButtonLabel, false);
+        }
+
+        /// <summary>
+        /// Registers a button immediately after the first in-game option whose displayed
+        /// label exactly matches targetButtonLabel. Missing targets are appended safely.
+        /// </summary>
+        public static void RegisterAfter(string targetButtonLabel, InGameMenuButton button)
+        {
+            if (string.IsNullOrWhiteSpace(targetButtonLabel))
+                throw new ArgumentException("A non-empty target button label is required.", nameof(targetButtonLabel));
+
+            RegisterCore(button, targetButtonLabel, true);
         }
 
         /// <summary>Convenience overload for registering a button after vanilla options.</summary>
@@ -193,7 +206,23 @@ namespace Lilly.Framework.UI
                 new InGameMenuButton(id, label, action, tooltip, order, isVisible, isEnabled));
         }
 
-        private static void RegisterCore(InGameMenuButton button, string targetButtonLabel)
+        /// <summary>Convenience overload for registering a button immediately after a localized in-game option label.</summary>
+        public static void RegisterAfter(
+            string targetButtonLabel,
+            string id,
+            string label,
+            Action action,
+            string tooltip = null,
+            int order = 0,
+            Func<bool> isVisible = null,
+            Func<bool> isEnabled = null)
+        {
+            RegisterAfter(
+                targetButtonLabel,
+                new InGameMenuButton(id, label, action, tooltip, order, isVisible, isEnabled));
+        }
+
+        private static void RegisterCore(InGameMenuButton button, string targetButtonLabel, bool insertAfterTarget)
         {
             if (button == null)
                 throw new ArgumentNullException(nameof(button));
@@ -206,6 +235,7 @@ namespace Lilly.Framework.UI
                 {
                     existing.Button = button;
                     existing.TargetButtonLabel = targetButtonLabel;
+                    existing.InsertAfterTarget = insertAfterTarget;
                     return;
                 }
 
@@ -213,6 +243,7 @@ namespace Lilly.Framework.UI
                 {
                     Button = button,
                     TargetButtonLabel = targetButtonLabel,
+                    InsertAfterTarget = insertAfterTarget,
                     Sequence = nextSequence++
                 });
             }
@@ -264,9 +295,12 @@ namespace Lilly.Framework.UI
                 return 0;
             }
 
-            var registrationsByTarget =
+            var registrationsBeforeTargets =
+                new Dictionary<string, List<Registration>>(StringComparer.OrdinalIgnoreCase);
+            var registrationsAfterTargets =
                 new Dictionary<string, List<Registration>>(StringComparer.OrdinalIgnoreCase);
             var appendRegistrations = new List<Registration>();
+
             foreach (Registration registration in registrations)
             {
                 string target = NormalizeLabel(registration.TargetButtonLabel);
@@ -276,36 +310,55 @@ namespace Lilly.Framework.UI
                     continue;
                 }
 
-                if (!registrationsByTarget.TryGetValue(target, out List<Registration> targetList))
-                    registrationsByTarget[target] = targetList = new List<Registration>();
+                Dictionary<string, List<Registration>> targetMap = registration.InsertAfterTarget
+                    ? registrationsAfterTargets
+                    : registrationsBeforeTargets;
+                if (!targetMap.TryGetValue(target, out List<Registration> targetList))
+                    targetMap[target] = targetList = new List<Registration>();
                 targetList.Add(registration);
             }
 
             var result = new List<ListableOption>(originalOptions.Count + registrations.Count);
-            var matchedTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var matchedBeforeTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var matchedAfterTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
             foreach (ListableOption option in originalOptions)
             {
                 string label = option == null ? null : NormalizeLabel(option.label);
-                if (label != null && registrationsByTarget.TryGetValue(label, out List<Registration> matches))
+                if (label != null
+                    && registrationsBeforeTargets.TryGetValue(label, out List<Registration> beforeMatches)
+                    && matchedBeforeTargets.Add(label))
                 {
-                    foreach (Registration registration in matches)
+                    foreach (Registration registration in beforeMatches)
                         result.Add(new RegisteredInGameMenuListableOption(registration.Button));
-                    matchedTargets.Add(label);
                 }
 
                 result.Add(option);
+
+                if (label != null
+                    && registrationsAfterTargets.TryGetValue(label, out List<Registration> afterMatches)
+                    && matchedAfterTargets.Add(label))
+                {
+                    foreach (Registration registration in afterMatches)
+                        result.Add(new RegisteredInGameMenuListableOption(registration.Button));
+                }
             }
 
-            foreach (KeyValuePair<string, List<Registration>> pair in registrationsByTarget)
+            // Keep missing-target actions available and preserve Order / registration sequence.
+            foreach (Registration registration in registrations)
             {
-                if (matchedTargets.Contains(pair.Key))
+                string target = NormalizeLabel(registration.TargetButtonLabel);
+                if (target == null)
                     continue;
 
-                foreach (Registration registration in pair.Value)
-                {
-                    result.Add(new RegisteredInGameMenuListableOption(registration.Button));
-                    WarnMissingTarget(registration);
-                }
+                bool targetFound = registration.InsertAfterTarget
+                    ? matchedAfterTargets.Contains(target)
+                    : matchedBeforeTargets.Contains(target);
+                if (targetFound)
+                    continue;
+
+                result.Add(new RegisteredInGameMenuListableOption(registration.Button));
+                WarnMissingTarget(registration);
             }
 
             foreach (Registration registration in appendRegistrations)

@@ -28,7 +28,7 @@ Lilly Framework provides reusable equipment and apparel settings UI and applicat
 - Optional ThingDef Clone create/update service.
 - Shared StatFactor, apparel layer sorting, and base-body visibility Harmony patches.
 - Shared Def identity keys and migration of legacy defName-only selections.
-- Expandable, scrollable title-screen and in-game menu buttons with public registration APIs for consumer mods.
+- Expandable, scrollable title-screen and in-game menu buttons with public registration APIs for consumer mods. The in-game menu includes a built-in Mod Settings button immediately after vanilla Options.
 
 
 ## Main-menu button extension API
@@ -74,13 +74,13 @@ In-game verification should cover vanilla button order, options added by other m
 
 ## In-game menu button extension API
 
-`Lilly.Framework.UI.InGameMenuButtonRegistry` adds consumer-mod buttons to the menu opened from the in-game Main Menu button while a game is running (Save, Options, return-to-menu actions, and related entries). It is independent from the title-screen `MainMenuButtonRegistry`. The Framework merges registrations into the vanilla option list, expands the menu column and visible list height, and provides scrolling when the available space is exceeded.
+`Lilly.Framework.UI.InGameMenuButtonRegistry` adds consumer-mod buttons to the menu opened from the in-game Main Menu button while a game is running (Save, Options, return-to-menu actions, and related entries). It is independent from the title-screen `MainMenuButtonRegistry`. The Framework merges registrations into the vanilla option list, expands the menu column and visible list height, and provides scrolling when the available space is exceeded. It also registers a built-in **Mod Settings** button immediately after vanilla **Options**, opening the existing `Dialog_ModSettings` window without replacing the vanilla Options action.
 
 - The default menu column width is 280 px and acts as a minimum. It automatically widens to fit the widest visible registered label (up to 640 px or the current screen width minus margins), expanding left while preserving its right edge.
 - Vanilla and Framework-registered buttons use the same 45 px minimum base height and 0.85x scale (about 38.25 px for a one-line row). Registered button height does not vary with label length, and the 7 px option spacing matches vanilla.
 - The Framework resizes the actual `MainTabWindow_Menu` parent window, not only the inner option list. The window remains anchored to the bottom-right, so added width extends left and added height extends upward. It receives 120 px of base extra height; `ExpandUpwardForRegisteredButtons` (true by default) reserves additional parent-window height equal to visible registered rows. Vanilla `MainTabWindow.InitialSize` clamps the result to the screen.
 - The expanded window content becomes the option-list viewport. Entries beyond `MaximumVisibleHeight` (720 px by default) remain accessible through vertical scrolling. The same parent-window and scrolling behavior applies when no consumer button is registered.
-- `Register` appends after vanilla options; `RegisterBefore` inserts before the first option whose displayed label matches the target.
+- `Register` appends after vanilla options; `RegisterBefore` and `RegisterAfter` insert immediately before or after the first option whose displayed label matches the target. Use `RegisterAfter("Options".Translate().ToString(), ...)` to place an entry directly below Options.
 - Registering the same ID replaces the previous entry; `Unregister(id)` removes it. A missing target is appended and logged once.
 - Visibility and enabled predicates can be called repeatedly during GUI drawing, so keep them fast and side-effect-free.
 
@@ -94,7 +94,7 @@ public sealed class MyMod : Mod
 {
     public MyMod(ModContentPack content) : base(content)
     {
-        InGameMenuButtonRegistry.RegisterBefore(
+        InGameMenuButtonRegistry.RegisterAfter(
             "Options".Translate().ToString(),
             id: "MyMod.OpenDashboard",
             label: "My Mod",

@@ -23,6 +23,9 @@ v1.1.284
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
 Unreleased
+- [추가/게임 중 메뉴] 바닐라 Options 바로 다음에 모드 설정 버튼을 기본 등록하고 Dialog_ModSettings를 엽니다. 기존 바닐라 옵션 동작은 유지.
+- [추가/API] InGameMenuButtonRegistry.RegisterAfter 및 편의 오버로드 추가. 특정 바닐라 메뉴 항목 바로 다음에 소비 모드 버튼을 삽입할 수 있습니다.
+- [문서/번역] 게임 중 모드 설정 버튼, RegisterAfter 사용 조건, 한국어·영어 번역 및 API Skill 갱신.
 - [추가/API] 바닐라 게임 설정의 기존 모드 옵션 버튼 아래에 소비 모드 진입 항목을 등록하는 ModOptionsMenuEntryRegistry 추가. 바닐라 버튼과 원래 동작은 유지.
 - [추가/UI] Dialog_Options의 ModSettings 행 다음에서만 등록 항목을 렌더링하고 다른 Listing_Standard 창은 제외.
 - [문서] Mod Options 메뉴 항목 등록 Skill, 한국어·영어 README 및 AI 통합 지침 추가.

@@ -275,6 +275,9 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - 실제 게임 중 메뉴가 열린 상태에서 바닐라 저장 / 옵션 / 나가기 버튼 보존, 여러 소비 모드 순서, 긴 라벨에 따른 메뉴 자동 너비 확장과 오른쪽 기준점 유지, 등록 버튼 높이·간격 일치, `ExpandUpwardForRegisteredButtons` 사용 시 상단 확장 및 하단 정렬, 기본 하향 확장/스크롤, 클릭, 가시성/활성 상태, 타 모드 메뉴 패치와의 상호작용을 확인한다. CI 성공만으로 UI 런타임 검증을 완료했다고 기록하지 않는다.
 
 
+
+Framework 자체는 바닐라 `Options` 버튼 바로 다음에 `ModSettings` 번역 라벨의 모드 설정 버튼을 기본 등록하며, 클릭 시 기존 `Dialog_ModSettings` 창을 엽니다. 추가 버튼을 특정 옵션 바로 아래에 배치할 때는 `InGameMenuButtonRegistry.RegisterAfter(targetButtonLabel, ...)`를 사용합니다. 타깃 라벨은 현재 언어의 표시 문자열이어야 하며, 누락되면 버튼은 목록 끝에 안전하게 추가됩니다.
+
 ## 게임 중 메뉴 버튼 레이아웃 기본값 및 긴 라벨 처리
 
 - 게임 중 메뉴의 기본 열 너비는 280px이며, 표시 중인 등록 버튼 중 가장 긴 라벨에 맞춰 최대 640px 또는 화면 가용 너비까지 자동 확장한다. 확장은 왼쪽으로 이뤄지고 오른쪽 끝을 유지한다.
