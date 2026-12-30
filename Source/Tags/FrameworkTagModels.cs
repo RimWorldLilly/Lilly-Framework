@@ -14,6 +14,8 @@ namespace Lilly.Framework.Tags
         public string Name;
         public string ColorHex;
         public int Order;
+        public bool IsSystem;
+        public List<FrameworkTagFolderDefinition> Folders = new List<FrameworkTagFolderDefinition>();
 
         public FrameworkTagDefinition()
         {
@@ -36,6 +38,8 @@ namespace Lilly.Framework.Tags
             Scribe_Values.Look(ref Name, "name", string.Empty);
             Scribe_Values.Look(ref ColorHex, "colorHex", FrameworkTagColorUtility.DefaultColorHex);
             Scribe_Values.Look(ref Order, "order", 0);
+            Scribe_Values.Look(ref IsSystem, "isSystem", false);
+            Scribe_Collections.Look(ref Folders, "folders", LookMode.Deep);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
                 EnsureDefaults();
         }
@@ -48,6 +52,9 @@ namespace Lilly.Framework.Tags
             if (!FrameworkTagColorUtility.TryNormalizeHex(ColorHex, out string normalized))
                 normalized = FrameworkTagColorUtility.DefaultColorHex;
             ColorHex = normalized;
+            if (string.Equals(Id, FrameworkTagLibrary.UntaggedTagId, StringComparison.Ordinal))
+                IsSystem = true;
+            FrameworkTagFolderUtility.EnsureDefaults(this);
         }
     }
 
@@ -57,6 +64,8 @@ namespace Lilly.Framework.Tags
     /// </summary>
     public sealed class FrameworkTagLibrary : IExposable
     {
+        public const string UntaggedTagId = "untagged";
+
         public List<FrameworkTagDefinition> Tags = new List<FrameworkTagDefinition>();
 
         [NonSerialized]
@@ -96,12 +105,72 @@ namespace Lilly.Framework.Tags
 
         public IReadOnlyList<FrameworkTagDefinition> GetOrderedTags()
         {
+            return GetOrderedTags(true);
+        }
+
+        public IReadOnlyList<FrameworkTagDefinition> GetOrderedTags(bool includeSystemTags)
+        {
             if (Tags == null)
                 return Array.Empty<FrameworkTagDefinition>();
-            return Tags.Where(tag => tag != null)
+            return Tags.Where(tag => tag != null && (includeSystemTags || !tag.IsSystem))
                 .OrderBy(tag => tag.Order)
                 .ThenBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList();
+        }
+
+        public bool TryCreateOrGet(
+            string name,
+            out FrameworkTagDefinition tag,
+            out bool created,
+            string colorHex = null)
+        {
+            tag = null;
+            created = false;
+            string normalizedName = string.IsNullOrWhiteSpace(name) ? string.Empty : name.Trim();
+            if (normalizedName.Length == 0)
+                return false;
+
+            EnsureDefaults();
+            tag = Tags.FirstOrDefault(item =>
+                !item.IsSystem && string.Equals(
+                    item.Name, normalizedName, StringComparison.OrdinalIgnoreCase));
+            if (tag != null)
+                return true;
+
+            if (!TryCreate(normalizedName, out tag, colorHex))
+                return false;
+            created = true;
+            return true;
+        }
+
+        public FrameworkTagDefinition EnsureUntaggedTag(string displayName)
+        {
+            EnsureDefaults();
+            FrameworkTagDefinition tag = Find(UntaggedTagId);
+            if (tag == null)
+            {
+                tag = new FrameworkTagDefinition(
+                    string.IsNullOrWhiteSpace(displayName) ? "Untagged" : displayName.Trim())
+                {
+                    Id = UntaggedTagId,
+                    IsSystem = true,
+                    Order = 0
+                };
+                tag.Folders.Clear();
+                Tags.Insert(0, tag);
+            }
+            else
+            {
+                tag.IsSystem = true;
+                if (!string.IsNullOrWhiteSpace(displayName))
+                    tag.Name = displayName.Trim();
+                tag.Folders.Clear();
+                Tags.Remove(tag);
+                Tags.Insert(0, tag);
+            }
+            NormalizeOrder();
+            RebuildTagLookup();
+            return tag;
         }
 
         public bool TryCreate(string name, out FrameworkTagDefinition created, string colorHex = null)
@@ -119,6 +188,7 @@ namespace Lilly.Framework.Tags
             {
                 Order = Tags.Count
             };
+            created.EnsureDefaults();
             Tags.Add(created);
             EnsureTagLookup();
             tagsById[created.Id] = created;
@@ -130,7 +200,8 @@ namespace Lilly.Framework.Tags
             EnsureDefaults();
             FrameworkTagDefinition tag = Find(tagId);
             string normalizedName = string.IsNullOrWhiteSpace(newName) ? string.Empty : newName.Trim();
-            if (tag == null || normalizedName.Length == 0 || ContainsName(normalizedName, tagId))
+            if (tag == null || tag.IsSystem || normalizedName.Length == 0
+                || ContainsName(normalizedName, tagId))
                 return false;
 
             tag.Name = normalizedName;
@@ -141,7 +212,8 @@ namespace Lilly.Framework.Tags
         {
             EnsureDefaults();
             FrameworkTagDefinition tag = Find(tagId);
-            if (tag == null || !FrameworkTagColorUtility.TryNormalizeHex(colorHex, out string normalized))
+            if (tag == null || tag.IsSystem
+                || !FrameworkTagColorUtility.TryNormalizeHex(colorHex, out string normalized))
                 return false;
 
             tag.ColorHex = normalized;
@@ -153,7 +225,7 @@ namespace Lilly.Framework.Tags
             EnsureDefaults();
             int currentIndex = Tags.FindIndex(tag =>
                 string.Equals(tag.Id, tagId, StringComparison.Ordinal));
-            if (currentIndex < 0)
+            if (currentIndex < 0 || Tags[currentIndex].IsSystem)
                 return false;
 
             int boundedIndex = Math.Max(0, Math.Min(Tags.Count - 1, targetIndex));
@@ -170,6 +242,9 @@ namespace Lilly.Framework.Tags
         public bool Remove(string tagId)
         {
             EnsureDefaults();
+            if (Find(tagId)?.IsSystem == true)
+                return false;
+
             int removed = Tags.RemoveAll(tag =>
                 string.Equals(tag.Id, tagId, StringComparison.Ordinal));
             NormalizeOrder();
@@ -286,6 +361,8 @@ namespace Lilly.Framework.Tags
         {
             if (string.IsNullOrWhiteSpace(targetKey) || string.IsNullOrWhiteSpace(tagId))
                 return false;
+            if (string.Equals(tagId, FrameworkTagLibrary.UntaggedTagId, StringComparison.Ordinal))
+                return GetTagIds(targetKey).Count == 0;
 
             FrameworkTagAssignment assignment = FindTargetWithoutEnsure(targetKey);
             return assignment != null
@@ -318,25 +395,62 @@ namespace Lilly.Framework.Tags
 
         public int CountAssigned(IEnumerable<string> targetKeys, string tagId)
         {
-            if (string.IsNullOrWhiteSpace(tagId) || targetKeys == null || Items == null)
+            if (string.IsNullOrWhiteSpace(tagId) || targetKeys == null)
                 return 0;
 
-            var targets = new HashSet<string>(
-                targetKeys.Where(key => !string.IsNullOrWhiteSpace(key)),
-                StringComparer.OrdinalIgnoreCase);
+            List<string> targets = targetKeys
+                .Where(key => !string.IsNullOrWhiteSpace(key))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
             if (targets.Count == 0)
                 return 0;
 
+            if (string.Equals(tagId, FrameworkTagLibrary.UntaggedTagId, StringComparison.Ordinal))
+                return targets.Count(key => GetTagIds(key).Count == 0);
+            if (Items == null)
+                return 0;
+
+            var targetSet = new HashSet<string>(targets, StringComparer.OrdinalIgnoreCase);
             return Items.Count(item => item != null
-                && targets.Contains(item.TargetKey)
+                && targetSet.Contains(item.TargetKey)
                 && item.TagIds != null
                 && item.TagIds.Contains(tagId, StringComparer.Ordinal));
+        }
+
+        public FrameworkTagAssignmentState GetAssignmentState(
+            IEnumerable<string> targetKeys,
+            string tagId)
+        {
+            List<string> targets = (targetKeys ?? Enumerable.Empty<string>())
+                .Where(key => !string.IsNullOrWhiteSpace(key))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            if (targets.Count == 0)
+                return FrameworkTagAssignmentState.None;
+
+            int count = CountAssigned(targets, tagId);
+            if (count == 0)
+                return FrameworkTagAssignmentState.None;
+            return count == targets.Count
+                ? FrameworkTagAssignmentState.All
+                : FrameworkTagAssignmentState.Partial;
+        }
+
+        public IReadOnlyList<string> GetUnassignedTargetKeys(IEnumerable<string> targetKeys)
+        {
+            return (targetKeys ?? Enumerable.Empty<string>())
+                .Where(key => !string.IsNullOrWhiteSpace(key))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Where(key => GetTagIds(key).Count == 0)
+                .ToList();
         }
 
         public bool SetAssigned(string targetKey, string tagId, bool assigned)
         {
             if (string.IsNullOrWhiteSpace(targetKey) || string.IsNullOrWhiteSpace(tagId))
                 return false;
+            if (string.Equals(tagId, FrameworkTagLibrary.UntaggedTagId, StringComparison.Ordinal))
+                return assigned && ClearTags(new[] { targetKey }) > 0;
 
             EnsureDefaults();
             FrameworkTagAssignment assignment = FindTargetWithoutEnsure(targetKey);
@@ -374,6 +488,8 @@ namespace Lilly.Framework.Tags
         {
             if (targetKeys == null || string.IsNullOrWhiteSpace(tagId))
                 return 0;
+            if (string.Equals(tagId, FrameworkTagLibrary.UntaggedTagId, StringComparison.Ordinal))
+                return assigned ? ClearTags(targetKeys) : 0;
 
             EnsureDefaults();
             EnsureTargetLookup();
@@ -412,6 +528,94 @@ namespace Lilly.Framework.Tags
                 }
             }
 
+            return changed;
+        }
+
+        public int SetAssigned(
+            IEnumerable<string> targetKeys,
+            IEnumerable<string> tagIds,
+            bool assigned)
+        {
+            List<string> targets = (targetKeys ?? Enumerable.Empty<string>())
+                .Where(key => !string.IsNullOrWhiteSpace(key))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            List<string> ids = (tagIds ?? Enumerable.Empty<string>())
+                .Where(id => !string.IsNullOrWhiteSpace(id)
+                    && !string.Equals(id, FrameworkTagLibrary.UntaggedTagId, StringComparison.Ordinal))
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+            int changed = 0;
+            foreach (string tagId in ids)
+                changed += SetAssigned(targets, tagId, assigned);
+            return changed;
+        }
+
+        public int ClearTags(IEnumerable<string> targetKeys)
+        {
+            if (targetKeys == null || Items == null || Items.Count == 0)
+                return 0;
+            var targets = new HashSet<string>(
+                targetKeys.Where(key => !string.IsNullOrWhiteSpace(key)),
+                StringComparer.OrdinalIgnoreCase);
+            if (targets.Count == 0)
+                return 0;
+
+            int changed = 0;
+            for (int i = Items.Count - 1; i >= 0; i--)
+            {
+                FrameworkTagAssignment item = Items[i];
+                if (item == null || !targets.Contains(item.TargetKey)
+                    || item.TagIds == null || item.TagIds.Count == 0)
+                    continue;
+                Items.RemoveAt(i);
+                changed++;
+            }
+            if (changed > 0)
+                RebuildTargetLookup();
+            return changed;
+        }
+
+        public int ReplaceAssignedTags(
+            IEnumerable<string> targetKeys,
+            IEnumerable<string> tagIds)
+        {
+            if (targetKeys == null)
+                return 0;
+            List<string> ids = (tagIds ?? Enumerable.Empty<string>())
+                .Where(id => !string.IsNullOrWhiteSpace(id)
+                    && !string.Equals(id, FrameworkTagLibrary.UntaggedTagId, StringComparison.Ordinal))
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+            var next = new HashSet<string>(ids, StringComparer.Ordinal);
+            EnsureDefaults();
+            EnsureTargetLookup();
+
+            int changed = 0;
+            foreach (string key in targetKeys
+                .Where(value => !string.IsNullOrWhiteSpace(value))
+                .Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                FrameworkTagAssignment current = FindTargetWithoutEnsure(key);
+                var existing = new HashSet<string>(
+                    current?.TagIds ?? new List<string>(), StringComparer.Ordinal);
+                if (existing.SetEquals(next))
+                    continue;
+
+                if (current == null && ids.Count > 0)
+                {
+                    current = new FrameworkTagAssignment(key);
+                    Items.Add(current);
+                    assignmentsByTarget[key] = current;
+                }
+                if (current != null)
+                    current.TagIds = new List<string>(ids);
+                changed++;
+            }
+
+            Items.RemoveAll(item => item == null || item.TagIds == null || item.TagIds.Count == 0);
+            if (changed > 0)
+                RebuildTargetLookup();
             return changed;
         }
 
@@ -504,7 +708,15 @@ namespace Lilly.Framework.Tags
     public enum FrameworkTagFilterMode
     {
         Any = 0,
-        All = 1
+        All = 1,
+        Unassigned = 2
+    }
+
+    public enum FrameworkTagAssignmentState
+    {
+        None = 0,
+        Partial = 1,
+        All = 2
     }
 
     /// <summary>
@@ -518,17 +730,19 @@ namespace Lilly.Framework.Tags
             IEnumerable<string> selectedTagIds,
             FrameworkTagFilterMode mode = FrameworkTagFilterMode.Any)
         {
+            HashSet<string> itemTags = new HashSet<string>(
+                (itemTagIds ?? Enumerable.Empty<string>())
+                    .Where(id => !string.IsNullOrWhiteSpace(id)),
+                StringComparer.Ordinal);
+            if (mode == FrameworkTagFilterMode.Unassigned)
+                return itemTags.Count == 0;
+
             HashSet<string> selected = new HashSet<string>(
                 (selectedTagIds ?? Enumerable.Empty<string>())
                     .Where(id => !string.IsNullOrWhiteSpace(id)),
                 StringComparer.Ordinal);
             if (selected.Count == 0)
                 return true;
-
-            HashSet<string> itemTags = new HashSet<string>(
-                (itemTagIds ?? Enumerable.Empty<string>())
-                    .Where(id => !string.IsNullOrWhiteSpace(id)),
-                StringComparer.Ordinal);
 
             return mode == FrameworkTagFilterMode.All
                 ? selected.All(itemTags.Contains)

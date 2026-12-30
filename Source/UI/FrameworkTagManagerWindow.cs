@@ -8,16 +8,13 @@ using Verse;
 
 namespace Lilly.Framework.UI
 {
-    /// <summary>
-    /// Reusable manager for a consumer-owned FrameworkTagLibrary.
-    /// Mutations are reported through onChanged so the consumer can persist its own data.
-    /// </summary>
     public sealed class FrameworkTagManagerWindow : Window
     {
         private const float RowHeight = 43f;
         private const float ScrollbarWidth = 18f;
         private readonly FrameworkTagLibrary library;
         private readonly FrameworkTagAssignments assignments;
+        private readonly FrameworkTagFolderAssignments folderAssignments;
         private readonly Action onChanged;
         private readonly Dictionary<string, string> nameDrafts =
             new Dictionary<string, string>(StringComparer.Ordinal);
@@ -32,11 +29,23 @@ namespace Lilly.Framework.UI
             FrameworkTagLibrary library,
             FrameworkTagAssignments assignments = null,
             Action onChanged = null)
+            : this(library, assignments, onChanged, null)
+        {
+        }
+
+        public FrameworkTagManagerWindow(
+            FrameworkTagLibrary library,
+            FrameworkTagAssignments assignments,
+            Action onChanged,
+            FrameworkTagFolderAssignments folderAssignments)
         {
             this.library = library ?? throw new ArgumentNullException(nameof(library));
             this.assignments = assignments;
             this.onChanged = onChanged;
+            this.folderAssignments = folderAssignments;
             library.EnsureDefaults();
+            assignments?.EnsureDefaults();
+            folderAssignments?.EnsureDefaults();
 
             forcePause = false;
             absorbInputAroundWindow = true;
@@ -53,7 +62,6 @@ namespace Lilly.Framework.UI
         {
             Widgets.DrawMenuSection(inRect);
             Rect inner = inRect.ContractedBy(7f);
-
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(inner.x, inner.y, inner.width, 30f),
                 "LillyFramework_TagManagerTitle".Translate());
@@ -61,9 +69,8 @@ namespace Lilly.Framework.UI
 
             float createY = inner.y + 36f;
             const float addWidth = 100f;
-            newTagName = Widgets.TextField(
-                new Rect(inner.x, createY, Mathf.Max(80f, inner.width - addWidth - 7f), 30f),
-                newTagName);
+            newTagName = Widgets.TextField(new Rect(inner.x, createY,
+                Mathf.Max(80f, inner.width - addWidth - 7f), 30f), newTagName);
             if (Widgets.ButtonText(new Rect(inner.xMax - addWidth, createY, addWidth, 30f),
                 "LillyFramework_TagCreate".Translate()))
                 CreateTag();
@@ -75,10 +82,8 @@ namespace Lilly.Framework.UI
             Rect viewRect = new Rect(0f, 0f, listRect.width - ScrollbarWidth,
                 Mathf.Max(listRect.height, tags.Count * RowHeight + 4f));
             Widgets.BeginScrollView(listRect, ref scrollPosition, viewRect);
-
             for (int i = 0; i < tags.Count; i++)
                 DrawTagRow(new Rect(0f, i * RowHeight, viewRect.width, RowHeight - 2f), tags[i], i);
-
             if (tags.Count == 0)
                 Widgets.Label(new Rect(8f, 8f, viewRect.width - 16f, 26f),
                     "LillyFramework_TagNoTags".Translate());
@@ -91,9 +96,6 @@ namespace Lilly.Framework.UI
 
         private void DrawTagRow(Rect rect, FrameworkTagDefinition tag, int index)
         {
-            if (tag == null)
-                return;
-
             Widgets.DrawBoxSolid(rect, index % 2 == 0
                 ? new Color(0.08f, 0.08f, 0.08f, 0.45f)
                 : new Color(0.16f, 0.16f, 0.16f, 0.35f));
@@ -102,36 +104,46 @@ namespace Lilly.Framework.UI
             const float moveWidth = 25f;
             const float renameWidth = 58f;
             const float deleteWidth = 54f;
+            const float folderWidth = 28f;
             float x = rect.x + 5f;
-
             Rect swatch = new Rect(x, rect.y + 6f, swatchWidth, 27f);
-            Widgets.DrawBoxSolid(swatch, FrameworkTagColorUtility.GetBackgroundColor(tag.ColorHex));
+            Color background = FrameworkTagColorUtility.GetBackgroundColor(tag.ColorHex);
+            Widgets.DrawBoxSolid(swatch, background);
             Widgets.DrawBox(swatch);
-            if (Widgets.ButtonInvisible(swatch))
+            if (!tag.IsSystem && Widgets.ButtonInvisible(swatch))
             {
                 FrameworkTagDefinition selectedTag = tag;
-                Find.WindowStack.Add(new FrameworkTagColorPickerWindow(
-                    selectedTag.ColorHex,
-                    colorHex =>
-                    {
-                        if (library.TrySetColor(selectedTag.Id, colorHex))
-                            NotifyChanged();
-                    }));
+                Find.WindowStack.Add(new FrameworkTagColorPickerWindow(selectedTag.ColorHex, colorHex =>
+                {
+                    if (library.TrySetColor(selectedTag.Id, colorHex))
+                        NotifyChanged();
+                }));
             }
-            TooltipHandler.TipRegion(swatch, "LillyFramework_TagColor".Translate());
+            TooltipHandler.TipRegion(swatch, tag.IsSystem
+                ? "LillyFramework_TagSystemTooltip".Translate()
+                : "LillyFramework_TagColor".Translate());
 
             x = swatch.xMax + 6f;
-            float fixedWidth = moveWidth * 2f + renameWidth + deleteWidth + 24f;
+            float optionalFolderWidth = folderAssignments == null || tag.IsSystem ? 0f : folderWidth + 3f;
+            float fixedWidth = moveWidth * 2f + renameWidth + deleteWidth + optionalFolderWidth + 24f;
             Rect nameRect = new Rect(x, rect.y + 7f,
                 Mathf.Max(70f, rect.width - (x - rect.x) - fixedWidth), 26f);
-            if (!nameDrafts.TryGetValue(tag.Id, out string draft))
+            if (tag.IsSystem)
+                Widgets.Label(nameRect, tag.Name);
+            else
             {
-                draft = tag.Name;
-                nameDrafts[tag.Id] = draft;
+                if (!nameDrafts.TryGetValue(tag.Id, out string draft))
+                {
+                    draft = tag.Name;
+                    nameDrafts[tag.Id] = draft;
+                }
+                string updated = Widgets.TextField(nameRect, draft);
+                if (!string.Equals(updated, draft, StringComparison.Ordinal))
+                    nameDrafts[tag.Id] = updated;
             }
-            string updatedDraft = Widgets.TextField(nameRect, draft);
-            if (!string.Equals(updatedDraft, draft, StringComparison.Ordinal))
-                nameDrafts[tag.Id] = updatedDraft;
+
+            if (tag.IsSystem)
+                return;
 
             x = nameRect.xMax + 4f;
             Rect renameRect = new Rect(x, rect.y + 7f, renameWidth, 26f);
@@ -143,10 +155,8 @@ namespace Lilly.Framework.UI
                     NotifyChanged();
                 }
                 else
-                {
                     Messages.Message("LillyFramework_TagRenameInvalid".Translate(),
                         MessageTypeDefOf.RejectInput, false);
-                }
             }
 
             x = renameRect.xMax + 3f;
@@ -160,6 +170,16 @@ namespace Lilly.Framework.UI
                 NotifyChanged();
 
             x = downRect.xMax + 3f;
+            if (folderAssignments != null)
+            {
+                Rect folderRect = new Rect(x, rect.y + 7f, folderWidth, 26f);
+                if (Widgets.ButtonText(folderRect, "F"))
+                    Find.WindowStack.Add(new FrameworkTagFolderManagerWindow(
+                        library, assignments, folderAssignments, tag.Id, onChanged));
+                TooltipHandler.TipRegion(folderRect, "LillyFramework_TagFolderManage".Translate());
+                x = folderRect.xMax + 3f;
+            }
+
             Rect deleteRect = new Rect(x, rect.y + 7f, deleteWidth, 26f);
             if (Widgets.ButtonText(deleteRect, "LillyFramework_Delete".Translate()))
             {
@@ -173,14 +193,12 @@ namespace Lilly.Framework.UI
 
         private void CreateTag()
         {
-            string name = newTagName == null ? string.Empty : newTagName.Trim();
-            if (!library.TryCreate(name, out FrameworkTagDefinition created))
+            if (!library.TryCreate(newTagName, out FrameworkTagDefinition created))
             {
                 Messages.Message("LillyFramework_TagCreateInvalid".Translate(),
                     MessageTypeDefOf.RejectInput, false);
                 return;
             }
-
             newTagName = string.Empty;
             nameDrafts[created.Id] = created.Name;
             NotifyChanged();
@@ -188,10 +206,9 @@ namespace Lilly.Framework.UI
 
         private void RemoveTag(string tagId)
         {
-            if (!library.Remove(tagId))
+            if (!FrameworkTagManagementUtility.RemoveTag(
+                library, assignments, folderAssignments, tagId))
                 return;
-
-            assignments?.RemoveTag(tagId);
             nameDrafts.Remove(tagId);
             NotifyChanged();
         }

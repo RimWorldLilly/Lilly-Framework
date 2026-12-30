@@ -21,6 +21,7 @@ namespace Lilly.Framework.UI
         private readonly List<string> targetKeys;
         private readonly Action onChanged;
         private readonly string windowTitle;
+        private readonly FrameworkTagFolderAssignments folderAssignments;
         private Vector2 scrollPosition;
         private string newTagName = string.Empty;
         private string newTagColorHex = FrameworkTagColorUtility.DefaultColorHex;
@@ -36,6 +37,17 @@ namespace Lilly.Framework.UI
             IEnumerable<string> targetKeys,
             Action onChanged = null,
             string windowTitle = null)
+            : this(library, assignments, targetKeys, onChanged, windowTitle, null)
+        {
+        }
+
+        public FrameworkTagSelectionWindow(
+            FrameworkTagLibrary library,
+            FrameworkTagAssignments assignments,
+            IEnumerable<string> targetKeys,
+            Action onChanged,
+            string windowTitle,
+            FrameworkTagFolderAssignments folderAssignments)
         {
             this.library = library ?? throw new ArgumentNullException(nameof(library));
             this.assignments = assignments ?? throw new ArgumentNullException(nameof(assignments));
@@ -47,9 +59,11 @@ namespace Lilly.Framework.UI
             this.windowTitle = string.IsNullOrWhiteSpace(windowTitle)
                 ? "LillyFramework_TagSelectionTitle".Translate().ToString()
                 : windowTitle;
+            this.folderAssignments = folderAssignments;
 
             library.EnsureDefaults();
             assignments.EnsureDefaults();
+            folderAssignments?.EnsureDefaults();
             absorbInputAroundWindow = true;
             closeOnCancel = true;
             closeOnAccept = false;
@@ -75,7 +89,7 @@ namespace Lilly.Framework.UI
             float listY = inner.y + 63f;
             Rect listRect = new Rect(inner.x, listY, inner.width,
                 Mathf.Max(70f, createLabelY - listY - 7f));
-            List<FrameworkTagDefinition> tags = library.GetOrderedTags().ToList();
+            List<FrameworkTagDefinition> tags = library.GetOrderedTags(false).ToList();
             Rect viewRect = new Rect(0f, 0f, Mathf.Max(0f, listRect.width - 18f),
                 Mathf.Max(listRect.height, tags.Count * RowHeight + 4f));
             Widgets.BeginScrollView(listRect, ref scrollPosition, viewRect);
@@ -151,8 +165,13 @@ namespace Lilly.Framework.UI
             if (next != allAssigned)
                 SetForAll(tag.Id, next);
 
-            Rect editRect = new Rect(rect.xMax - 38f, rect.y + 7f, 32f, 27f);
-            float chipWidth = Mathf.Min(170f, Mathf.Max(100f, rect.width * 0.43f));
+            const float actionButtonWidth = 32f;
+            float folderButtonWidth = folderAssignments == null ? 0f : actionButtonWidth + 4f;
+            Rect editRect = new Rect(rect.xMax - actionButtonWidth, rect.y + 7f, actionButtonWidth, 27f);
+            Rect folderRect = new Rect(editRect.x - folderButtonWidth, rect.y + 7f,
+                actionButtonWidth, 27f);
+            float chipWidth = Mathf.Min(170f, Mathf.Max(100f,
+                rect.width - (folderAssignments == null ? 94f : 130f)));
             Rect chipRect = new Rect(rect.x + 37f, rect.y + 7f, chipWidth, 27f);
             Color background = FrameworkTagColorUtility.GetBackgroundColor(tag.ColorHex);
             Widgets.DrawBoxSolid(chipRect, background);
@@ -169,9 +188,18 @@ namespace Lilly.Framework.UI
             string status = targetKeys.Count == 0
                 ? "LillyFramework_TagNoTargets".Translate().ToString()
                 : assignedCount + " / " + targetKeys.Count;
+            float statusRight = folderAssignments == null ? editRect.x : folderRect.x;
             Rect statusRect = new Rect(chipRect.xMax + 8f, rect.y + 8f,
-                Mathf.Max(48f, editRect.x - chipRect.xMax - 14f), 24f);
+                Mathf.Max(48f, statusRight - chipRect.xMax - 14f), 24f);
             Widgets.Label(statusRect, status);
+
+            if (folderAssignments != null)
+            {
+                if (Widgets.ButtonText(folderRect, "F"))
+                    Find.WindowStack.Add(new FrameworkTagFolderSelectionWindow(
+                        library, assignments, folderAssignments, tag.Id, targetKeys, onChanged));
+                TooltipHandler.TipRegion(folderRect, "LillyFramework_TagFolderManage".Translate());
+            }
 
             if (Widgets.ButtonText(editRect, "E"))
                 OpenTagEditor(tag);
@@ -219,27 +247,23 @@ namespace Lilly.Framework.UI
                 return;
             }
 
-            FrameworkTagDefinition existing = library.GetOrderedTags().FirstOrDefault(tag =>
-                string.Equals(tag.Name, name, StringComparison.OrdinalIgnoreCase));
-            if (existing != null)
-            {
-                newTagName = string.Empty;
-                if (assignments.SetAssigned(targetKeys, existing.Id, true) > 0)
-                    onChanged?.Invoke();
-                return;
-            }
-
-            if (!library.TryCreate(name, out FrameworkTagDefinition created, newTagColorHex))
+            if (!library.TryCreateOrGet(
+                name, out FrameworkTagDefinition selectedTag, out bool created, newTagColorHex))
             {
                 Messages.Message("LillyFramework_TagCreateInvalid".Translate(),
                     MessageTypeDefOf.RejectInput, false);
                 return;
             }
 
-            assignments.SetAssigned(targetKeys, created.Id, true);
+            int changed = folderAssignments == null
+                ? assignments.SetAssigned(targetKeys, selectedTag.Id, true)
+                : FrameworkTagManagementUtility.SetAssigned(
+                    targetKeys, selectedTag.Id, true, library, assignments, folderAssignments);
             newTagName = string.Empty;
-            newTagColorHex = FrameworkTagColorUtility.DefaultColorHex;
-            onChanged?.Invoke();
+            if (created)
+                newTagColorHex = FrameworkTagColorUtility.DefaultColorHex;
+            if (changed > 0 || created)
+                onChanged?.Invoke();
         }
 
         private void SetForAll(string tagId, bool assigned)
@@ -247,7 +271,10 @@ namespace Lilly.Framework.UI
             if (targetKeys.Count == 0)
                 return;
 
-            int changed = assignments.SetAssigned(targetKeys, tagId, assigned);
+            int changed = folderAssignments == null
+                ? assignments.SetAssigned(targetKeys, tagId, assigned)
+                : FrameworkTagManagementUtility.SetAssigned(
+                    targetKeys, tagId, assigned, library, assignments, folderAssignments);
             if (changed > 0)
                 onChanged?.Invoke();
         }
