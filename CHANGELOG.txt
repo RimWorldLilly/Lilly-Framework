@@ -1,3 +1,6 @@
+v1.1.314
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 Unreleased
 - [추가/커스텀 탭 적용 API] EquipmentSettingsTab에 선택적 applyContent 콜백을 추가해 호스트 탭도 Framework 하단의 현재 탭만 적용 버튼으로 저장할 수 있도록 확장.
 - [개선/공통 설정 UI] 현재 탭 적용 버튼을 커스텀 탭에도 표시하고, 적용 콜백 실행 후 호스트 WriteSettings를 호출. 기존 활성 탭 일괄 적용 및 공통 탭 체크 목록 동작은 유지.
