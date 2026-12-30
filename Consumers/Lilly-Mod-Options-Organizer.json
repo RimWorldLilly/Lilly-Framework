@@ -6,7 +6,7 @@
   "status": "active",
   "framework": {
     "packageId": "Lilly.Framework",
-    "lastVerifiedVersion": ""
+    "lastVerifiedVersion": "1.1.310"
   },
   "apis": [
     {
@@ -33,9 +33,9 @@
     }
   ],
   "verification": {
-    "build": "not-run",
+    "build": "passed",
     "runtime": "not-run",
     "lastChecked": "2026-12-30"
   },
-  "notes": "The source references both APIs on main. Framework API build verification is pending; update lastVerifiedVersion and build status after the dependent Framework and Organizer CI runs pass. In-game category editing and drag reorder are not yet runtime-tested."
+  "notes": "Framework 1.1.310 Release build and Organizer Release build passed. The source uses FrameworkLabelEditorWindow for category name/background-color editing and FrameworkLabelWidgets.DrawLabel for colored category labels. In-game editing and drag reorder have not been runtime-tested."
 }
