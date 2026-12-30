@@ -55,6 +55,7 @@ namespace Lilly.Framework.UI
         /// </summary>
         public bool UseFrameworkScroll { get; }
 
+        // Keep this original constructor signature for binary compatibility with existing consumers.
         public EquipmentSettingsTab(
             string id,
             string label,
@@ -63,8 +64,7 @@ namespace Lilly.Framework.UI
             string anchorTabId = null,
             int order = 0,
             Func<EquipmentSettingsContext, bool> isVisible = null,
-            bool useFrameworkScroll = true,
-            Action<EquipmentSettingsContext> applyContent = null)
+            bool useFrameworkScroll = true)
         {
             Id = id;
             Label = label;
@@ -74,6 +74,23 @@ namespace Lilly.Framework.UI
             Order = order;
             IsVisible = isVisible;
             UseFrameworkScroll = useFrameworkScroll;
+            ApplyContent = null;
+        }
+
+        // A separate overload carries the custom-tab apply callback without changing
+        // the original constructor's CLR signature used by previously compiled mods.
+        public EquipmentSettingsTab(
+            string id,
+            string label,
+            Action<UnityEngine.Rect, EquipmentSettingsContext> drawContent,
+            Action<EquipmentSettingsContext> applyContent,
+            EquipmentSettingsTabPlacement placement = EquipmentSettingsTabPlacement.Last,
+            string anchorTabId = null,
+            int order = 0,
+            Func<EquipmentSettingsContext, bool> isVisible = null,
+            bool useFrameworkScroll = true)
+            : this(id, label, drawContent, placement, anchorTabId, order, isVisible, useFrameworkScroll)
+        {
             ApplyContent = applyContent;
         }
     }
@@ -197,11 +214,11 @@ namespace Lilly.Framework.UI
                     item.Id,
                     item.Label,
                     item.Draw,
+                    item.IsCommon ? null : item.CustomTab?.ApplyContent,
                     EquipmentSettingsTabPlacement.Last,
                     useFrameworkScroll: item.IsCommon
                         ? false
-                        : (item.CustomTab?.UseFrameworkScroll ?? true),
-                    applyContent: item.IsCommon ? null : item.CustomTab?.ApplyContent))
+                        : (item.CustomTab?.UseFrameworkScroll ?? true)))
                 .ToList();
         }
     }

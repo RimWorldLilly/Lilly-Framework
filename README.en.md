@@ -253,7 +253,7 @@ A host may return multiple EquipmentSettingsTab objects.
 - After: after a selected common tab.
 - Last: after all common tabs.
 
-Use a host-specific package identifier in custom tab IDs to avoid collisions. Each custom tab can provide a drawing callback, a visibility predicate, and an optional apply callback. When the user selects Apply Current Tab, the Framework invokes the custom tab's apply callback and then calls the host's WriteSettings. The batch Apply Enabled Tabs action and its right-click checklist continue to operate on common settings tabs only. Anchors are resolved against the full common-tab order even when the anchor tab is hidden.
+Use a host-specific package identifier in custom tab IDs to avoid collisions. Each custom tab can provide a drawing callback and a visibility predicate. A separate constructor overload accepts an optional apply callback while preserving the original constructor signature for already-compiled consumers. When the user selects Apply Current Tab, the Framework invokes the custom tab's apply callback and then calls the host's WriteSettings. The batch Apply Enabled Tabs action and its right-click checklist continue to operate on common settings tabs only. Anchors are resolved against the full common-tab order even when the anchor tab is hidden.
 
 ## Integrating a host mod
 
