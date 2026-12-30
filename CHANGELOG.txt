@@ -114,6 +114,9 @@ v1.1.192
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
 Unreleased
+- [추가/API] 소비 모드 소유의 카테고리·태그·그룹 라벨 이름과 배경색을 편집하는 FrameworkLabelEditorWindow 추가.
+- [추가/UI] FrameworkLabelWidgets 공통 라벨 렌더러 및 배경 대비에 따라 검정/흰색 글자를 자동 선택하는 FrameworkLabelColorUtility 추가.
+Unreleased
 - [수정/타이틀 메뉴] RegisterBefore 대상 번역 키를 등록 시점이 아닌 실제 메뉴 목록 병합 시점에 현재 언어로 해석해 한국어 등 비영어 환경에서 Mods 버튼 앞 삽입 실패 방지
 - [개선/진단] 타깃을 찾지 못한 경고에 원본 타깃과 현재 언어로 해석한 표시 문자열을 함께 기록
 - [개선/UI] 게임 중 메뉴 기본 열 너비를 230px에서 280px로 확대하고 오른쪽 기준점을 유지해 왼쪽으로 확장

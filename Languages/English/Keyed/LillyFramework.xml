@@ -195,4 +195,15 @@
   <LillyFramework_TagManage>Manage tags</LillyFramework_TagManage>
   <LillyFramework_TagNoTargets>No targets selected.</LillyFramework_TagNoTargets>
   <LillyFramework_TagPartialAssignment>Assigned to only part of the selected targets.</LillyFramework_TagPartialAssignment>
+  <LillyFramework_LabelEditorTitle>Edit label</LillyFramework_LabelEditorTitle>
+  <LillyFramework_LabelEditorName>Name:</LillyFramework_LabelEditorName>
+  <LillyFramework_LabelEditorBackground>Background color</LillyFramework_LabelEditorBackground>
+  <LillyFramework_LabelEditorHex>RGB hex:</LillyFramework_LabelEditorHex>
+  <LillyFramework_LabelEditorRandom>Random</LillyFramework_LabelEditorRandom>
+  <LillyFramework_LabelEditorReset>Default</LillyFramework_LabelEditorReset>
+  <LillyFramework_LabelEditorApply>Apply</LillyFramework_LabelEditorApply>
+  <LillyFramework_LabelEditorCancel>Cancel</LillyFramework_LabelEditorCancel>
+  <LillyFramework_LabelEditorInvalid>Enter a non-empty name that is unique in this list and a valid RGB color.</LillyFramework_LabelEditorInvalid>
+  <LillyFramework_LabelEditorTooltip>Edit the label name and background color.</LillyFramework_LabelEditorTooltip>
+  <LillyFramework_LabelColorInvalid>Enter exactly six hexadecimal RGB digits.</LillyFramework_LabelColorInvalid>
 </LanguageData>

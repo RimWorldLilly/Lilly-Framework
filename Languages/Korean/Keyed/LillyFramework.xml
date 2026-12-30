@@ -195,4 +195,15 @@
   <LillyFramework_TagManage>태그 관리</LillyFramework_TagManage>
   <LillyFramework_TagNoTargets>선택된 대상이 없습니다.</LillyFramework_TagNoTargets>
   <LillyFramework_TagPartialAssignment>선택한 대상 중 일부에만 지정된 태그입니다.</LillyFramework_TagPartialAssignment>
+  <LillyFramework_LabelEditorTitle>라벨 편집</LillyFramework_LabelEditorTitle>
+  <LillyFramework_LabelEditorName>이름:</LillyFramework_LabelEditorName>
+  <LillyFramework_LabelEditorBackground>배경색</LillyFramework_LabelEditorBackground>
+  <LillyFramework_LabelEditorHex>RGB 색상:</LillyFramework_LabelEditorHex>
+  <LillyFramework_LabelEditorRandom>무작위</LillyFramework_LabelEditorRandom>
+  <LillyFramework_LabelEditorReset>기본값</LillyFramework_LabelEditorReset>
+  <LillyFramework_LabelEditorApply>적용</LillyFramework_LabelEditorApply>
+  <LillyFramework_LabelEditorCancel>취소</LillyFramework_LabelEditorCancel>
+  <LillyFramework_LabelEditorInvalid>비어 있지 않고 목록에서 중복되지 않는 이름과 올바른 RGB 색상값을 입력하세요.</LillyFramework_LabelEditorInvalid>
+  <LillyFramework_LabelEditorTooltip>라벨 이름과 배경색을 편집합니다.</LillyFramework_LabelEditorTooltip>
+  <LillyFramework_LabelColorInvalid>RGB 16진수 6자리를 입력하세요.</LillyFramework_LabelColorInvalid>
 </LanguageData>
