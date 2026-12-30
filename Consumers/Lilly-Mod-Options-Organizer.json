@@ -14,7 +14,7 @@
       "members": [
         "FrameworkLabelEditorWindow(string title, string initialName, string initialBackgroundColorHex, Func<string, string, bool> onApply)"
       ],
-      "usage": "The category E button and tag E buttons open the shared name and background-color editor. The category callback validates sibling-name uniqueness and stores LabelColorHex; the tag callback validates tag-name uniqueness and stores the tag color. Both save Organizer ModSettings immediately.",
+      "usage": "The category E button and each mod card's E button open the shared name and background-color editor. Category colors are stored in OrganizerCategory.LabelColorHex; mod card names and colors are stored in OrganizerModEntry.CustomDisplayName and LabelColorHex. Both callbacks save Organizer ModSettings immediately.",
       "callSiteFiles": [
         "Source/OptionsOrganizerWindow.cs"
       ],
@@ -36,7 +36,7 @@
       "members": [
         "DrawLabel(Rect rect, string label, string backgroundColorHex)"
       ],
-      "usage": "Renders each Organizer category name/count label with its optional saved background color and automatic foreground contrast.",
+      "usage": "Renders Organizer category labels and per-mod card title labels using their saved optional background colors and automatic foreground contrast.",
       "callSiteFiles": [
         "Source/OptionsOrganizerWindow.cs"
       ],
@@ -48,5 +48,5 @@
     "runtime": "not-run",
     "lastChecked": "2026-12-30"
   },
-  "notes": "Framework 1.1.321 Release build and Organizer 0.2.54 Release build passed. Organizer uses FrameworkTagSelectionWindow for inline tag creation, duplicate-name assignment, and E-button editing, plus FrameworkLabelEditorWindow and FrameworkLabelWidgets for shared label editing/rendering. In-game tag creation, focus, and edit behavior have not been runtime-tested."
+  "notes": "Framework 1.1.321 Release build and Organizer 0.2.54 Release build passed before the per-mod card label editor change. The Organizer source additionally uses FrameworkLabelEditorWindow and FrameworkLabelWidgets for mod-card display name/background editing; the updated Organizer Release build is pending. In-game UI behavior has not been runtime-tested."
 }
