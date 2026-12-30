@@ -6,7 +6,7 @@
   "status": "active",
   "framework": {
     "packageId": "Lilly.Framework",
-    "lastVerifiedVersion": "1.1.310"
+    "lastVerifiedVersion": "1.1.321"
   },
   "apis": [
     {
@@ -14,7 +14,18 @@
       "members": [
         "FrameworkLabelEditorWindow(string title, string initialName, string initialBackgroundColorHex, Func<string, string, bool> onApply)"
       ],
-      "usage": "The category E button opens the shared name and background-color editor. The callback validates category-name uniqueness among siblings, stores LabelColorHex in Organizer ModSettings, and saves.",
+      "usage": "The category E button and tag E buttons open the shared name and background-color editor. The category callback validates sibling-name uniqueness and stores LabelColorHex; the tag callback validates tag-name uniqueness and stores the tag color. Both save Organizer ModSettings immediately.",
+      "callSiteFiles": [
+        "Source/OptionsOrganizerWindow.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.UI.FrameworkTagSelectionWindow",
+      "members": [
+        "FrameworkTagSelectionWindow(FrameworkTagLibrary library, FrameworkTagAssignments assignments, IEnumerable<string> targetKeys, Action onChanged = null, string windowTitle = null)"
+      ],
+      "usage": "Provides the Organizer's integrated tag assignment and management UI. The bottom create row focuses its name field on open; Enter and Add share one operation. Case-insensitive duplicate names assign the existing tag to selected PackageIds, otherwise a tag is appended and assigned. Each tag's E button opens the shared label editor for immediate name and color changes. Organizer passes Save as onChanged.",
       "callSiteFiles": [
         "Source/OptionsOrganizerWindow.cs"
       ],
@@ -37,5 +48,5 @@
     "runtime": "not-run",
     "lastChecked": "2026-12-30"
   },
-  "notes": "Framework 1.1.310 Release build and Organizer Release build passed. The source uses FrameworkLabelEditorWindow for category name/background-color editing and FrameworkLabelWidgets.DrawLabel for colored category labels. In-game editing and drag reorder have not been runtime-tested."
+  "notes": "Framework 1.1.321 Release build and Organizer 0.2.54 Release build passed. Organizer uses FrameworkTagSelectionWindow for inline tag creation, duplicate-name assignment, and E-button editing, plus FrameworkLabelEditorWindow and FrameworkLabelWidgets for shared label editing/rendering. In-game tag creation, focus, and edit behavior have not been runtime-tested."
 }
