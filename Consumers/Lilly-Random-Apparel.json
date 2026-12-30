@@ -6,7 +6,7 @@
   "status": "active",
   "framework": {
     "packageId": "Lilly.Framework",
-    "lastVerifiedVersion": ""
+    "lastVerifiedVersion": "1.1.316"
   },
   "apis": [
     {
@@ -76,9 +76,10 @@
     {
       "symbol": "Lilly.Framework.UI.EquipmentSettingsTab",
       "members": [
-        "constructor"
+        "constructor",
+        "constructor(id, label, drawContent, applyContent, placement, anchorTabId, order, isVisible, useFrameworkScroll)"
       ],
-      "usage": "텍스처 풀 편집기를 공통 설정 창의 사용자 정의 탭으로 추가합니다.",
+      "usage": "텍스처 풀 편집기를 커스텀 탭으로 등록하고 Framework 하단의 현재 탭만 적용 동작에 프리셋 저장 콜백을 연결합니다.",
       "callSiteFiles": [
         "Source/Integration/RandomApparelFrameworkSettingsHost.cs"
       ],
@@ -212,9 +213,9 @@
     }
   ],
   "verification": {
-    "build": "not-run",
+    "build": "passed",
     "runtime": "not-run",
-    "lastChecked": "2026-12-27"
+    "lastChecked": "2026-12-30"
   },
-  "notes": "main 브랜치의 Source/LillyRandomApparel.csproj가 Lilly.Framework.dll을 참조하고 About/About.xml이 Lilly.Framework를 필수 의존성으로 선언합니다. 직접 구현한 Framework 호스트, 확장 인터페이스, 탭 콜백 및 프리셋 모델 참조를 등록했습니다. 이 등록 작업에서는 소비 모드 빌드와 RimWorld 런타임 테스트를 실행하지 않았으므로 Framework 버전 검증값은 비워 두었습니다. 필수 선택 공급 인터페이스로 컴포넌트 포함 Def를 TargetPicker에서 항상 선택 상태로 유지합니다."
+  "notes": "main 브랜치의 Source/LillyRandomApparel.csproj가 Lilly.Framework.dll을 참조하고 About/About.xml이 Lilly.Framework를 필수 의존성으로 선언합니다. Framework 1.1.316의 커스텀 탭 적용 콜백 오버로드를 사용하도록 통합했으며, Random-Apparel GitHub Actions 빌드와 DLL 자동 커밋이 성공했습니다. RimWorld 게임 내 동작은 아직 직접 검증하지 않아 runtime은 not-run입니다. 필수 선택 공급 인터페이스로 컴포넌트 포함 Def를 TargetPicker에서 항상 선택 상태로 유지합니다."
 }
