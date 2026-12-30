@@ -182,6 +182,10 @@
   <LillyFramework_TagSelectionTitle>태그 지정</LillyFramework_TagSelectionTitle>
   <LillyFramework_TagTargetCount>선택 대상: {0}개</LillyFramework_TagTargetCount>
   <LillyFramework_TagCreate>태그 만들기</LillyFramework_TagCreate>
+  <LillyFramework_TagCreatePrompt>새 태그 추가</LillyFramework_TagCreatePrompt>
+  <LillyFramework_TagAdd>추가</LillyFramework_TagAdd>
+  <LillyFramework_TagEditTitle>태그 편집</LillyFramework_TagEditTitle>
+  <LillyFramework_TagEditTooltip>태그 이름과 배경색 편집</LillyFramework_TagEditTooltip>
   <LillyFramework_TagRenameInvalid>비어 있지 않고 중복되지 않는 태그 이름을 입력하세요.</LillyFramework_TagRenameInvalid>
   <LillyFramework_TagCreateInvalid>비어 있지 않고 중복되지 않는 태그 이름을 입력하세요.</LillyFramework_TagCreateInvalid>
   <LillyFramework_TagDeleteConfirm>'{0}' 태그와 해당 태그의 모든 지정을 삭제할까요?</LillyFramework_TagDeleteConfirm>

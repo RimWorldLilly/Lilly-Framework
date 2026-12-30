@@ -715,7 +715,8 @@ In-game menu buttons use a 280 px minimum column that automatically expands to f
 - Tags use stable IDs independent of their editable names.
 - One target can have multiple tags, and one tag can be assigned to many targets in a batch.
 - Tag names are checked for case-insensitive duplicates. Colors are stored as six-digit RGB hex values.
-- Shared tag manager and multi-target selector windows, a color picker with RimWorld's native circular HSV wheel and brightness control, a preset palette and RGB hex input, and compact one-line tag chips are available.
+- The multi-target tag selector includes a create row below the tag list and focuses its name field when opened. Enter and the Add button perform the same operation: a case-insensitive duplicate name assigns the existing tag to selected targets; otherwise a new tag is appended to the library and assigned. Each tag's E button opens the shared label editor for name and background-color changes. Changes immediately invoke the consumer save callback. The standalone FrameworkTagManagerWindow remains available as a compatibility API for consumers that need delete and ordering controls.
+- A shared color picker with RimWorld's native circular HSV wheel, brightness control, preset palette and RGB hex input, plus compact one-line tag chips, is available.
 - Tag filtering supports Any (at least one selected tag) and All (every selected tag). An empty filter matches all targets.
 - Removing a definition can also remove its target associations through the shared assignment API. Unknown tag IDs are not silently pruned during normalization.
 

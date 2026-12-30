@@ -182,6 +182,10 @@
   <LillyFramework_TagSelectionTitle>Assign tags</LillyFramework_TagSelectionTitle>
   <LillyFramework_TagTargetCount>Targets selected: {0}</LillyFramework_TagTargetCount>
   <LillyFramework_TagCreate>Create tag</LillyFramework_TagCreate>
+  <LillyFramework_TagCreatePrompt>Add a tag</LillyFramework_TagCreatePrompt>
+  <LillyFramework_TagAdd>Add</LillyFramework_TagAdd>
+  <LillyFramework_TagEditTitle>Edit tag</LillyFramework_TagEditTitle>
+  <LillyFramework_TagEditTooltip>Edit tag name and background color</LillyFramework_TagEditTooltip>
   <LillyFramework_TagRenameInvalid>Enter a unique, non-empty tag name.</LillyFramework_TagRenameInvalid>
   <LillyFramework_TagCreateInvalid>Enter a unique, non-empty tag name.</LillyFramework_TagCreateInvalid>
   <LillyFramework_TagDeleteConfirm>Delete tag '{0}' and remove its assignments?</LillyFramework_TagDeleteConfirm>

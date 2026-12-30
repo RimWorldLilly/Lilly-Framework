@@ -70,16 +70,7 @@ The collection does not validate target keys against installed mods or Defs. Con
 
 ## Shared UI
 
-Open the tag manager:
-
-```csharp
-Find.WindowStack.Add(new FrameworkTagManagerWindow(
-    settings.Tags,
-    settings.TagAssignments,
-    settings.Write));
-```
-
-Open the selector for one or multiple targets:
+Open the integrated selector for one or multiple targets:
 
 ```csharp
 Find.WindowStack.Add(new FrameworkTagSelectionWindow(
@@ -90,7 +81,14 @@ Find.WindowStack.Add(new FrameworkTagSelectionWindow(
     "Manage mod tags"));
 ```
 
-The selector displays a per-tag assignment count. A mixed selection is not treated as fully checked; clicking it assigns the tag to every supplied target. The manager handles create, rename, delete, color selection and ordering. Tag colors use `FrameworkTagColorPickerWindow`, a compatibility wrapper around `FrameworkColorPickerWindow`. The shared picker provides RimWorld's native circular HSV wheel, brightness adjustment, a preset palette, and RGB hex entry. The callback is invoked only after Apply. Deleting a tag through the manager also removes its saved assignments when the assignment collection is supplied.
+The selector displays each tag's assignment count and supports mixed selections. Clicking a mixed tag assigns it to every supplied target; clearing it removes the tag from all supplied targets. The selector also owns the inline management path:
+
+- A create row stays below the tag list. Its name field receives keyboard focus when the window opens.
+- Enter or the Add button uses the same operation. A case-insensitive name match assigns the existing tag to all supplied targets; otherwise a new tag is created at the end of the library and assigned to them.
+- The E button opens `FrameworkLabelEditorWindow` to rename the tag and edit its background color through the shared color picker.
+- Every selector change invokes `onChanged` immediately. There are no Apply or Cancel buttons in the selector.
+
+`FrameworkTagManagerWindow` remains available as an optional standalone compatibility API for consumers that need its delete and ordering controls; the selector does not open it. Tag colors use the same shared HSV wheel, brightness adjustment, preset palette, and RGB hex input as label editing.
 
 Render compact colored labels in a consumer-owned row:
 

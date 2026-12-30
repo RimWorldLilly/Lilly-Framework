@@ -2,6 +2,8 @@ v1.1.319
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
 Unreleased
+- [개선/UI] FrameworkTagSelectionWindow에 목록 하단 태그 생성, 이름 중복 시 기존 태그 일괄 지정, E 버튼의 공통 이름/색상 편집 및 즉시 저장 동작 통합. 태그 선택창의 별도 관리 버튼과 적용/취소 버튼 제거.
+- [문서] 태그 선택창의 통합 생성·편집 동작, Enter 처리 및 독립 TagManager 호환 API 범위를 스킬과 README에 반영.
 - [개선/UI/API] 공통 색상 선택창을 RimWorld 기본 원반형 HSV 휠과 밝기 슬라이더, 프리셋 팔레트 및 RGB 16진수 입력으로 확장. 태그와 라벨 편집이 같은 선택 API를 사용하고 기존 FrameworkTagColorPickerWindow 생성자 호환성을 유지.
 - [문서] 색상 선택 API, 사용 조건 및 태그·라벨 편집 연동 방법을 Skill과 README에 반영.
 
