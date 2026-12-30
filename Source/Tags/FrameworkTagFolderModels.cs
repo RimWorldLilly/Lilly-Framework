@@ -112,11 +112,14 @@ namespace Lilly.Framework.Tags
             if (tag == null || tag.IsSystem)
                 return false;
             EnsureDefaults(tag);
+            if (string.Equals(folderId, FrameworkTagFolderDefinition.DefaultFolderId, StringComparison.Ordinal))
+                return false;
+
             int current = tag.Folders.FindIndex(folder =>
                 string.Equals(folder.Id, folderId, StringComparison.Ordinal));
             if (current < 0)
                 return false;
-            int bounded = Math.Max(0, Math.Min(tag.Folders.Count - 1, targetIndex));
+            int bounded = Math.Max(1, Math.Min(tag.Folders.Count - 1, targetIndex));
             if (current == bounded)
                 return false;
 
@@ -166,12 +169,19 @@ namespace Lilly.Framework.Tags
 
             var seen = new HashSet<string>(StringComparer.Ordinal);
             tag.Folders.RemoveAll(folder => !seen.Add(folder.Id));
-            if (!tag.Folders.Any(folder => string.Equals(
-                folder.Id, FrameworkTagFolderDefinition.DefaultFolderId, StringComparison.Ordinal)))
+            int defaultIndex = tag.Folders.FindIndex(folder => string.Equals(
+                folder.Id, FrameworkTagFolderDefinition.DefaultFolderId, StringComparison.Ordinal));
+            if (defaultIndex < 0)
             {
                 tag.Folders.Insert(0, new FrameworkTagFolderDefinition(
                     FrameworkTagFolderDefinition.DefaultFolderId,
                     FrameworkTagFolderDefinition.DefaultFolderName));
+            }
+            else if (defaultIndex > 0)
+            {
+                FrameworkTagFolderDefinition defaultFolder = tag.Folders[defaultIndex];
+                tag.Folders.RemoveAt(defaultIndex);
+                tag.Folders.Insert(0, defaultFolder);
             }
             NormalizeOrder(tag);
         }
@@ -284,6 +294,10 @@ namespace Lilly.Framework.Tags
             return changed;
         }
 
+        /// <summary>
+        /// Returns explicitly mapped targets. Use the overload with assignments to
+        /// include older tag assignments that have no stored folder record yet.
+        /// </summary>
         public IReadOnlyList<string> GetTargetKeys(string tagId, string folderId)
         {
             if (string.IsNullOrWhiteSpace(tagId) || string.IsNullOrWhiteSpace(folderId) || Items == null)
@@ -293,6 +307,31 @@ namespace Lilly.Framework.Tags
                 .Select(item => item.TargetKey)
                 .Where(key => !string.IsNullOrWhiteSpace(key))
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        /// <summary>
+        /// Returns all targets in a folder, including legacy/default-folder members
+        /// whose folder assignment record was never explicitly saved.
+        /// </summary>
+        public IReadOnlyList<string> GetTargetKeys(
+            string tagId,
+            string folderId,
+            FrameworkTagAssignments assignments)
+        {
+            if (string.IsNullOrWhiteSpace(tagId) || string.IsNullOrWhiteSpace(folderId)
+                || assignments == null)
+                return Array.Empty<string>();
+
+            return assignments.GetTargetKeys(tagId)
+                .Where(key =>
+                {
+                    string currentFolder = GetFolderId(key, tagId);
+                    if (string.IsNullOrWhiteSpace(currentFolder))
+                        currentFolder = FrameworkTagFolderDefinition.DefaultFolderId;
+                    return string.Equals(currentFolder, folderId, StringComparison.Ordinal);
+                })
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
         }
 
         public int CountAssigned(

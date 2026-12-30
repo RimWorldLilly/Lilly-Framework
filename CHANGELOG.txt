@@ -1,3 +1,7 @@
+Unreleased
+- [개선/태그 폴더 API] 기본 폴더를 항상 첫 순서로 유지하고 폴더 연결 기록이 없는 기존 대상도 기본 폴더의 실제 목록 조회에 포함하는 GetTargetKeys 오버로드 추가.
+- [추가/태그 폴더 API] 단일 태그의 폴더별 대상 목록을 생성하는 FrameworkTagFolderGrouping 추가.
+
 v1.1.327
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

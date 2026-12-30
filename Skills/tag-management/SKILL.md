@@ -102,11 +102,12 @@ TagFolders.EnsureDefaults();
 ```
 
 - `FrameworkTagFolderUtility`: get ordered folders, create, rename, reorder, and remove a folder. The default folder cannot be deleted. Removing another folder moves its explicit folder mappings to the default folder.
-- `FrameworkTagFolderAssignments`: stores `(target key, tag ID) -> folder ID`. An assigned target without an explicit mapping is treated as belonging to the tag's default folder.
+- `FrameworkTagFolderAssignments`: stores `(target key, tag ID) -> folder ID`. An assigned target without an explicit mapping is treated as belonging to the tag's default folder. `GetTargetKeys(tagId, folderId, assignments)` includes these implicit default-folder members; the two-argument overload returns only explicit mappings.
 - `FrameworkTagManagementUtility.SetAssigned`: assign/unassign a tag and synchronise its folder mapping. A new assignment goes into the default folder; unassigning clears that tag's folder mapping.
 - `FrameworkTagManagementUtility.RemoveTag`: removes the tag definition, all its target assignments, and all folder mappings together.
 - `FrameworkTagFolderManagerWindow`: create, rename, reorder and remove folders for one tag.
 - `FrameworkTagFolderSelectionWindow`: move one or more targets into a folder. Choosing a folder automatically assigns its parent tag to those targets.
+- `FrameworkTagFolderGrouping.GroupByFolders`: build ordered folder groups for one tag, including legacy targets that still rely on the implicit default folder.
 
 Use the extended UI constructors when the consumer has persisted the folder assignment model:
 
@@ -149,6 +150,22 @@ FrameworkTagManagementUtility.RemoveTag(
 ```
 
 Do not call `FrameworkTagLibrary.Remove` directly when folder data is in use; use the coordinated removal helper above or remove the assignment and folder records yourself.
+
+
+Build a consumer-owned folder view for a tag:
+
+```csharp
+IReadOnlyList<FrameworkTagFolderGroup<InstalledMod>> folders =
+    FrameworkTagFolderGrouping.GroupByFolders(
+        installedMods,
+        selectedTag,
+        settings.TagAssignments,
+        settings.TagFolders,
+        mod => mod.PackageId,
+        includeEmptyFolders: false);
+```
+
+The default folder is always kept first and cannot be deleted. Its name can be changed. Existing assignments without a folder record are included in its target list.
 
 ## Grouping, tag search and state counts
 
