@@ -24,6 +24,7 @@ namespace Lilly.Framework.UI
         private string hexInput;
         private int selectedMode;
         private bool colorWheelDragging;
+        private bool inlineColorChanged;
 
         public override Vector2 InitialSize => new Vector2(460f, 470f);
 
@@ -142,6 +143,28 @@ namespace Lilly.Framework.UI
                 ApplySelection();
         }
 
+        /// <summary>Draw the same picker controls inside a parent editor, without opening a window.</summary>
+        public void DrawInline(Rect rect, ref string draft)
+        {
+            const float tabHeight = 26f;
+            float tabWidth = (rect.width - 5f) / 2f;
+            DrawModeButton(new Rect(rect.x, rect.y, tabWidth, tabHeight),
+                "LillyFramework_ColorPickerWheel".Translate(), WheelMode);
+            DrawModeButton(new Rect(rect.x + tabWidth + 5f, rect.y, tabWidth, tabHeight),
+                "LillyFramework_ColorPickerPalette".Translate(), PaletteMode);
+
+            float y = rect.y + 34f;
+            float bottom = selectedMode == WheelMode
+                ? DrawNativeColorWheel(rect, y)
+                : DrawPresetPalette(rect, y);
+            DrawHexInput(rect, bottom + 8f);
+            if (inlineColorChanged)
+            {
+                draft = hexInput;
+                inlineColorChanged = false;
+            }
+        }
+
         private float DrawNativeColorWheel(Rect rect, float y)
         {
             float wheelSize = Mathf.Min(190f, rect.width * 0.43f);
@@ -249,6 +272,7 @@ namespace Lilly.Framework.UI
             if (!string.Equals(updatedHex, hexInput, StringComparison.Ordinal))
             {
                 hexInput = updatedHex;
+                inlineColorChanged = true;
                 if (FrameworkLabelColorUtility.TryNormalizeHex(
                     hexInput, out string normalized))
                     colorHexDraft = normalized;
@@ -280,6 +304,13 @@ namespace Lilly.Framework.UI
                 Widgets.DrawBox(rect, 2);
         }
 
+        /// <summary>Synchronize an embedded picker after a reset or random selection.</summary>
+        public void SetInlineColor(string value)
+        {
+            SetColor(value);
+            inlineColorChanged = false;
+        }
+
         private void SetColor(string value)
         {
             if (!FrameworkLabelColorUtility.TryNormalizeHex(value, out string normalized))
@@ -287,6 +318,7 @@ namespace Lilly.Framework.UI
 
             colorHexDraft = normalized;
             hexInput = normalized;
+            inlineColorChanged = true;
         }
 
         private void ApplySelection()

@@ -7,8 +7,7 @@ namespace Lilly.Framework.UI
 {
     /// <summary>
     /// Shared name and background-color editor. The consumer owns the object,
-    /// duplicate-name rules, and persistence. Color selection opens the shared
-    /// HSV wheel picker.
+    /// duplicate-name rules, and persistence. Color selection is embedded below the name.
     /// </summary>
     public sealed class FrameworkLabelEditorWindow : Window
     {
@@ -18,8 +17,9 @@ namespace Lilly.Framework.UI
         private string nameDraft;
         private string colorDraft;
         private bool focusInputOnOpen = true;
+        private readonly FrameworkColorPickerWindow colorPicker;
 
-        public override Vector2 InitialSize => new Vector2(460f, 430f);
+        public override Vector2 InitialSize => new Vector2(480f, 470f);
 
         public FrameworkLabelEditorWindow(
             string title,
@@ -34,6 +34,7 @@ namespace Lilly.Framework.UI
                 ? normalized
                 : string.Empty;
             this.onApply = onApply;
+            colorPicker = new FrameworkColorPickerWindow(colorDraft, null);
 
             forcePause = false;
             absorbInputAroundWindow = true;
@@ -57,44 +58,20 @@ namespace Lilly.Framework.UI
 
             Widgets.Label(new Rect(0f, 67f, 110f, 24f),
                 "LillyFramework_LabelEditorBackground".Translate());
-            Rect preview = new Rect(0f, 93f, 48f, 26f);
-            if (string.IsNullOrEmpty(colorDraft))
-            {
-                Widgets.DrawBoxSolid(preview, new Color(0.23f, 0.23f, 0.23f, 1f));
-                Widgets.DrawBox(preview);
-                Widgets.Label(preview, "-");
-            }
-            else
-            {
-                FrameworkLabelWidgets.DrawLabel(preview, "Aa", colorDraft);
-            }
-
-            Widgets.Label(new Rect(54f, 93f, 72f, 26f),
-                "LillyFramework_LabelEditorHex".Translate());
-            colorDraft = Widgets.TextField(new Rect(130f, 93f, 105f, 26f), colorDraft);
-
-            if (Widgets.ButtonText(
-                new Rect(242f, 93f, 100f, 26f),
-                "LillyFramework_LabelEditorChooseColor".Translate()))
-            {
-                string initialColor = FrameworkLabelColorUtility.TryNormalizeHex(
-                    colorDraft, out string normalizedColor)
-                    ? normalizedColor
-                    : FrameworkLabelColorUtility.DefaultColorHex;
-                Find.WindowStack.Add(new FrameworkColorPickerWindow(
-                    initialColor,
-                    selectedColor => colorDraft = selectedColor));
-            }
-
-            if (Widgets.ButtonText(
-                new Rect(242f, 125f, 78f, 26f),
+            // The picker is embedded in this editor; no secondary window is opened.
+            colorPicker.DrawInline(new Rect(0f, 94f, rect.width, 300f), ref colorDraft);
+            if (Widgets.ButtonText(new Rect(0f, rect.height - 32f, 88f, 28f),
                 "LillyFramework_LabelEditorRandom".Translate()))
+            {
                 colorDraft = FrameworkLabelColorUtility.GetRandomHex();
-
-            if (Widgets.ButtonText(
-                new Rect(326f, 125f, 86f, 26f),
+                colorPicker.SetInlineColor(colorDraft);
+            }
+            if (Widgets.ButtonText(new Rect(94f, rect.height - 32f, 88f, 28f),
                 "LillyFramework_LabelEditorReset".Translate()))
+            {
                 colorDraft = string.Empty;
+                colorPicker.SetInlineColor(FrameworkLabelColorUtility.DefaultColorHex);
+            }
 
             Event current = Event.current;
             bool enterPressed = current.type == EventType.KeyDown
