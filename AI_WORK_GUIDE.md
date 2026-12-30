@@ -300,6 +300,15 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - 실제 소비 모드 통합 예제와 게임 내 검증 항목은 [Mod Options menu entries Skill](Skills/mod-options-menu-entries/SKILL.md)을 따른다.
 
 
+
+## 공통 태그 관리 API 구현 파일
+
+- `Source/Tags/FrameworkTagModels.cs`: 안정 ID 기반 태그 정의, 다중 대상 할당, 가상 미분류 태그, Any/All/Unassigned 판정.
+- `Source/Tags/FrameworkTagFolderModels.cs`: 태그별 폴더 CRUD, 기본 폴더 정규화, 대상-태그-폴더 연결, 폴더 삭제 시 기본 폴더 이동 및 일괄 정리.
+- `Source/Tags/FrameworkTagGrouping.cs`: 태그별 다중 그룹화, 미분류 그룹, 태그명 검색, 활성/보호/활성화 조건을 주입받는 상태 통계.
+- `Source/UI/FrameworkTagFolderManagerWindow.cs` 및 `FrameworkTagFolderSelectionWindow.cs`: 폴더 관리와 다중 대상 폴더 이동 UI.
+- 태그와 폴더 데이터는 소비 모드의 ModSettings 또는 GameComponent가 소유합니다. 폴더 기능을 사용할 때는 별도 `FrameworkTagFolderAssignments` 필드를 저장하고, 기존 태그 선택/관리 창의 폴더 모델 오버로드를 사용합니다.
+
 ## 소비 모드 소유 라벨 편집 API
 
 - `Source/Tags/FrameworkLabelColorUtility.cs`: 공통 RGB 색상 검증, 팔레트 및 자동 전경색 대비 계산.

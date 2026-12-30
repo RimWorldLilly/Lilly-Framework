@@ -221,4 +221,14 @@
   <LillyFramework_ColorPickerApply>적용</LillyFramework_ColorPickerApply>
   <LillyFramework_ColorPickerInvalid>RGB 16진수 6자리를 입력하세요.</LillyFramework_ColorPickerInvalid>
   <LillyFramework_LabelEditorChooseColor>색상 선택</LillyFramework_LabelEditorChooseColor>
+  <LillyFramework_TagSystemTooltip>시스템 태그입니다. 이름, 색상, 순서와 삭제를 변경할 수 없습니다.</LillyFramework_TagSystemTooltip>
+  <LillyFramework_TagFolderManagerTitle>{0} 폴더 관리</LillyFramework_TagFolderManagerTitle>
+  <LillyFramework_TagFolderSelectionTitle>{0} 폴더 선택</LillyFramework_TagFolderSelectionTitle>
+  <LillyFramework_TagFolderCreate>폴더 추가</LillyFramework_TagFolderCreate>
+  <LillyFramework_TagFolderManage>폴더</LillyFramework_TagFolderManage>
+  <LillyFramework_TagFolderDeleteConfirm>'{0}' 폴더를 삭제하고 포함된 대상을 기본 폴더로 이동할까요?</LillyFramework_TagFolderDeleteConfirm>
+  <LillyFramework_TagFolderNameInvalid>비어 있지 않고 중복되지 않는 폴더 이름을 입력하세요.</LillyFramework_TagFolderNameInvalid>
+  <LillyFramework_TagFolderDefaultTooltip>기본 폴더는 삭제할 수 없습니다.</LillyFramework_TagFolderDefaultTooltip>
+  <LillyFramework_TagFolderUnavailable>태그 또는 폴더를 사용할 수 없습니다.</LillyFramework_TagFolderUnavailable>
+  <LillyFramework_TagFolderPartial>선택한 대상 {1}개 중 {0}개가 이 폴더에 있습니다.</LillyFramework_TagFolderPartial>
 </LanguageData>

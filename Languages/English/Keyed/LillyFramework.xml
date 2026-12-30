@@ -221,4 +221,14 @@
   <LillyFramework_ColorPickerApply>Apply</LillyFramework_ColorPickerApply>
   <LillyFramework_ColorPickerInvalid>Enter exactly six hexadecimal RGB digits.</LillyFramework_ColorPickerInvalid>
   <LillyFramework_LabelEditorChooseColor>Choose color</LillyFramework_LabelEditorChooseColor>
+  <LillyFramework_TagSystemTooltip>This is a system tag. Its name, color, order and deletion are locked.</LillyFramework_TagSystemTooltip>
+  <LillyFramework_TagFolderManagerTitle>Manage folders: {0}</LillyFramework_TagFolderManagerTitle>
+  <LillyFramework_TagFolderSelectionTitle>Choose folder: {0}</LillyFramework_TagFolderSelectionTitle>
+  <LillyFramework_TagFolderCreate>Add folder</LillyFramework_TagFolderCreate>
+  <LillyFramework_TagFolderManage>Folders</LillyFramework_TagFolderManage>
+  <LillyFramework_TagFolderDeleteConfirm>Delete folder '{0}' and move its targets to the default folder?</LillyFramework_TagFolderDeleteConfirm>
+  <LillyFramework_TagFolderNameInvalid>Enter a non-empty folder name that is not already used.</LillyFramework_TagFolderNameInvalid>
+  <LillyFramework_TagFolderDefaultTooltip>The default folder cannot be deleted.</LillyFramework_TagFolderDefaultTooltip>
+  <LillyFramework_TagFolderUnavailable>The tag or its folders are unavailable.</LillyFramework_TagFolderUnavailable>
+  <LillyFramework_TagFolderPartial>{0} of {1} selected targets are in this folder.</LillyFramework_TagFolderPartial>
 </LanguageData>

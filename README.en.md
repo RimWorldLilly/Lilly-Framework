@@ -717,8 +717,10 @@ In-game menu buttons use a 280 px minimum column that automatically expands to f
 - Tag names are checked for case-insensitive duplicates. Colors are stored as six-digit RGB hex values.
 - The multi-target tag selector includes a create row below the tag list and focuses its name field when opened. Enter and the Add button perform the same operation: a case-insensitive duplicate name assigns the existing tag to selected targets; otherwise a new tag is appended to the library and assigned. Each tag's E button opens the shared label editor for name and background-color changes. Changes immediately invoke the consumer save callback. The standalone FrameworkTagManagerWindow remains available as a compatibility API for consumers that need delete and ordering controls.
 - A shared color picker with RimWorld's native circular HSV wheel, brightness control, preset palette and RGB hex input, plus compact one-line tag chips, is available.
-- Tag filtering supports Any (at least one selected tag) and All (every selected tag). An empty filter matches all targets.
-- Removing a definition can also remove its target associations through the shared assignment API. Unknown tag IDs are not silently pruned during normalization.
+- Each tag can own ordered folders. The API supports folder creation, rename, reorder, safe deletion and target-to-folder assignments. Deleting a folder moves its targets into the default folder.
+- Shared operations support bulk tag assign/unassign, create-or-get by case-insensitive name, replacing or clearing tag sets, and coordinated tag/folder cleanup.
+- Organizer-style grouping, multi-tag membership across groups, an untagged group, tag-name search, and per-tag active/mutable/enabled count summaries are available.
+- Filtering supports Any, All and Unassigned. A read-only virtual Untagged system tag can be shown in the UI without persisting a fake ID on target assignments. Unknown tag IDs are not silently pruned during normalization.
 
 See [Tag management skill](Skills/tag-management/SKILL.md) for API signatures and examples. Consumers continue to own tag storage, target identity, search and grouping policy.
 
