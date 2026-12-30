@@ -128,3 +128,8 @@ An empty selected-tag collection matches all targets. `Any` requires at least on
 - Decide whether tag management is allowed in the main menu, during gameplay, or both.
 - Choose how tags interact with categories, search, grouping and sorting. The Framework tag API does not impose a category model or duplicate items into groups.
 - Register actual API use in `Consumers/<ModName>.json` only after the consumer source calls the API.
+
+
+## Shared editable labels
+
+For categories, groups, and other consumer-owned labels that need both a rename action and optional background color, use the generic API in [Label editing](../label-editing/SKILL.md). It provides `FrameworkLabelEditorWindow`, `FrameworkLabelWidgets`, and `FrameworkLabelColorUtility`. Existing tag color APIs remain available.

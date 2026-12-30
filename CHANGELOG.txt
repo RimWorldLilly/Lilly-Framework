@@ -41,6 +41,8 @@ v1.1.284
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
 Unreleased
+- [문서/소비 모드] 라벨 편집 API Skill, 한국어·영어 README, AI 작업 가이드 및 About 설명 갱신.
+- [통합 추적] Lilly Mod Options Organizer의 FrameworkLabelEditorWindow / FrameworkLabelWidgets 실제 호출부를 소비 모드 API 등록부에 추가.
 - [수정/번역] 타이틀 메뉴·게임 중 메뉴·모드 옵션 등록 버튼의 라벨과 툴팁을 등록 시점이 아닌 실제 표시 시점에 번역. 게임 시작 순서에 따라 번역 키가 문자열로 고정되던 문제 수정.
 - [개선/API] 게임 중 메뉴 삽입 대상도 번역 키를 목록 생성 시점에 해석하도록 수정.
 - [수정/UI] 바닐라 ListableOption.DrawOption의 높이 계산 자체를 교체해 게임 중 바닐라 버튼과 Framework 추가 버튼이 추가 버튼 기준 고정 높이를 공유하도록 수정. 동일한 높이가 버튼 Rect, 반환 행 높이, 스크롤 콘텐츠 및 부모 창 확장에 사용되며 ButtonText 오버로드 의존 패치를 제거.

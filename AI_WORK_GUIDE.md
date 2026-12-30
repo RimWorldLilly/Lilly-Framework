@@ -295,3 +295,11 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - 표시/활성 콜백은 빠르고 부작용 없이 작성한다. 콜백 및 클릭 예외는 개별 항목 경계에서 격리한다.
 - Framework는 `Dialog_Options.DoWindowContents` 안의 정확한 바닐라 `ModSettings` 버튼 다음에서만 항목을 표시한다. 다른 Listing_Standard 창에는 추가 항목을 그리지 않는다.
 - 실제 소비 모드 통합 예제와 게임 내 검증 항목은 [Mod Options menu entries Skill](Skills/mod-options-menu-entries/SKILL.md)을 따른다.
+
+
+## 소비 모드 소유 라벨 편집 API
+
+- `Source/Tags/FrameworkLabelColorUtility.cs`: 공통 RGB 색상 검증, 팔레트 및 자동 전경색 대비 계산.
+- `Source/UI/FrameworkLabelEditorWindow.cs`: 라벨 이름·배경색 편집 창. 중복 이름 검사와 저장은 소비 모드 콜백이 소유.
+- `Source/UI/FrameworkLabelWidgets.cs`: 배경색과 자동 대비 글자색을 사용하는 라벨 렌더러.
+- 사용법과 호출 예제는 `Skills/label-editing/SKILL.md`를 참조.

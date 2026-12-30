@@ -1,0 +1,41 @@
+{
+  "$schema": "./consumer.schema.json",
+  "displayName": "Lilly Mod Options Organizer",
+  "packageId": "Lilly.ModOptionsOrganizer",
+  "repository": "https://github.com/RimWorldLilly/Lilly-Mod-Options-Organizer",
+  "status": "active",
+  "framework": {
+    "packageId": "Lilly.Framework",
+    "lastVerifiedVersion": ""
+  },
+  "apis": [
+    {
+      "symbol": "Lilly.Framework.UI.FrameworkLabelEditorWindow",
+      "members": [
+        "FrameworkLabelEditorWindow(string title, string initialName, string initialBackgroundColorHex, Func<string, string, bool> onApply)"
+      ],
+      "usage": "The category E button opens the shared name and background-color editor. The callback validates category-name uniqueness among siblings, stores LabelColorHex in Organizer ModSettings, and saves.",
+      "callSiteFiles": [
+        "Source/OptionsOrganizerWindow.cs"
+      ],
+      "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.UI.FrameworkLabelWidgets",
+      "members": [
+        "DrawLabel(Rect rect, string label, string backgroundColorHex)"
+      ],
+      "usage": "Renders each Organizer category name/count label with its optional saved background color and automatic foreground contrast.",
+      "callSiteFiles": [
+        "Source/OptionsOrganizerWindow.cs"
+      ],
+      "required": true
+    }
+  ],
+  "verification": {
+    "build": "not-run",
+    "runtime": "not-run",
+    "lastChecked": "2026-12-30"
+  },
+  "notes": "The source references both APIs on main. Framework API build verification is pending; update lastVerifiedVersion and build status after the dependent Framework and Organizer CI runs pass. In-game category editing and drag reorder are not yet runtime-tested."
+}

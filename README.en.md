@@ -6,6 +6,8 @@
 
 Lilly Framework provides reusable equipment and apparel settings UI and application code for RimWorld 1.7 mods.
 
+It also provides a shared editor for consumer-owned category, group, and tag labels. `FrameworkLabelEditorWindow` edits the name and optional background color while the consumer callback owns duplicate-name validation and persistence. `FrameworkLabelWidgets.DrawLabel` automatically selects a black or white foreground from background luminance. See the [label editing API skill](Skills/label-editing/SKILL.md).
+
 ## Features
 
 - Shared Stat Base / Factor / Offset editor with Keep Original, Set Value, and Remove Original modes per StatDef.

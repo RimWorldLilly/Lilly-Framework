@@ -6,6 +6,8 @@
 
 Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 UI 및 적용 코드를 재사용하기 위한 프레임워크입니다.
 
+소비 모드가 소유하는 카테고리·그룹·태그 라벨의 이름과 배경색을 편집하는 공통 API도 제공합니다. `FrameworkLabelEditorWindow`는 이름/배경색 편집 UI를 제공하고, 중복 이름 검사와 저장은 소비 모드 콜백이 담당합니다. `FrameworkLabelWidgets.DrawLabel`은 배경 휘도에 따라 검정 또는 흰색 글자색을 자동 선택합니다. 자세한 내용은 [라벨 편집 API 스킬](Skills/label-editing/SKILL.md)을 참고하세요.
+
 ## 제공 기능
 
 - Stat Base / Factor / Offset 공통 편집기. 각 StatDef별 원본 유지, 값 지정, 원본 제거를 지원합니다.
