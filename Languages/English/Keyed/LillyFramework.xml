@@ -19,7 +19,7 @@
   <LillyFramework_ApplyTabChecklistTitle>Tabs for batch apply</LillyFramework_ApplyTabChecklistTitle>
   <LillyFramework_ApplyTabChecklistTooltip>Only checked common tabs are included when applying enabled tabs.</LillyFramework_ApplyTabChecklistTooltip>
   <LillyFramework_ApplyCurrentTab>Apply current tab</LillyFramework_ApplyCurrentTab>
-  <LillyFramework_ApplyCurrentTabTooltip>Apply only the current tab while preserving changes from tabs applied earlier.</LillyFramework_ApplyCurrentTabTooltip>
+  <LillyFramework_ApplyCurrentTabTooltip>Applies only the current tab. Common tabs preserve other applied tabs; custom tabs run their registered apply callback.</LillyFramework_ApplyCurrentTabTooltip>
   <LillyFramework_ApplyEnabledTabs>Apply enabled tabs</LillyFramework_ApplyEnabledTabs>
   <LillyFramework_ApplyEnabledTabsTooltip>Reapply only common tabs checked in the tab checklist opened by right-clicking a tab. Changes from unchecked tabs are restored to their original values.</LillyFramework_ApplyEnabledTabsTooltip>
   <LillyFramework_CancelApply>Cancel apply</LillyFramework_CancelApply>
@@ -27,6 +27,7 @@
   <LillyFramework_ApplyCancelled>Cancelled applied changes and restored original Defs for {0} targets. Settings values were kept.</LillyFramework_ApplyCancelled>
   <LillyFramework_ApplyStatus>Selected targets: {0} | Checked tabs: {1}</LillyFramework_ApplyStatus>
   <LillyFramework_CurrentTabApplyComplete>Applied {0} to {1} targets. Previously applied tabs were preserved.</LillyFramework_CurrentTabApplyComplete>
+  <LillyFramework_CustomTabApplyComplete>Applied the settings for the {0} tab.</LillyFramework_CustomTabApplyComplete>
   <LillyFramework_EnabledTabsApplyComplete>Applied enabled tab settings to {0} targets.</LillyFramework_EnabledTabsApplyComplete>
   <LillyFramework_NoTemplates>No saved templates.</LillyFramework_NoTemplates>
   <LillyFramework_SelectedTargetCount>Selected targets: {0}</LillyFramework_SelectedTargetCount>

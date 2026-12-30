@@ -42,6 +42,8 @@ namespace Lilly.Framework.UI
         public string Id { get; }
         public string Label { get; }
         public Action<UnityEngine.Rect, EquipmentSettingsContext> DrawContent { get; }
+        /// <summary>Optional action invoked by the shared footer's Apply Current Tab button.</summary>
+        public Action<EquipmentSettingsContext> ApplyContent { get; }
         public EquipmentSettingsTabPlacement Placement { get; }
         public string AnchorTabId { get; }
         public int Order { get; }
@@ -61,7 +63,8 @@ namespace Lilly.Framework.UI
             string anchorTabId = null,
             int order = 0,
             Func<EquipmentSettingsContext, bool> isVisible = null,
-            bool useFrameworkScroll = true)
+            bool useFrameworkScroll = true,
+            Action<EquipmentSettingsContext> applyContent = null)
         {
             Id = id;
             Label = label;
@@ -71,6 +74,7 @@ namespace Lilly.Framework.UI
             Order = order;
             IsVisible = isVisible;
             UseFrameworkScroll = useFrameworkScroll;
+            ApplyContent = applyContent;
         }
     }
 
@@ -196,7 +200,8 @@ namespace Lilly.Framework.UI
                     EquipmentSettingsTabPlacement.Last,
                     useFrameworkScroll: item.IsCommon
                         ? false
-                        : (item.CustomTab?.UseFrameworkScroll ?? true)))
+                        : (item.CustomTab?.UseFrameworkScroll ?? true),
+                    applyContent: item.IsCommon ? null : item.CustomTab?.ApplyContent))
                 .ToList();
         }
     }

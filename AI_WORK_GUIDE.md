@@ -17,6 +17,8 @@
 
 공통 UI 배치 규칙: 모든 버튼·토글·필터·라벨 열·입력 필드는 고정 폭 또는 명시적인 최대 폭을 사용한다. 긴 버튼 문구는 짧게 표시하고 전체 설명은 툴팁으로 제공한다. 검색은 고정 폭의 검색 라벨 / 입력 / 필터 그룹으로 구성하며 한 줄 전체를 채우지 않는다. 설정 방식과 값 입력을 한 줄에 배치할 수 있으면 두 줄로 분리하지 않는다. 공통 탭별 저장·불러오기는 하단의 현재 탭 도구 모음만 사용하며 목록 내부의 중복 Save/Load 컨트롤을 만들지 않는다. 하단 도구 모음의 현재 탭 복사·붙여넣기·저장·불러오기, 프리셋 지정, 적용 명령은 가로 공간이 충분할 때 한 줄에 정렬하고 좁은 창에서만 두 줄로 전환한다. Modify 원본 복원을 제공하는 호스트는 IEquipmentSettingsApplyCancellationHost를 구현하고 적용 취소를 통해 런타임 Def 스냅샷을 복원하되 프로필 값은 유지한다.
 
+호스트 커스텀 탭은 EquipmentSettingsTab 생성자의 선택 인자 applyContent에 Action<EquipmentSettingsContext> 콜백을 등록할 수 있다. Framework 하단의 현재 탭만 적용 버튼은 커스텀 탭 콜백을 실행한 뒤 host.WriteSettings()를 호출한다. 커스텀 탭은 공통 DisabledTabIds 체크 목록과 활성 탭 일괄 적용 대상에 자동 포함되지 않는다.
+
 공통 탭은 EquipmentSettingsProfile.DisabledTabIds로 일괄 적용 포함 여부를 저장한다. UI에서는 탭 상단에 적용 포함/제외 버튼을 만들지 않는다. 공통 탭을 우클릭하면 체크박스 목록 창을 열어 일괄 적용 대상 탭을 선택하며, 변경 즉시 기존 DisabledTabIds를 갱신하고 호스트 설정을 저장한다. 현재 탭 적용은 이전에 적용된 탭의 기능 마스크와 현재 탭을 합쳐 복원하며, 활성 탭 일괄 적용은 각 대상 프로필의 체크 상태를 기준으로 다시 계산한다. 직접 IEquipmentSettingsHost를 구현하는 호스트는 IEquipmentSettingsTabApplyHost 지원 여부와 적용 후처리 경로를 함께 확인한다.
 
 작업 시작 시 루트 README.md 전체, 이 파일, [RimWorldModBase 공통 개발 지침](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)을 읽는다. Framework API를 소비 모드에 통합할 때는 [Skills/README.md](Skills/README.md)와 [소비 모드 통합 가이드](Skills/INTEGRATION_GUIDE.md)를 먼저 읽고, 해당 기능의 SKILL.md 및 실제 Source 구현을 확인한다.
@@ -135,6 +137,7 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - 탭 콘텐츠 Draw 함수는 현재 UI 호출 중 RimWorld GUI API만 사용한다. 다른 창·스크롤 상태는 호스트가 관리한다.
 - 기본 커스텀 탭은 Framework 스크롤 래퍼를 사용한다. 전체 영역형 대시보드는 EquipmentSettingsTab(useFrameworkScroll: false)로 표시하고 내부 스크롤을 호스트가 관리한다.
 - 창에 종속된 임시 편집 상태는 IEquipmentSettingsWindowLifecycleHost의 열기/닫기 콜백에서 초기화·폐기한다.
+- 사용자가 현재 탭만 적용을 누를 때 커스텀 탭 저장이 필요하면 EquipmentSettingsTab의 applyContent 콜백을 제공한다. 탭 자체에 중복 Apply/Cancel 버튼을 만들지 말고 Framework 하단 도구 모음에 맡긴다.
 - 스크롤 위치는 Framework 스크롤을 사용하는 탭에 한해 현재 창 내부에서 탭 ID별로 유지한다.
 
 ## 5. Def 적용 규약

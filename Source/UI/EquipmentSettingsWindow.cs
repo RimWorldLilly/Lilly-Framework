@@ -1486,6 +1486,19 @@ namespace Lilly.Framework.UI
             return loadRect.xMax - rect.x;
         }
 
+        private bool CanApplyCurrentTab(EquipmentSettingsTab selectedTab)
+        {
+            if (selectedTab == null)
+                return false;
+
+            EquipmentSettingsFeatures feature =
+                EquipmentSettingsFeatureUtility.GetFeatureForTab(selectedTab.Id);
+            bool canApplyCommonTab = feature != EquipmentSettingsFeatures.None
+                && (host.EnabledFeatures & feature) == feature
+                && host is IEquipmentSettingsTabApplyHost;
+            return canApplyCommonTab || selectedTab.ApplyContent != null;
+        }
+
         private bool ShouldUseSingleRowFooter(float width, EquipmentSettingsTab selectedTab)
         {
             const float gap = 5f;
@@ -1503,20 +1516,14 @@ namespace Lilly.Framework.UI
                 requiredWidth += 136f + gap;
 
             float applyButtonsWidth = 0f;
-            if (host is IEquipmentSettingsTabApplyHost)
-            {
-                EquipmentSettingsFeatures currentFeature =
-                    EquipmentSettingsFeatureUtility.GetFeatureForTab(selectedTabId);
-                bool canApplyCurrentTab = currentFeature != EquipmentSettingsFeatures.None
-                    && (host.EnabledFeatures & currentFeature) == currentFeature;
-                if (canApplyCurrentTab)
-                    applyButtonsWidth += 132f + gap;
+            bool supportsBatchApply = host is IEquipmentSettingsTabApplyHost;
+            if (supportsBatchApply)
                 applyButtonsWidth += 148f;
-            }
-            else
-            {
+
+            if (CanApplyCurrentTab(selectedTab))
+                applyButtonsWidth += 132f + (supportsBatchApply ? gap : 0f);
+            else if (!supportsBatchApply)
                 applyButtonsWidth += 145f;
-            }
 
             if (host is IEquipmentSettingsApplyCancellationHost)
                 applyButtonsWidth += gap + 106f;
@@ -1547,9 +1554,7 @@ namespace Lilly.Framework.UI
             bool supportsTabApply = tabApplyHost != null;
             EquipmentSettingsFeatures currentFeature =
                 EquipmentSettingsFeatureUtility.GetFeatureForTab(selectedTabId);
-            bool canApplyCurrentTab = supportsTabApply
-                && currentFeature != EquipmentSettingsFeatures.None
-                && (host.EnabledFeatures & currentFeature) == currentFeature;
+            bool canApplyCurrentTab = CanApplyCurrentTab(selectedTab);
 
             float statusStart = rect.x;
             if (singleRow)
@@ -1648,30 +1653,44 @@ namespace Lilly.Framework.UI
                 }
                 TooltipHandler.TipRegion(enabledApplyRect,
                     "LillyFramework_ApplyEnabledTabsTooltip".Translate());
+            }
 
-                if (canApplyCurrentTab)
+            if (canApplyCurrentTab)
+            {
+                Rect currentApplyRect = new Rect(
+                    right - currentApplyWidth, applyRow.y, currentApplyWidth, applyRow.height);
+                right = currentApplyRect.x - buttonGap;
+                if (Widgets.ButtonText(currentApplyRect,
+                    "LillyFramework_ApplyCurrentTab".Translate(), true, true, true))
                 {
-                    Rect currentApplyRect = new Rect(
-                        right - currentApplyWidth, applyRow.y, currentApplyWidth, applyRow.height);
-                    right = currentApplyRect.x - buttonGap;
-                    if (Widgets.ButtonText(currentApplyRect,
-                        "LillyFramework_ApplyCurrentTab".Translate(), true, true, true))
+                    if (currentFeature != EquipmentSettingsFeatures.None && tabApplyHost != null)
                     {
                         tabApplyHost.ApplyTargetsForTab(selectedTargets, selectedTabId);
                         host.WriteSettings();
-                        EquipmentSettingsTab currentTab = EquipmentSettingsTabRegistry.Build(
-                            host.EnabledFeatures, host.GetCustomTabs(),
-                            new EquipmentSettingsContext(host, host.Profile, selectedTargets, selectionTreeStates))
-                            .FirstOrDefault(tab => string.Equals(tab.Id, selectedTabId, StringComparison.Ordinal));
-                        string tabLabel = currentTab?.Label ?? selectedTabId;
                         Messages.Message("LillyFramework_CurrentTabApplyComplete".Translate(
-                            tabLabel, targetCount), MessageTypeDefOf.PositiveEvent, false);
+                            selectedTab.Label, targetCount), MessageTypeDefOf.PositiveEvent, false);
                     }
-                    TooltipHandler.TipRegion(currentApplyRect,
-                        "LillyFramework_ApplyCurrentTabTooltip".Translate());
+                    else if (selectedTab?.ApplyContent != null)
+                    {
+                        try
+                        {
+                            selectedTab.ApplyContent(new EquipmentSettingsContext(
+                                host, host.Profile, selectedTargets, selectionTreeStates));
+                            host.WriteSettings();
+                            Messages.Message("LillyFramework_CustomTabApplyComplete".Translate(
+                                selectedTab.Label), MessageTypeDefOf.PositiveEvent, false);
+                        }
+                        catch (Exception exception)
+                        {
+                            Log.Warning("[Lilly Framework] Custom tab apply callback failed ("
+                                + selectedTab.Id + "): " + exception);
+                        }
+                    }
                 }
+                TooltipHandler.TipRegion(currentApplyRect,
+                    "LillyFramework_ApplyCurrentTabTooltip".Translate());
             }
-            else
+            else if (!supportsTabApply)
             {
                 Rect applyRect = new Rect(
                     right - legacyApplyWidth, applyRow.y, legacyApplyWidth, rowHeight);
