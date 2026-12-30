@@ -125,3 +125,10 @@ Bulk selection is scoped to the final visible item list. It does not silently se
 Check nested ThingCategoryDef paths and user-defined ParentKey hierarchies, multiple category memberships, parent navigation including descendants, expansion/collapse without selection loss, selected-descendant fallback after collapsing a parent, search's temporary ancestor expansion and restoration, independent state between two windows, two-column mode, long labels, empty results, uncategorized/missing items, large lists and independent column scrolling.
 
 A successful compile is not proof of in-game UI behavior. Record Release build, game load, UI interaction and save/load verification separately.
+
+
+## Large-list rendering performance
+
+- `Draw(..., showNavigationCounts: false)` disables per-frame selection totals in the mod and category navigation columns. Use this option for large datasets when live per-group counts are not required. This avoids rescanning every item for each visible navigation row during every GUI pass.
+- The item column already uses scroll-window virtualization and draws only rows intersecting the visible item viewport. Keep the input lists as stable Window fields and call `InvalidateDataCache()` only when those lists are actually rebuilt or mutated.
+- Avoid creating a copy of the full visible item list every GUI pass. Enumerate the cached visible list directly when a bulk operation is clicked.

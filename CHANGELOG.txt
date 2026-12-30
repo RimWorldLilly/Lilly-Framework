@@ -1,3 +1,7 @@
+v1.1.340
+- [성능] ModCategoryTreeDrawer에 showNavigationCounts 옵션을 추가. 대량 목록에서 모드/카테고리 열의 매 프레임 전체 품목 선택 수 재계산과 임시 그룹 목록 복사를 생략할 수 있음.
+- [문서] 대량 선택창의 표시 목록 캐시, 가상 스크롤 및 카운트 비활성화 사용 조건을 스킬 문서에 추가.
+
 v1.1.339
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

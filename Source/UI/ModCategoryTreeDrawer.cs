@@ -370,14 +370,15 @@ namespace Lilly.Framework.UI
             bool showMissingItems = true,
             string modColumnTitle = null,
             string categoryColumnTitle = null,
-            bool showStatusFilterButtons = false)
+            bool showStatusFilterButtons = false,
+            bool showNavigationCounts = true)
         {
             Draw(
                 rect, sourceItems, sourceCategories, selectedKeys, state, 0f,
                 searchText, isItemSelected, setItemSelected, drawItem,
                 itemRowHeight, drawItemHeader, showModColumn, showBulkActions,
                 showMissingItems, modColumnTitle, categoryColumnTitle,
-                showStatusFilterButtons);
+                showStatusFilterButtons, showNavigationCounts);
         }
 
         public static void Draw<TValue>(
@@ -398,7 +399,8 @@ namespace Lilly.Framework.UI
             bool showMissingItems = true,
             string modColumnTitle = null,
             string categoryColumnTitle = null,
-            bool showStatusFilterButtons = false)
+            bool showStatusFilterButtons = false,
+            bool showNavigationCounts = true)
         {
             if (state == null)
                 throw new ArgumentNullException(nameof(state));
@@ -588,7 +590,7 @@ namespace Lilly.Framework.UI
                 visibleItems, selectedKeys, state, isItemSelected, setItemSelected,
                 drawItem, itemRowHeight, drawItemHeader, showModColumn,
                 showBulkActions, modColumnTitle, categoryColumnTitle, showStatusFilterButtons,
-                itemGridMinCellWidth, !string.IsNullOrWhiteSpace(search));
+                itemGridMinCellWidth, !string.IsNullOrWhiteSpace(search), showNavigationCounts);
         }
 
         private static bool MatchesStatus<TValue>(
@@ -776,7 +778,8 @@ namespace Lilly.Framework.UI
             string categoryColumnTitle,
             bool showStatusFilterButtons,
             float itemGridMinCellWidth,
-            bool expandCategoriesForSearch)
+            bool expandCategoriesForSearch,
+            bool showNavigationCounts)
         {
             const float gap = 5f;
             bool showCategoryColumn = categoryRows.Any(row =>
@@ -800,7 +803,8 @@ namespace Lilly.Framework.UI
             Rect modRect = new Rect(x, rect.y, modWidth, rect.height);
             if (showModColumn)
             {
-                DrawModColumn(modRect, modGroups, state, selectedKeys, isItemSelected, modColumnTitle);
+                DrawModColumn(modRect, modGroups, state, selectedKeys, isItemSelected, modColumnTitle,
+                    showNavigationCounts);
                 x = modRect.xMax + gap;
             }
 
@@ -808,7 +812,7 @@ namespace Lilly.Framework.UI
             if (showCategoryColumn)
             {
                 DrawCategoryColumn(categoryRect, categoryRows, navigationItems, state, isItemSelected,
-                    selectedKeys, categoryColumnTitle, expandCategoriesForSearch);
+                    selectedKeys, categoryColumnTitle, expandCategoriesForSearch, showNavigationCounts);
                 x = categoryRect.xMax + gap;
             }
 
@@ -824,7 +828,8 @@ namespace Lilly.Framework.UI
             ModCategoryTreeState state,
             ISet<string> selectedKeys,
             Func<ModCategoryTreeItem<TValue>, bool> isItemSelected,
-            string title)
+            string title,
+            bool showNavigationCounts)
         {
             Widgets.DrawMenuSection(rect);
             Rect inner = rect.ContractedBy(4f);
@@ -839,7 +844,8 @@ namespace Lilly.Framework.UI
             DrawNavigationRow(new Rect(0f, 0f, viewRect.width, rowHeight),
                 "LillyFramework_FilterAll".Translate(), state.SelectedModKey == ModCategoryTreeState.AllModsKey,
                 () => { state.SelectedModKey = ModCategoryTreeState.AllModsKey; state.SelectedCategoryKey = ModCategoryTreeState.AllCategoriesKey; state.ItemScroll = Vector2.zero; },
-                groups.SelectMany(group => group.Value).ToList(), selectedKeys, isItemSelected);
+                showNavigationCounts ? groups.SelectMany(group => group.Value).ToList() : null,
+                selectedKeys, isItemSelected, showNavigationCounts);
             int first = Mathf.Max(0, Mathf.FloorToInt(state.ModScroll.y / rowHeight) - 1);
             int last = Mathf.Min(rowCount, Mathf.CeilToInt((state.ModScroll.y + listRect.height) / rowHeight) + 1);
             for (int i = Math.Max(1, first); i < last; i++)
@@ -849,7 +855,7 @@ namespace Lilly.Framework.UI
                 DrawNavigationRow(new Rect(0f, i * rowHeight, viewRect.width, rowHeight),
                     label, state.SelectedModKey == group.Key,
                     () => { state.SelectedModKey = group.Key; state.SelectedCategoryKey = ModCategoryTreeState.AllCategoriesKey; state.ItemScroll = Vector2.zero; },
-                    group.Value, selectedKeys, isItemSelected);
+                    group.Value, selectedKeys, isItemSelected, showNavigationCounts);
             }
             if (groups.Count == 0)
                 Widgets.Label(new Rect(4f, rowHeight + 2f, viewRect.width - 8f, 24f),
@@ -865,7 +871,8 @@ namespace Lilly.Framework.UI
             Func<ModCategoryTreeItem<TValue>, bool> isItemSelected,
             ISet<string> selectedKeys,
             string title,
-            bool expandForSearch)
+            bool expandForSearch,
+            bool showNavigationCounts)
         {
             Widgets.DrawMenuSection(rect);
             Rect inner = rect.ContractedBy(4f);
@@ -897,13 +904,15 @@ namespace Lilly.Framework.UI
             Rect viewRect = new Rect(0f, 0f, Mathf.Max(0f, listRect.width - 16f),
                 Mathf.Max(listRect.height, rowCount * rowHeight + 4f));
             Widgets.BeginScrollView(listRect, ref state.CategoryScroll, viewRect);
-            Dictionary<string, ModCategoryTreeItem<TValue>> itemsByKey = navigationItems
-                .GroupBy(item => item.Key, StringComparer.Ordinal)
-                .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+            Dictionary<string, ModCategoryTreeItem<TValue>> itemsByKey = showNavigationCounts
+                ? navigationItems.GroupBy(item => item.Key, StringComparer.Ordinal)
+                    .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal)
+                : null;
             DrawNavigationRow(new Rect(0f, 0f, viewRect.width, rowHeight),
                 "LillyFramework_FilterAll".Translate(), state.SelectedCategoryKey == ModCategoryTreeState.AllCategoriesKey,
                 () => { state.SelectedCategoryKey = ModCategoryTreeState.AllCategoriesKey; state.ItemScroll = Vector2.zero; },
-                navigationItems, selectedKeys, isItemSelected);
+                showNavigationCounts ? navigationItems : null, selectedKeys, isItemSelected,
+                showNavigationCounts);
             int first = Mathf.Max(0, Mathf.FloorToInt(state.CategoryScroll.y / rowHeight) - 1);
             int last = Mathf.Min(visibleRows.Count, Mathf.CeilToInt((state.CategoryScroll.y + listRect.height) / rowHeight) + 1);
             for (int i = first; i < last; i++)
@@ -913,16 +922,20 @@ namespace Lilly.Framework.UI
                 bool active = state.SelectedCategoryKey == row.Key;
                 if (active) Widgets.DrawHighlightSelected(itemRect);
                 else if (Mouse.IsOver(itemRect)) Widgets.DrawHighlight(itemRect);
-                int total = row.ItemKeys.Count;
-                int selected = 0;
-                foreach (string itemKey in row.ItemKeys)
+                string summary = row.Label;
+                if (showNavigationCounts)
                 {
-                    if (itemsByKey.TryGetValue(itemKey, out ModCategoryTreeItem<TValue> rowItem)
-                        && (isItemSelected != null
-                            ? isItemSelected(rowItem) : selectedKeys.Contains(rowItem.Key)))
-                        selected++;
+                    int total = row.ItemKeys.Count;
+                    int selected = 0;
+                    foreach (string itemKey in row.ItemKeys)
+                    {
+                        if (itemsByKey.TryGetValue(itemKey, out ModCategoryTreeItem<TValue> rowItem)
+                            && (isItemSelected != null
+                                ? isItemSelected(rowItem) : selectedKeys.Contains(rowItem.Key)))
+                            selected++;
+                    }
+                    summary += " (" + selected + "/" + total + ")";
                 }
-                string summary = row.Label + " (" + selected + "/" + total + ")";
                 float indent = Mathf.Min(row.Depth * 11f, viewRect.width * 0.35f);
                 Rect disclosureRect = new Rect(5f + indent, itemRect.y + 4f, 18f, 18f);
                 bool expanded = expandForSearch || !state.CollapsedCategoryKeys.Contains(row.Key);
@@ -1000,23 +1013,28 @@ namespace Lilly.Framework.UI
             Action onClick,
             List<ModCategoryTreeItem<TValue>> items,
             ISet<string> selectedKeys,
-            Func<ModCategoryTreeItem<TValue>, bool> isItemSelected)
+            Func<ModCategoryTreeItem<TValue>, bool> isItemSelected,
+            bool showNavigationCounts)
         {
             if (active) Widgets.DrawHighlightSelected(rect);
             else if (Mouse.IsOver(rect)) Widgets.DrawHighlight(rect);
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            int total = 0;
-            int selected = 0;
-            foreach (ModCategoryTreeItem<TValue> item in items)
+            string summary = label;
+            if (showNavigationCounts)
             {
-                if (item == null || !seen.Add(item.Key))
-                    continue;
-                total++;
-                if (isItemSelected != null
-                    ? isItemSelected(item) : selectedKeys.Contains(item.Key))
-                    selected++;
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                int total = 0;
+                int selected = 0;
+                foreach (ModCategoryTreeItem<TValue> item in items ?? new List<ModCategoryTreeItem<TValue>>())
+                {
+                    if (item == null || !seen.Add(item.Key))
+                        continue;
+                    total++;
+                    if (isItemSelected != null
+                        ? isItemSelected(item) : selectedKeys.Contains(item.Key))
+                        selected++;
+                }
+                summary += " (" + selected + "/" + total + ")";
             }
-            string summary = label + " (" + selected + "/" + total + ")";
             Widgets.Label(new Rect(rect.x + 4f, rect.y + 2f, rect.width - 8f, rect.height - 4f),
                 Text.ClampTextWithEllipsis(rect, summary));
             if (Widgets.ButtonInvisible(rect)) onClick?.Invoke();
