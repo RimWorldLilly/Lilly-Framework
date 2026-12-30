@@ -1,3 +1,7 @@
+Unreleased
+- [추가/UI API] ModCategoryTreeDrawer.Draw에 반응형 항목 타일 그리드 옵션 추가. 기본 행 목록 호출과 기존 API 호환 유지.
+- [문서] 타일 최소 폭, 항목 높이, 커스텀 아이콘 렌더러 사용 조건을 선택기 Skill에 문서화.
+
 v1.1.333
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

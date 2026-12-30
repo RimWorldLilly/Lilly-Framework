@@ -103,9 +103,10 @@ private void DrawCategoryPicker(Rect rect, IEnumerable<ThingDef> sourceDefs)
 `Draw` accepts the standard mod / category / item layout. Use `showModColumn: false` for a two-column category / item picker when mod navigation is not useful. The category column is omitted automatically when source items have no category memberships.
 
 Other useful parameters include:
+- `itemGridMinCellWidth`: when greater than zero, lays item cells out as a responsive tile grid. The drawer calculates the number of columns from the available item-column width and this minimum width. `itemRowHeight` becomes the tile height in this mode; use `drawItem` to render an icon tile and its own selection controls. A value of zero (the default) keeps the existing one-item-per-row layout.
 - `showBulkActions`: show or hide select-visible / clear-visible actions.
 - `showMissingItems`: keep saved items that no longer resolve in a separate Missing group.
-- `drawItem`: provide a custom row renderer, including checkbox layout, icon rows or domain-specific fields.
+- `drawItem`: provide a custom row/tile renderer, including checkbox layout, icon tiles or domain-specific fields.
 - `isItemSelected` and `setItemSelected`: bind selection to a host-owned model instead of the default key set.
 - `itemRowHeight` and `drawItemHeader`: control custom item-column layout.
 

@@ -370,7 +370,8 @@ namespace Lilly.Framework.UI
             bool showMissingItems = true,
             string modColumnTitle = null,
             string categoryColumnTitle = null,
-            bool showStatusFilterButtons = false)
+            bool showStatusFilterButtons = false,
+            float itemGridMinCellWidth = 0f)
         {
             if (state == null)
                 throw new ArgumentNullException(nameof(state));
@@ -560,7 +561,7 @@ namespace Lilly.Framework.UI
                 visibleItems, selectedKeys, state, isItemSelected, setItemSelected,
                 drawItem, itemRowHeight, drawItemHeader, showModColumn,
                 showBulkActions, modColumnTitle, categoryColumnTitle, showStatusFilterButtons,
-                !string.IsNullOrWhiteSpace(search));
+                itemGridMinCellWidth, !string.IsNullOrWhiteSpace(search));
         }
 
         private static bool MatchesStatus<TValue>(
@@ -747,6 +748,7 @@ namespace Lilly.Framework.UI
             string modColumnTitle,
             string categoryColumnTitle,
             bool showStatusFilterButtons,
+            float itemGridMinCellWidth,
             bool expandCategoriesForSearch)
         {
             const float gap = 5f;
@@ -786,7 +788,7 @@ namespace Lilly.Framework.UI
             Rect itemRect = new Rect(x, rect.y, Mathf.Max(0f, rect.xMax - x), rect.height);
             DrawItemColumn(itemRect, visibleItems, selectedKeys, state,
                 isItemSelected, setItemSelected, drawItem, itemRowHeight,
-                drawItemHeader, showBulkActions, showStatusFilterButtons);
+                drawItemHeader, showBulkActions, showStatusFilterButtons, itemGridMinCellWidth);
         }
 
         private static void DrawModColumn<TValue>(
@@ -1005,7 +1007,8 @@ namespace Lilly.Framework.UI
             float itemRowHeight,
             Action<Rect> drawItemHeader,
             bool showBulkActions,
-            bool showStatusFilterButtons)
+            bool showStatusFilterButtons,
+            float itemGridMinCellWidth)
         {
             Widgets.DrawMenuSection(rect);
             Rect inner = rect.ContractedBy(4f);
@@ -1048,40 +1051,66 @@ namespace Lilly.Framework.UI
                 Mathf.Max(0f, inner.yMax - y));
             float safeRowHeight = Mathf.Max(1f, itemRowHeight);
             int count = items.Count;
-            Rect viewRect = new Rect(0f, 0f, Mathf.Max(0f, listRect.width - 16f),
-                Mathf.Max(listRect.height, count * safeRowHeight + 8f));
+            bool useGrid = itemGridMinCellWidth > 0f;
+            const float tileGap = 5f;
+            float viewWidth = Mathf.Max(0f, listRect.width - 16f);
+            int columns = useGrid
+                ? Mathf.Max(1, Mathf.FloorToInt(
+                    (viewWidth + tileGap) / (Mathf.Max(1f, itemGridMinCellWidth) + tileGap)))
+                : 1;
+            float cellWidth = useGrid
+                ? Mathf.Max(0f, (viewWidth - (columns - 1) * tileGap) / columns)
+                : viewWidth;
+            float rowStride = safeRowHeight + (useGrid ? tileGap : 0f);
+            int rowCount = count == 0 ? 0 : Mathf.CeilToInt(count / (float)columns);
+            float contentHeight = rowCount > 0
+                ? rowCount * safeRowHeight + (rowCount - 1) * (useGrid ? tileGap : 0f)
+                : 0f;
+            Rect viewRect = new Rect(0f, 0f, viewWidth,
+                Mathf.Max(listRect.height, contentHeight + 8f));
             Widgets.BeginScrollView(listRect, ref state.ItemScroll, viewRect);
-            int first = Mathf.Max(0, Mathf.FloorToInt(state.ItemScroll.y / safeRowHeight) - 1);
-            int last = Mathf.Min(count, Mathf.CeilToInt((state.ItemScroll.y + listRect.height) / safeRowHeight) + 1);
-            for (int i = first; i < last; i++)
+            int firstRow = Mathf.Max(0, Mathf.FloorToInt(state.ItemScroll.y / rowStride));
+            int lastRow = Mathf.Min(rowCount,
+                Mathf.CeilToInt((state.ItemScroll.y + listRect.height) / rowStride) + 1);
+            for (int rowIndex = firstRow; rowIndex < lastRow; rowIndex++)
             {
-                ModCategoryTreeItem<TValue> item = items[i];
-                Rect row = new Rect(0f, i * safeRowHeight, viewRect.width, safeRowHeight - 1f);
-                bool active = isItemSelected != null
-                    ? isItemSelected(item) : selectedKeys.Contains(item.Key);
-                Action<bool> change = value =>
-                    SetItem(item, value, selectedKeys, isItemSelected, setItemSelected);
-                if (drawItem != null)
-                    drawItem(row, item, active, change);
-                else
+                int firstIndex = rowIndex * columns;
+                int lastIndex = Mathf.Min(count, firstIndex + columns);
+                for (int i = firstIndex; i < lastIndex; i++)
                 {
-                    bool next = active;
-                    const float checkboxSize = 24f;
-                    float checkboxY = row.y + Mathf.Max(0f, (row.height - checkboxSize) * 0.5f);
-                    Widgets.Checkbox(new Vector2(row.x + 4f, checkboxY), ref next);
-                    Rect labelRect = new Rect(
-                        row.x + checkboxSize + 8f, row.y + 2f,
-                        Mathf.Max(0f, row.width - checkboxSize - 16f), row.height - 4f);
-                    string label = item.Label
-                        + (item.IsMissing ? string.Empty : " [" + item.Key + "]");
-                    Widgets.Label(labelRect, Text.ClampTextWithEllipsis(labelRect, label));
-                    if (next != active) change(next);
-                }
+                    ModCategoryTreeItem<TValue> item = items[i];
+                    int column = i - firstIndex;
+                    Rect row = new Rect(
+                        column * (cellWidth + (useGrid ? tileGap : 0f)),
+                        rowIndex * rowStride,
+                        cellWidth,
+                        safeRowHeight - 1f);
+                    bool active = isItemSelected != null
+                        ? isItemSelected(item) : selectedKeys.Contains(item.Key);
+                    Action<bool> change = value =>
+                        SetItem(item, value, selectedKeys, isItemSelected, setItemSelected);
+                    if (drawItem != null)
+                        drawItem(row, item, active, change);
+                    else
+                    {
+                        bool next = active;
+                        const float checkboxSize = 24f;
+                        float checkboxY = row.y + Mathf.Max(0f, (row.height - checkboxSize) * 0.5f);
+                        Widgets.Checkbox(new Vector2(row.x + 4f, checkboxY), ref next);
+                        Rect labelRect = new Rect(
+                            row.x + checkboxSize + 8f, row.y + 2f,
+                            Mathf.Max(0f, row.width - checkboxSize - 16f), row.height - 4f);
+                        string label = item.Label
+                            + (item.IsMissing ? string.Empty : " [" + item.Key + "]");
+                        Widgets.Label(labelRect, Text.ClampTextWithEllipsis(labelRect, label));
+                        if (next != active) change(next);
+                    }
 
-                string tooltip = item.Label + "\n" + item.Key + "\n" + item.ModLabel;
-                if (item.CategoryKeys.Count > 0)
-                    tooltip += "\n" + string.Join("\n", item.CategoryKeys);
-                TooltipHandler.TipRegion(row, tooltip);
+                    string tooltip = item.Label + "\n" + item.Key + "\n" + item.ModLabel;
+                    if (item.CategoryKeys.Count > 0)
+                        tooltip += "\n" + string.Join("\n", item.CategoryKeys);
+                    TooltipHandler.TipRegion(row, tooltip);
+                }
             }
             if (count == 0)
                 Widgets.Label(new Rect(4f, 4f, viewRect.width - 8f, 24f),
