@@ -46,7 +46,7 @@ namespace Lilly.Framework.UI
         {
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(0f, 0f, rect.width, 30f),
-                title.NullOrEmpty() ? "LillyFramework_LabelEditorTitle".Translate() : title);
+                title.NullOrEmpty() ? "LillyFramework_LabelEditorTitle".Translate().ToString() : title);
             Text.Font = GameFont.Small;
 
             Widgets.Label(new Rect(0f, 34f, 88f, 24f),
