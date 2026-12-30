@@ -207,4 +207,14 @@
   <LillyFramework_LabelEditorInvalid>비어 있지 않고 목록에서 중복되지 않는 이름과 올바른 RGB 색상값을 입력하세요.</LillyFramework_LabelEditorInvalid>
   <LillyFramework_LabelEditorTooltip>라벨 이름과 배경색을 편집합니다.</LillyFramework_LabelEditorTooltip>
   <LillyFramework_LabelColorInvalid>RGB 16진수 6자리를 입력하세요.</LillyFramework_LabelColorInvalid>
+  <LillyFramework_ColorPickerTitle>색상 선택</LillyFramework_ColorPickerTitle>
+  <LillyFramework_ColorPickerWheel>원반 선택</LillyFramework_ColorPickerWheel>
+  <LillyFramework_ColorPickerPalette>프리셋</LillyFramework_ColorPickerPalette>
+  <LillyFramework_ColorPickerBrightness>밝기</LillyFramework_ColorPickerBrightness>
+  <LillyFramework_ColorPickerHex>RGB 색상:</LillyFramework_ColorPickerHex>
+  <LillyFramework_ColorPickerRandom>무작위</LillyFramework_ColorPickerRandom>
+  <LillyFramework_ColorPickerCancel>취소</LillyFramework_ColorPickerCancel>
+  <LillyFramework_ColorPickerApply>적용</LillyFramework_ColorPickerApply>
+  <LillyFramework_ColorPickerInvalid>RGB 16진수 6자리를 입력하세요.</LillyFramework_ColorPickerInvalid>
+  <LillyFramework_LabelEditorChooseColor>색상 선택</LillyFramework_LabelEditorChooseColor>
 </LanguageData>

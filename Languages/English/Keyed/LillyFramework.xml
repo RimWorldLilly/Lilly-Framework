@@ -207,4 +207,14 @@
   <LillyFramework_LabelEditorInvalid>Enter a non-empty name that is unique in this list and a valid RGB color.</LillyFramework_LabelEditorInvalid>
   <LillyFramework_LabelEditorTooltip>Edit the label name and background color.</LillyFramework_LabelEditorTooltip>
   <LillyFramework_LabelColorInvalid>Enter exactly six hexadecimal RGB digits.</LillyFramework_LabelColorInvalid>
+  <LillyFramework_ColorPickerTitle>Choose color</LillyFramework_ColorPickerTitle>
+  <LillyFramework_ColorPickerWheel>Color wheel</LillyFramework_ColorPickerWheel>
+  <LillyFramework_ColorPickerPalette>Presets</LillyFramework_ColorPickerPalette>
+  <LillyFramework_ColorPickerBrightness>Brightness</LillyFramework_ColorPickerBrightness>
+  <LillyFramework_ColorPickerHex>RGB hex:</LillyFramework_ColorPickerHex>
+  <LillyFramework_ColorPickerRandom>Random</LillyFramework_ColorPickerRandom>
+  <LillyFramework_ColorPickerCancel>Cancel</LillyFramework_ColorPickerCancel>
+  <LillyFramework_ColorPickerApply>Apply</LillyFramework_ColorPickerApply>
+  <LillyFramework_ColorPickerInvalid>Enter exactly six hexadecimal RGB digits.</LillyFramework_ColorPickerInvalid>
+  <LillyFramework_LabelEditorChooseColor>Choose color</LillyFramework_LabelEditorChooseColor>
 </LanguageData>

@@ -6,7 +6,7 @@
 
 Lilly Framework provides reusable equipment and apparel settings UI and application code for RimWorld 1.7 mods.
 
-It also provides a shared editor for consumer-owned category, group, and tag labels. `FrameworkLabelEditorWindow` edits the name and optional background color while the consumer callback owns duplicate-name validation and persistence. `FrameworkLabelWidgets.DrawLabel` automatically selects a black or white foreground from background luminance. See the [label editing API skill](Skills/label-editing/SKILL.md).
+It also provides a shared editor for consumer-owned category, group, and tag labels. `FrameworkLabelEditorWindow` and `FrameworkColorPickerWindow` use RimWorld's native circular HSV color wheel, brightness control, preset palette, and RGB hex input. The consumer callback owns duplicate-name validation and persistence. `FrameworkLabelWidgets.DrawLabel` automatically selects a black or white foreground from background luminance. See the [label editing API skill](Skills/label-editing/SKILL.md).
 
 ## Features
 
@@ -715,7 +715,7 @@ In-game menu buttons use a 280 px minimum column that automatically expands to f
 - Tags use stable IDs independent of their editable names.
 - One target can have multiple tags, and one tag can be assigned to many targets in a batch.
 - Tag names are checked for case-insensitive duplicates. Colors are stored as six-digit RGB hex values.
-- Shared tag manager and multi-target selector windows, a color palette, and compact one-line tag chips are available.
+- Shared tag manager and multi-target selector windows, a color picker with RimWorld's native circular HSV wheel and brightness control, a preset palette and RGB hex input, and compact one-line tag chips are available.
 - Tag filtering supports Any (at least one selected tag) and All (every selected tag). An empty filter matches all targets.
 - Removing a definition can also remove its target associations through the shared assignment API. Unknown tag IDs are not silently pruned during normalization.
 

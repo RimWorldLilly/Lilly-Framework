@@ -7,7 +7,8 @@ namespace Lilly.Framework.UI
 {
     /// <summary>
     /// Shared name and background-color editor. The consumer owns the object,
-    /// duplicate-name rules, and persistence.
+    /// duplicate-name rules, and persistence. Color selection opens the shared
+    /// HSV wheel picker.
     /// </summary>
     public sealed class FrameworkLabelEditorWindow : Window
     {
@@ -70,41 +71,30 @@ namespace Lilly.Framework.UI
 
             Widgets.Label(new Rect(54f, 93f, 72f, 26f),
                 "LillyFramework_LabelEditorHex".Translate());
-            colorDraft = Widgets.TextField(new Rect(130f, 93f, 112f, 26f), colorDraft);
-            if (Widgets.ButtonText(new Rect(249f, 93f, 76f, 26f),
+            colorDraft = Widgets.TextField(new Rect(130f, 93f, 105f, 26f), colorDraft);
+
+            if (Widgets.ButtonText(
+                new Rect(242f, 93f, 100f, 26f),
+                "LillyFramework_LabelEditorChooseColor".Translate()))
+            {
+                string initialColor = FrameworkLabelColorUtility.TryNormalizeHex(
+                    colorDraft, out string normalizedColor)
+                    ? normalizedColor
+                    : FrameworkLabelColorUtility.DefaultColorHex;
+                Find.WindowStack.Add(new FrameworkColorPickerWindow(
+                    initialColor,
+                    selectedColor => colorDraft = selectedColor));
+            }
+
+            if (Widgets.ButtonText(
+                new Rect(242f, 125f, 78f, 26f),
                 "LillyFramework_LabelEditorRandom".Translate()))
                 colorDraft = FrameworkLabelColorUtility.GetRandomHex();
-            if (Widgets.ButtonText(new Rect(330f, 93f, 82f, 26f),
+
+            if (Widgets.ButtonText(
+                new Rect(326f, 125f, 86f, 26f),
                 "LillyFramework_LabelEditorReset".Translate()))
                 colorDraft = string.Empty;
-
-            Widgets.Label(new Rect(0f, 126f, rect.width, 20f),
-                "LillyFramework_LabelEditorBackground".Translate());
-
-            const int columns = 8;
-            const float cellWidth = 50f;
-            const float cellHeight = 26f;
-            const float gap = 4f;
-            for (int i = 0; i < FrameworkLabelColorUtility.Palette.Count; i++)
-            {
-                int column = i % columns;
-                int row = i / columns;
-                string hex = FrameworkLabelColorUtility.Palette[i];
-                Rect swatch = new Rect(column * (cellWidth + gap),
-                    150f + row * (cellHeight + gap), cellWidth, cellHeight);
-                Color background = FrameworkLabelColorUtility.GetBackgroundColor(hex);
-                Widgets.DrawBoxSolid(swatch, background);
-                if (string.Equals(hex, colorDraft, StringComparison.OrdinalIgnoreCase))
-                    Widgets.DrawBox(swatch, 2);
-
-                Color previous = GUI.color;
-                GUI.color = FrameworkLabelColorUtility.GetForegroundColor(background);
-                Widgets.Label(swatch, "Aa");
-                GUI.color = previous;
-
-                if (Widgets.ButtonInvisible(swatch))
-                    colorDraft = hex;
-            }
 
             Event current = Event.current;
             bool enterPressed = current.type == EventType.KeyDown

@@ -303,6 +303,6 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 ## 소비 모드 소유 라벨 편집 API
 
 - `Source/Tags/FrameworkLabelColorUtility.cs`: 공통 RGB 색상 검증, 팔레트 및 자동 전경색 대비 계산.
-- `Source/UI/FrameworkLabelEditorWindow.cs`: 라벨 이름·배경색 편집 창. 중복 이름 검사와 저장은 소비 모드 콜백이 소유.
+- `Source/UI/FrameworkLabelEditorWindow.cs`: 라벨 이름·배경색 편집 창. 공통 HSV 색상 선택창을 열며 중복 이름 검사와 저장은 소비 모드 콜백이 소유.\n- `Source/UI/FrameworkColorPickerWindow.cs`: RimWorld 기본 HSV 원반 휠과 밝기 조절, 프리셋 팔레트 및 RGB HEX 입력을 제공하는 독립 재사용 창.
 - `Source/UI/FrameworkLabelWidgets.cs`: 배경색과 자동 대비 글자색을 사용하는 라벨 렌더러.
 - 사용법과 호출 예제는 `Skills/label-editing/SKILL.md`를 참조.

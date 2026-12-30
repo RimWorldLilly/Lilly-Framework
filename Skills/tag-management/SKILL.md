@@ -90,7 +90,7 @@ Find.WindowStack.Add(new FrameworkTagSelectionWindow(
     "Manage mod tags"));
 ```
 
-The selector displays a per-tag assignment count. A mixed selection is not treated as fully checked; clicking it assigns the tag to every supplied target. The manager handles create, rename, delete, color selection and ordering. Deleting a tag through the manager also removes its saved assignments when the assignment collection is supplied.
+The selector displays a per-tag assignment count. A mixed selection is not treated as fully checked; clicking it assigns the tag to every supplied target. The manager handles create, rename, delete, color selection and ordering. Tag colors use `FrameworkTagColorPickerWindow`, a compatibility wrapper around `FrameworkColorPickerWindow`. The shared picker provides RimWorld's native circular HSV wheel, brightness adjustment, a preset palette, and RGB hex entry. The callback is invoked only after Apply. Deleting a tag through the manager also removes its saved assignments when the assignment collection is supplied.
 
 Render compact colored labels in a consumer-owned row:
 
@@ -132,4 +132,4 @@ An empty selected-tag collection matches all targets. `Any` requires at least on
 
 ## Shared editable labels
 
-For categories, groups, and other consumer-owned labels that need both a rename action and optional background color, use the generic API in [Label editing](../label-editing/SKILL.md). It provides `FrameworkLabelEditorWindow`, `FrameworkLabelWidgets`, and `FrameworkLabelColorUtility`. Existing tag color APIs remain available.
+For categories, groups, and other consumer-owned labels that need both a rename action and optional background color, use the generic API in [Label editing](../label-editing/SKILL.md). It provides `FrameworkLabelEditorWindow`, `FrameworkColorPickerWindow`, `FrameworkLabelWidgets`, and `FrameworkLabelColorUtility`. Existing `FrameworkTagColorPickerWindow` callers remain supported and use the same HSV picker.

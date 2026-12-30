@@ -4,7 +4,7 @@ This API provides a reusable editor and renderer for labels owned by consumer mo
 
 ## Public API
 
-- `FrameworkLabelEditorWindow`: edits a label's name and optional RGB background color. Constructor: `FrameworkLabelEditorWindow(string title, string initialName, string initialBackgroundColorHex, Func<string, string, bool> onApply)`.
+- `FrameworkLabelEditorWindow`: edits a label's name and optional RGB background color. Its color button opens the shared HSV picker. Constructor: `FrameworkLabelEditorWindow(string title, string initialName, string initialBackgroundColorHex, Func<string, string, bool> onApply)`.\n- `FrameworkColorPickerWindow`: reusable color-selection window with RimWorld's native circular HSV wheel, brightness slider, preset palette, and RGB hex input. Its callback receives normalized six-digit RGB hex only after Apply. Constructors accept an initial hex color and callback, with an overload for a consumer-provided `IReadOnlyList<string>` preset palette.
 - `FrameworkLabelColorUtility`: validates and normalizes six-digit RGB hex, provides a shared palette and random palette selection, and calculates readable foreground contrast.
 - `FrameworkLabelWidgets.DrawLabel(Rect rect, string label, string backgroundColorHex)`: draws the normal RimWorld label style when the color is empty, otherwise draws a solid colored background and automatically selects black or white foreground text.
 
@@ -31,6 +31,20 @@ Find.WindowStack.Add(new FrameworkLabelEditorWindow(
 
 FrameworkLabelWidgets.DrawLabel(labelRect, category.Name, category.LabelColorHex);
 ~~~
+
+Open the color picker directly when a consumer needs color selection outside the label editor:
+
+```csharp
+Find.WindowStack.Add(new FrameworkColorPickerWindow(
+    currentColorHex,
+    selectedColorHex =>
+    {
+        settings.LabelColorHex = selectedColorHex;
+        settings.Write();
+    }));
+```
+
+The picker supports wheel dragging, brightness adjustment, preset selection, and direct RGB hex entry. Closing or cancelling it does not invoke the callback.
 
 ## Ownership and validation
 
