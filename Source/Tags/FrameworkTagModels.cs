@@ -228,7 +228,8 @@ namespace Lilly.Framework.Tags
             if (currentIndex < 0 || Tags[currentIndex].IsSystem)
                 return false;
 
-            int boundedIndex = Math.Max(0, Math.Min(Tags.Count - 1, targetIndex));
+            int minimumIndex = Tags.Any(item => item.IsSystem) ? 1 : 0;
+            int boundedIndex = Math.Max(minimumIndex, Math.Min(Tags.Count - 1, targetIndex));
             if (currentIndex == boundedIndex)
                 return false;
 

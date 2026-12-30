@@ -128,6 +128,28 @@ Find.WindowStack.Add(new FrameworkTagManagerWindow(
 
 The original selector and manager constructors remain available. Without the optional folder model, the existing tag UI remains unchanged.
 
+
+Use the management helpers when tags and folders must stay synchronised:
+
+```csharp
+// Assign to a tag and its default folder.
+FrameworkTagManagementUtility.SetAssigned(
+    selectedPackageIds, tag.Id, true,
+    settings.Tags, settings.TagAssignments, settings.TagFolders);
+
+// Move every selected target into a chosen folder.
+// This also assigns the parent tag if a target does not have it yet.
+settings.TagFolders.SetFolder(
+    selectedPackageIds, settings.Tags, settings.TagAssignments,
+    tag.Id, folder.Id);
+
+// Remove a tag definition and all associated data together.
+FrameworkTagManagementUtility.RemoveTag(
+    settings.Tags, settings.TagAssignments, settings.TagFolders, tag.Id);
+```
+
+Do not call `FrameworkTagLibrary.Remove` directly when folder data is in use; use the coordinated removal helper above or remove the assignment and folder records yourself.
+
 ## Grouping, tag search and state counts
 
 `FrameworkTagGrouping.GroupByTags` builds ordered tag groups from any consumer target type. A target with multiple tags appears in each matching group, as in Organizer's tag grouping mode. The optional untagged group contains targets with no assignments.

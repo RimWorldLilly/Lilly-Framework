@@ -170,7 +170,7 @@ namespace Lilly.Framework.UI
                 NotifyChanged();
 
             x = downRect.xMax + 3f;
-            if (folderAssignments != null)
+            if (folderAssignments != null && assignments != null)
             {
                 Rect folderRect = new Rect(x, rect.y + 7f, folderWidth, 26f);
                 if (Widgets.ButtonText(folderRect, "F"))
