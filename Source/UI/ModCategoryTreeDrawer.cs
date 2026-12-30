@@ -373,33 +373,6 @@ namespace Lilly.Framework.UI
             bool showStatusFilterButtons = false)
         {
             Draw(
-                rect, sourceItems, sourceCategories, selectedKeys, state,
-                searchText, isItemSelected, setItemSelected, drawItem,
-                itemRowHeight, drawItemHeader, showModColumn, showBulkActions,
-                showMissingItems, modColumnTitle, categoryColumnTitle,
-                0f, showStatusFilterButtons);
-        }
-
-        public static void Draw<TValue>(
-            Rect rect,
-            IEnumerable<ModCategoryTreeItem<TValue>> sourceItems,
-            IEnumerable<ModCategoryTreeNode> sourceCategories,
-            ISet<string> selectedKeys,
-            ModCategoryTreeState state,
-            string searchText = null,
-            Func<ModCategoryTreeItem<TValue>, bool> isItemSelected = null,
-            Action<ModCategoryTreeItem<TValue>, bool> setItemSelected = null,
-            Action<Rect, ModCategoryTreeItem<TValue>, bool, Action<bool>> drawItem = null,
-            float itemRowHeight = 25f,
-            Action<Rect> drawItemHeader = null,
-            bool showModColumn = true,
-            bool showBulkActions = true,
-            bool showMissingItems = true,
-            string modColumnTitle = null,
-            string categoryColumnTitle = null,
-            bool showStatusFilterButtons = false)
-        {
-            Draw(
                 rect, sourceItems, sourceCategories, selectedKeys, state, 0f,
                 searchText, isItemSelected, setItemSelected, drawItem,
                 itemRowHeight, drawItemHeader, showModColumn, showBulkActions,
