@@ -48,5 +48,5 @@
     "runtime": "not-run",
     "lastChecked": "2026-12-30"
   },
-  "notes": "Framework 1.1.321 Release build and Organizer 0.2.54 Release build passed before the per-mod card label editor change. The Organizer source additionally uses FrameworkLabelEditorWindow and FrameworkLabelWidgets for mod-card display name/background editing; the updated Organizer Release build is pending. In-game UI behavior has not been runtime-tested."
+  "notes": "Framework 1.1.321 Release build and Organizer 0.2.56 Release build passed. Organizer uses FrameworkLabelEditorWindow and FrameworkLabelWidgets for category, tag, and per-mod card display-name/background editing. In-game rendering and editing have not been runtime-tested."
 }
