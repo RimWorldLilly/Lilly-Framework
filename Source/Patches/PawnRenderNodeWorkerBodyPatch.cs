@@ -8,9 +8,14 @@ namespace Lilly.Framework.Patches
     [HarmonyPatch(typeof(PawnRenderNodeWorker_Body), nameof(PawnRenderNodeWorker_Body.CanDrawNow))]
     internal static class PawnRenderNodeWorkerBodyPatch
     {
-        private static void Postfix(PawnDrawParms parms, ref bool __result)
+        private static void Postfix(
+            PawnRenderNode node,
+            PawnDrawParms parms,
+            ref bool __result)
         {
-            if (!__result)
+            // Apparel body workers inherit PawnRenderNodeWorker_Body. The policy is
+            // intended to hide only the pawn's base-body node, never worn apparel.
+            if (!__result || node is PawnRenderNode_Apparel)
                 return;
 
             Pawn pawn = parms.pawn;
