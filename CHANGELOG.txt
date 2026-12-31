@@ -1,3 +1,6 @@
+v1.1.344
+- [수정/렌더링] PawnRenderNodeWorker_Body 기반 몸체 숨김 정책에서 PawnRenderNode_Apparel을 제외해 착용 의상 렌더링을 보존.
+
 v1.1.343
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
