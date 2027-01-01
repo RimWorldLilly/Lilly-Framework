@@ -178,6 +178,8 @@
   <LillyFramework_ModSettingsCategory>Lilly Framework</LillyFramework_ModSettingsCategory>
   <LillyFramework_CheckboxBeforeLabel>체크박스를 이름 왼쪽에 표시</LillyFramework_CheckboxBeforeLabel>
   <LillyFramework_CheckboxBeforeLabelTooltip>Widgets.CheckboxLabeled를 사용하는 UI 전체에 적용합니다. 끄면 바닐라 체크박스 배치로 돌아갑니다.</LillyFramework_CheckboxBeforeLabelTooltip>
+  <LillyFramework_EnableCustomHeadAttachedApparelLayers>커스텀 *_Overhead / *_EyeCover 레이어를 머리 레이어로 처리</LillyFramework_EnableCustomHeadAttachedApparelLayers>
+  <LillyFramework_EnableCustomHeadAttachedApparelLayersTooltip>DefName이 _Overhead 또는 _EyeCover로 끝나는 커스텀 ApparelLayerDef를 바닐라 Overhead 및 EyeCover처럼 처리합니다. 의류 렌더 노드가 다시 만들어질 때 적용되며, 이미 착용한 의류는 렌더 노드를 갱신해야 변경이 보일 수 있습니다.</LillyFramework_EnableCustomHeadAttachedApparelLayersTooltip>
   <LillyFramework_TagManagerTitle>태그 관리</LillyFramework_TagManagerTitle>
   <LillyFramework_TagSelectionTitle>태그 지정</LillyFramework_TagSelectionTitle>
   <LillyFramework_TagTargetCount>선택 대상: {0}개</LillyFramework_TagTargetCount>

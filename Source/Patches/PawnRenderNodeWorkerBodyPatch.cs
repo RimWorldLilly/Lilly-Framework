@@ -1,4 +1,5 @@
 using HarmonyLib;
+using Lilly.Framework.Application;
 using Lilly.Framework.Defs;
 using RimWorld;
 using Verse;
@@ -35,7 +36,7 @@ namespace Lilly.Framework.Patches
 
                 foreach (ApparelLayerDef layer in def.apparel.layers)
                 {
-                    if (layer != ApparelLayerDefOf.Overhead && layer != ApparelLayerDefOf.EyeCover)
+                    if (!EquipmentApparelLayerUtility.IsHeadAttachedLayer(layer))
                     {
                         __result = false;
                         return;

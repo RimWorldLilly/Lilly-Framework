@@ -8,12 +8,17 @@ namespace Lilly.Framework
     {
         // Missing values in older or newly created settings files default to enabled.
         internal bool CheckboxBeforeLabel = true;
+        internal bool EnableCustomHeadAttachedApparelLayers = true;
 
         public override void ExposeData()
         {
             Scribe_Values.Look(
                 ref CheckboxBeforeLabel,
                 "checkboxBeforeLabel",
+                true);
+            Scribe_Values.Look(
+                ref EnableCustomHeadAttachedApparelLayers,
+                "enableCustomHeadAttachedApparelLayers",
                 true);
         }
     }
@@ -29,6 +34,10 @@ namespace Lilly.Framework
         /// </summary>
         internal static bool CheckboxBeforeLabel =>
             settings == null || settings.CheckboxBeforeLabel;
+
+        /// <summary>Controls custom *_Overhead / *_EyeCover rendering redirection.</summary>
+        internal static bool CustomHeadAttachedApparelLayersEnabled =>
+            settings == null || settings.EnableCustomHeadAttachedApparelLayers;
 
         public LillyFrameworkMod(ModContentPack content) : base(content)
         {
@@ -51,6 +60,10 @@ namespace Lilly.Framework
                 "LillyFramework_CheckboxBeforeLabel".Translate(),
                 ref settings.CheckboxBeforeLabel,
                 "LillyFramework_CheckboxBeforeLabelTooltip".Translate());
+            listing.CheckboxLabeled(
+                "LillyFramework_EnableCustomHeadAttachedApparelLayers".Translate(),
+                ref settings.EnableCustomHeadAttachedApparelLayers,
+                "LillyFramework_EnableCustomHeadAttachedApparelLayersTooltip".Translate());
             listing.End();
 
             if (GUI.changed)

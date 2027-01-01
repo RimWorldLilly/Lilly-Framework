@@ -16,6 +16,7 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 레시피 제작대의 원본 유지 / 추가 / 교체 / 사용 안 함.
 - 무기 근접·원거리 속성.
 - 선택적 커스텀 ApparelLayerDef 등록 및 Def별 drawOrder.
+- DefName이 _Overhead / _EyeCover로 끝나는 커스텀 레이어를 바닐라처럼 머리 렌더 노드에 연결하는 공통 패치, Mod Options 토글 및 EquipmentApparelLayerUtility 공개 API.
 - 공통 선택 목록마다 전체 / 활성화됨 / 비활성화됨 상태 필터를 제공합니다. Stats와 RecipeWorktables는 항목 제목 오른쪽에 전체 / 체크됨 / 체크 안 됨 필터를 표시합니다. 모드 적용 방식과 검색·필터는 고정 폭의 한 줄 도구 그룹으로 구성하고, 검색 입력이 줄 전체를 차지하지 않도록 합니다. 공개 ModCategoryTreeDrawer는 모드 / 카테고리 / 항목 열을 렌더링하고 각 열이 독립 세로 스크롤을 사용합니다. 부모 카테고리 선택 시 모든 하위 항목을 표시하며, 누락된 저장 항목도 기본 보기에서 보존·표시합니다.
 - 공통 대상 선택기의 모드·카테고리·항목 3열 탐색, 부분 선택 표시 및 가상화된 의류 타일 그리드. 상단 전체 선택·해제는 검색·모드·카테고리 필터와 관계없이 모든 대상을 처리하고, 그룹과 개별 타일은 해당 범위만 바꿉니다. 적용 대상 선택/해제는 GameComponent를 통해 세이브별로 저장되어 창을 다시 열어도 유지됩니다. 저장 이후 새로 추가된 Def는 기본 전체 선택으로 포함하고, 이미 알고 있던 해제 항목은 해제 상태를 유지합니다.
 - 현재 탭 복사 / 현재 탭 붙여넣기 / 현재 탭 저장 / 현재 탭 불러오기, 프리셋 지정, 적용 버튼은 하단 도구 모음에 배치합니다. 가용 너비가 충분하면 한 줄로 정렬하고, 좁은 창에서만 두 줄 레이아웃을 사용합니다. Modify 호스트가 지원하는 경우 적용 취소 버튼은 원본 런타임 Def 스냅샷으로 되돌리며 프로필·프리셋 편집값은 유지합니다. 이 취소는 현재 실행 세션에서 원본 스냅샷을 보유한 대상에만 적용됩니다. 일괄 적용 탭 선택은 개별 탭 상단 버튼이 아니라 탭을 우클릭했을 때 열리는 체크박스 목록에서 관리합니다. 모든 공통 설정은 현재 탭 저장·불러오기로 보존하므로 ThingCategory, Trade Tags, Apparel Tags, Body Parts, Stuff Categories, Apparel Layers, Stats, Crafting Materials 안에 별도의 목록 저장·불러오기 UI를 중복 표시하지 않습니다. 기존 목록 템플릿 저장 데이터와 관련 API는 호환성을 위해 유지하지만 공통 탭 화면에서는 개별 조작을 노출하지 않습니다. 탭 템플릿과 대상 선택은 세이브별 저장소를 사용하고, 활성 게임 데이터는 GameComponent를 통해 해당 .rws 세이브에 저장합니다. 기존 ModSettings 템플릿은 세이브 최초 접근 시 한 번 가져옵니다. 현재 탭 불러오기 메뉴에는 현재 모드의 저장 항목과 다른 모드의 저장 항목을 함께 표시합니다. 다른 모드 항목에 마우스를 올리면 해당 PackageId가 저장한 같은 탭의 템플릿 하위 메뉴가 펼쳐집니다. 모드 이름과 PackageId를 함께 표시하며, 현재 탭의 값만 가져옵니다.
@@ -744,3 +745,8 @@ TargetPicker 후보 목록을 별도로 제공하는 호스트는 `IEquipmentSet
 `Lilly.Framework.UI.ModOptionsMenuEntryRegistry`는 게임 설정의 바닐라 **모드 옵션** 버튼 바로 아래에 소비 모드의 추가 진입 버튼을 등록합니다. 바닐라 버튼 및 원래 동작은 유지됩니다. 항목의 표시 순서, 표시/활성 조건, 툴팁, 중복 등록 방지 및 클릭 예외 격리를 Framework가 처리합니다.
 
 API 사용법과 검증 기준은 [Mod Options menu entries Skill](Skills/mod-options-menu-entries/SKILL.md)을 참고하세요.
+
+
+## 커스텀 머리 부착 의류 레이어
+
+커스텀 `ApparelLayerDef`의 DefName이 `_Overhead` 또는 `_EyeCover`로 끝나면 Framework가 바닐라 Overhead / EyeCover처럼 폰 머리 렌더 노드에 연결합니다. 기능은 Framework Mod Options에서 켜고 끌 수 있으며, 바닐라 레이어 동작은 항상 유지됩니다. 소비 모드 코드에서 레이어 유형을 판별할 때는 `Lilly.Framework.Application.EquipmentApparelLayerUtility.IsHeadAttachedLayer(layer)`를 사용합니다. 레이어 Def와 의상에 연결하는 작업은 소비 모드가 계속 소유합니다. 자세한 내용은 [머리 부착 의류 레이어 API 스킬](Skills/head-attached-apparel-layers/SKILL.md)을 참고하세요.

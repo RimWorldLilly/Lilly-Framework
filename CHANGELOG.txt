@@ -1,3 +1,8 @@
+v1.1.345
+- [추가/의류 렌더링] DefName이 _Overhead 또는 _EyeCover로 끝나는 커스텀 ApparelLayerDef를 바닐라 머리 부착 레이어처럼 처리하는 RimWorld 1.7 렌더 노드 패치 추가. 바닐라 Overhead/EyeCover 동작은 항상 유지.
+- [설정/API] Mod Options에서 커스텀 머리 부착 레이어 처리를 켜고 끌 수 있으며, EquipmentApparelLayerUtility.IsHeadAttachedLayer 공개 판별 API 제공.
+- [문서] 소비 모드용 접미사 규칙, 옵션 및 API 사용 조건을 스킬 문서에 기록.
+
 v1.1.344
 - [수정/렌더링] PawnRenderNodeWorker_Body 기반 몸체 숨김 정책에서 PawnRenderNode_Apparel을 제외해 착용 의상 렌더링을 보존.
 

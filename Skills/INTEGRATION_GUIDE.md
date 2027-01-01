@@ -34,6 +34,7 @@
 | 새 생산 Bill 반복 기본값 | BillDefaultsService |
 | Storyteller 편집·등록 | Lilly.Framework.Storytellers |\n| 바닐라 설정의 Mod Options 버튼 아래 추가 항목 | ModOptionsMenuEntryRegistry |
 | 장비·의류 공통 편집 UI | EquipmentSettingsHostBase 또는 EquipmentSettingsPresetHostBase |
+| 커스텀 *_Overhead / *_EyeCover 머리 부착 레이어 | EquipmentApparelLayerUtility.IsHeadAttachedLayer(ApparelLayerDef) |
 | 개별 프리셋 파일 저장 | PresetStorageUtility |
 | 호스트 설정 전체 백업 | EquipmentSettingsBackupManager |
 

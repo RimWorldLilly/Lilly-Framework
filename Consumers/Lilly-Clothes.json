@@ -297,12 +297,24 @@
         "Source/Settings/LillyClothesFrameworkPresetMigration.cs"
       ],
       "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.Application.EquipmentApparelLayerUtility",
+      "members": [
+        "IsHeadAttachedLayer(ApparelLayerDef)"
+      ],
+      "usage": "바닐라 Overhead/EyeCover와 DefName이 _Overhead/_EyeCover로 끝나는 커스텀 레이어를 공통 판별해 악세사리 분류 및 기본 몸체 표시 정책에 사용합니다.",
+      "callSiteFiles": [
+        "Source/LillyClothesFrameworkSettingsHost.cs",
+        "Source/Patches/PawnRenderNodeWorkerBodyPatch.cs"
+      ],
+      "required": true
     }
   ],
   "verification": {
     "build": "not-run",
     "runtime": "not-run",
-    "lastChecked": "2026-12-27"
+    "lastChecked": "2027-01-01"
   },
-  "notes": "main 브랜치의 Source/LillyClothes.csproj가 Lilly.Framework.dll을 참조하고 About/About.xml이 Lilly.Framework를 필수 의존성으로 선언합니다. API 호출 파일은 등록 당시 소스에서 확인했습니다. 이 등록 작업에서는 소비 모드 빌드와 RimWorld 런타임 테스트를 실행하지 않았으므로 Framework 버전 검증값은 비워 두었습니다."
+  "notes": "main 브랜치의 Source/LillyClothes.csproj가 Lilly.Framework.dll을 참조하고 About/About.xml이 Lilly.Framework를 필수 의존성으로 선언합니다. API 호출 파일은 등록 당시 소스에서 확인했습니다. 이 등록 작업에서는 소비 모드 빌드와 RimWorld 런타임 테스트를 실행하지 않았으므로 Framework 버전 검증값은 비워 두었습니다. 새 공통 렌더링 API EquipmentApparelLayerUtility.IsHeadAttachedLayer를 소비 모드의 악세사리 분류와 기본 몸체 표시 정책에서 사용합니다. 소스 연결만 반영했으며 소비 모드 빌드 및 게임 내 검증은 실행하지 않았습니다."
 }

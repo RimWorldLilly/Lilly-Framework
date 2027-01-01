@@ -24,6 +24,7 @@
 | 게임 중 메뉴에 소비 모드 버튼 등록 및 메뉴 확장/스크롤 사용 | [In-game menu buttons](in-game-menu-buttons/SKILL.md) | InGameMenuButton, InGameMenuButtonRegistry |\n| 바닐라 설정의 모드 옵션 버튼 아래 소비 모드 진입 항목 등록 | [Mod Options menu entries](mod-options-menu-entries/SKILL.md) | ModOptionsMenuEntry, ModOptionsMenuEntryRegistry |
 | 태그 정의·대상별 연결·관리/선택 UI·색상 칩·AND/OR 필터 | [Tag management](tag-management/SKILL.md) | FrameworkTagLibrary, FrameworkTagAssignments, FrameworkTagFolderAssignments, FrameworkTagManagementUtility, FrameworkTagGrouping, FrameworkTagStatistics, FrameworkTagManagerWindow, FrameworkTagSelectionWindow, FrameworkTagFolderManagerWindow, FrameworkTagFolderSelectionWindow, FrameworkTagWidgets, FrameworkTagFilter |
 | 소비 모드 자체 카테고리·그룹·태그의 이름/배경색 편집 | [Label editing](label-editing/SKILL.md) | FrameworkLabelEditorWindow, FrameworkColorPickerWindow, FrameworkLabelWidgets, FrameworkLabelColorUtility |
+| 커스텀 *_Overhead / *_EyeCover 레이어의 머리 렌더 노드 연결 | [Head-attached apparel layers](head-attached-apparel-layers/SKILL.md) | EquipmentApparelLayerUtility.IsHeadAttachedLayer(ApparelLayerDef) |
 | 공통 장비/의류 설정 창, 목록별 전체/활성/비활성 필터, Modify/Clone 호스트 | [Equipment settings host](equipment-settings-host/SKILL.md) | IEquipmentSettingsHost, EquipmentDefCloneService |
 | 대상 Def가 없는 탭·전역 프리셋 저장, 전체 설정 백업, 대상별 프리셋 | [Preset storage](preset-storage/SKILL.md) | PresetStorageUtility, EquipmentSettingsBackupManager, EquipmentPresetLibrary |
 

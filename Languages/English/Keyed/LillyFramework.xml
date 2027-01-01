@@ -178,6 +178,8 @@
   <LillyFramework_ModSettingsCategory>Lilly Framework</LillyFramework_ModSettingsCategory>
   <LillyFramework_CheckboxBeforeLabel>Place checkbox before label</LillyFramework_CheckboxBeforeLabel>
   <LillyFramework_CheckboxBeforeLabelTooltip>Applies to all UI using Widgets.CheckboxLabeled. Turn it off to restore the vanilla checkbox layout.</LillyFramework_CheckboxBeforeLabelTooltip>
+  <LillyFramework_EnableCustomHeadAttachedApparelLayers>Enable custom *_Overhead / *_EyeCover head layers</LillyFramework_EnableCustomHeadAttachedApparelLayers>
+  <LillyFramework_EnableCustomHeadAttachedApparelLayersTooltip>Treat custom ApparelLayerDefs ending in _Overhead or _EyeCover like vanilla Overhead and EyeCover. Changes apply when apparel render nodes are rebuilt; already-worn apparel may need its render nodes refreshed.</LillyFramework_EnableCustomHeadAttachedApparelLayersTooltip>
   <LillyFramework_TagManagerTitle>Tag Manager</LillyFramework_TagManagerTitle>
   <LillyFramework_TagSelectionTitle>Assign tags</LillyFramework_TagSelectionTitle>
   <LillyFramework_TagTargetCount>Targets selected: {0}</LillyFramework_TagTargetCount>

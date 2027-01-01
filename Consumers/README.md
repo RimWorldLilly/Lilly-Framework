@@ -8,14 +8,14 @@
 
 | 모드 | PackageId | 실제 사용 API |
 |---|---|---|
-| [Lilly-Clothes](https://github.com/RimWorldLilly/Lilly-Clothes) | `Lilly.Clothes` | EquipmentSettingsPresetHostBase, EquipmentSettingsWindow, EquipmentPresetLibrary 및 프로필·템플릿 모델, EquipmentSettingsApplier |
+| [Lilly-Clothes](https://github.com/RimWorldLilly/Lilly-Clothes) | `Lilly.Clothes` | EquipmentSettingsPresetHostBase, EquipmentSettingsWindow, EquipmentPresetLibrary 및 프로필·템플릿 모델, EquipmentSettingsApplier, EquipmentApparelLayerUtility |
 | [Lilly-Random-Apparel](https://github.com/RimWorldLilly/Lilly-Random-Apparel) | `Lilly.RandomApparel` | EquipmentSettingsPresetHostBase, 창 생명주기·작업대·TargetPicker 확장 인터페이스, 사용자 정의 탭, EquipmentPresetLibrary 및 스탯·작업대 모델 |
 | [Lilly Mod Manager](https://github.com/RimWorldLilly/Lilly-Mod-Manager) | `Lilly.ModManager` | MainMenuButtonRegistry |
 | [Lilly Pawn Editor](https://github.com/RimWorldLilly/Pawn-Editor-Forked) | `Lilly.PawnEditor` | MainMenuButtonRegistry (in progress) |
 | [Colony Manager Redux](https://github.com/RimWorldLilly/colony-manager-redux) | `Lilly.ColonyManagerRedux` | ModCategoryTreeDrawer, ModCategoryTreeFactory, ModCategoryTreeState, DefIdentity, DefSelectionUtility |
 | [Lilly Mod Options Organizer](https://github.com/RimWorldLilly/Lilly-Mod-Options-Organizer) | `Lilly.ModOptionsOrganizer` | FrameworkLabelEditorWindow, FrameworkLabelWidgets |
 
-표의 활성 소비자들은 프로젝트에서 `Lilly.Framework.dll`을 참조하고 `About/About.xml`에서 `Lilly.Framework`를 필수 의존성으로 선언합니다. Lilly Mod Manager는 main에 병합된 상태로 타이틀 메뉴 버튼 등록 API를 사용합니다. Lilly Pawn Editor는 별도 타이틀 메뉴 렌더러를 제거하고 동일한 등록 API의 활성 소비 모드로 통합했습니다. 두 모드의 버튼은 같은 기본 옵션 목록에서 정렬됩니다. 세부 API 멤버와 호출 소스 경로는 각각의 JSON 파일을 확인합니다. Colony Manager Redux는 생산 예약 리소스와 개별 작업 재료 예약 선택창에서 Framework의 모드 / 계층 카테고리 / 항목 탐색기를 사용합니다. Lilly Mod Options Organizer는 카테고리 E 편집창에서 FrameworkLabelEditorWindow를 호출하고 카테고리 라벨 표시에 FrameworkLabelWidgets.DrawLabel을 사용합니다.
+표의 활성 소비자들은 프로젝트에서 `Lilly.Framework.dll`을 참조하고 `About/About.xml`에서 `Lilly.Framework`를 필수 의존성으로 선언합니다. Lilly Mod Manager는 main에 병합된 상태로 타이틀 메뉴 버튼 등록 API를 사용합니다. Lilly Pawn Editor는 별도 타이틀 메뉴 렌더러를 제거하고 동일한 등록 API의 활성 소비 모드로 통합했습니다. 두 모드의 버튼은 같은 기본 옵션 목록에서 정렬됩니다. 세부 API 멤버와 호출 소스 경로는 각각의 JSON 파일을 확인합니다. Colony Manager Redux는 생산 예약 리소스와 개별 작업 재료 예약 선택창에서 Framework의 모드 / 계층 카테고리 / 항목 탐색기를 사용합니다. 커스텀 _Overhead / _EyeCover 전역 렌더링 규칙은 Framework 자체 렌더 패치이므로 소비 모드가 Harmony 패치를 중복 구현할 필요가 없으며, 직접 분류 코드를 공개 유틸리티로 호출할 때 API 사용 목록에 등록합니다. Lilly Mod Options Organizer는 카테고리 E 편집창에서 FrameworkLabelEditorWindow를 호출하고 카테고리 라벨 표시에 FrameworkLabelWidgets.DrawLabel을 사용합니다.
 
 이 점검에서는 `Lilly-Bill-Presets`, `Lilly-Equipment-Def-Preset-Creator`, `Lilly-Custom-Storyteller`, `Lilly-Multi-Storyteller`, `Lilly-Apparel-Layer-Manager`, 수송·포장 관련 저장소 등도 확인했습니다. 현재 확인한 프로젝트 파일과 소스에서는 직접 Framework API 참조를 확인하지 못해 등록하지 않았습니다. 이후 Framework 참조가 추가되면 즉시 별도 JSON을 등록해야 합니다.
 
