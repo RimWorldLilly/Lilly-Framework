@@ -1,3 +1,6 @@
+v1.1.350
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 v1.1.347
 
 - [정리/의류 렌더링] 커스텀 머리 부착 레이어의 Harmony Transpiler와 Framework 전용 설정 UI를 제거하고 실제 렌더링 소유권을 Lilly Apparel Layer Manager로 이전.
