@@ -95,7 +95,8 @@ namespace Lilly.Framework.Application
             return true;
         }
 
-        private static bool IsValidDefName(string value)
+        /// <summary>Validates a generated ApparelLayerDef name using RimWorld-safe ASCII characters.</summary>
+        public static bool IsValidDefName(string value)
         {
             if (string.IsNullOrWhiteSpace(value))
                 return false;

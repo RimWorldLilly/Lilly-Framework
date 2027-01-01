@@ -8,7 +8,9 @@ namespace Lilly.Framework
     {
         // Missing values in older or newly created settings files default to enabled.
         internal bool CheckboxBeforeLabel = true;
-        internal bool EnableCustomHeadAttachedApparelLayers = true;
+
+        // Legacy Scribe field retained so older settings files load without discarding this value.
+        // Head-attached rendering is now owned by Lilly Apparel Layer Manager.
 
         public override void ExposeData()
         {
@@ -16,10 +18,8 @@ namespace Lilly.Framework
                 ref CheckboxBeforeLabel,
                 "checkboxBeforeLabel",
                 true);
-            Scribe_Values.Look(
-                ref EnableCustomHeadAttachedApparelLayers,
-                "enableCustomHeadAttachedApparelLayers",
-                true);
+            // The legacy enableCustomHeadAttachedApparelLayers key is intentionally no longer read.
+            // The Manager owns the runtime setting and preserves its own settings independently.
         }
     }
 
@@ -34,10 +34,6 @@ namespace Lilly.Framework
         /// </summary>
         internal static bool CheckboxBeforeLabel =>
             settings == null || settings.CheckboxBeforeLabel;
-
-        /// <summary>Controls custom *_Overhead / *_EyeCover rendering redirection.</summary>
-        internal static bool CustomHeadAttachedApparelLayersEnabled =>
-            settings == null || settings.EnableCustomHeadAttachedApparelLayers;
 
         public LillyFrameworkMod(ModContentPack content) : base(content)
         {
@@ -60,10 +56,6 @@ namespace Lilly.Framework
                 "LillyFramework_CheckboxBeforeLabel".Translate(),
                 ref settings.CheckboxBeforeLabel,
                 "LillyFramework_CheckboxBeforeLabelTooltip".Translate());
-            listing.CheckboxLabeled(
-                "LillyFramework_EnableCustomHeadAttachedApparelLayers".Translate(),
-                ref settings.EnableCustomHeadAttachedApparelLayers,
-                "LillyFramework_EnableCustomHeadAttachedApparelLayersTooltip".Translate());
             listing.End();
 
             if (GUI.changed)

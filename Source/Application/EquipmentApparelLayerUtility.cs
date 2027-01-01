@@ -1,40 +1,49 @@
 using System;
+using System.Reflection;
+using HarmonyLib;
 using RimWorld;
 using Verse;
 
 namespace Lilly.Framework.Application
 {
     /// <summary>
-    /// Classifies vanilla and convention-based apparel layers that attach to a pawn's head render node.
+    /// Legacy compatibility classifier. Runtime head-node assignment and configurable
+    /// patterns are owned by Lilly Apparel Layer Manager.
     /// </summary>
     public static class EquipmentApparelLayerUtility
     {
+        private const string ManagerUtilityTypeName =
+            "Lilly.ApparelLayerManager.ApparelLayerRenderUtility";
+
         /// <summary>
-        /// Returns true for vanilla Overhead/EyeCover layers and custom layers whose DefName
-        /// ends with "_Overhead" or "_EyeCover". This classification is independent of the
-        /// Framework rendering toggle so consumer mods can use it for stable UI/domain rules.
+        /// Compatibility API retained for existing Framework consumers.
+        /// When the Manager is loaded, classification is delegated to its public API.
+        /// Without the Manager, the historical vanilla/suffix convention remains as fallback.
+        /// New integrations should use ApparelLayerRenderUtility from Lilly Apparel Layer Manager.
         /// </summary>
         public static bool IsHeadAttachedLayer(ApparelLayerDef layer)
         {
             if (layer == null)
                 return false;
 
-            return IsVanillaHeadAttachedLayer(layer)
-                || IsCustomHeadAttachedLayerName(layer.defName);
-        }
+            Type managerType = AccessTools.TypeByName(ManagerUtilityTypeName);
+            MethodInfo managerMethod = managerType == null
+                ? null
+                : AccessTools.Method(managerType, "IsHeadAttachedLayer", new[] { typeof(ApparelLayerDef) });
+            if (managerMethod != null)
+            {
+                try
+                {
+                    return (bool)managerMethod.Invoke(null, new object[] { layer });
+                }
+                catch (Exception)
+                {
+                    // Preserve the historical fallback if an optional Manager API cannot be invoked.
+                }
+            }
 
-        /// <summary>
-        /// Runtime predicate used by the Framework render patch. Vanilla behavior is always
-        /// preserved; custom suffix handling follows the user-facing Framework setting.
-        /// </summary>
-        internal static bool IsHeadAttachedLayerForRendering(ApparelLayerDef layer)
-        {
-            if (layer == null)
-                return false;
-
             return IsVanillaHeadAttachedLayer(layer)
-                || (LillyFrameworkMod.CustomHeadAttachedApparelLayersEnabled
-                    && IsCustomHeadAttachedLayerName(layer.defName));
+                || IsLegacyCustomHeadAttachedLayerName(layer.defName);
         }
 
         private static bool IsVanillaHeadAttachedLayer(ApparelLayerDef layer)
@@ -43,7 +52,7 @@ namespace Lilly.Framework.Application
                 || layer == ApparelLayerDefOf.EyeCover;
         }
 
-        private static bool IsCustomHeadAttachedLayerName(string defName)
+        private static bool IsLegacyCustomHeadAttachedLayerName(string defName)
         {
             return !string.IsNullOrEmpty(defName)
                 && (defName.EndsWith("_Overhead", StringComparison.OrdinalIgnoreCase)
