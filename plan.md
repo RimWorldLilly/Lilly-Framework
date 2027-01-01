@@ -60,7 +60,7 @@
 | REQ-28 | 독립 창용 범용 계층 카테고리 선택 UI | 모드/카테고리/항목 탐색을 임의 창과 탭에서 재사용하고, 창별 접힘 상태·검색 조상 경로·2열 모드를 제공 | [~] |
 | REQ-29 | 타이틀 메뉴 버튼 레이아웃 및 확장 API | 버튼 열 확장, 바닐라·등록 버튼 공통 45px 최소 높이 및 0.85배 배율, 라벨 줄바꿈 높이 반영, 바닐라 기본 7px 간격, 아래쪽 확장 및 세로 스크롤 제공 | [~] |
 | REQ-30 | 게임 중 메뉴 버튼 등록 및 레이아웃 확장 API | 긴 등록 라벨에 맞춰 메뉴 열 자동 확장, 오른쪽 기준점 유지, 바닐라·등록 버튼 공통 45px 최소 높이 및 0.85배 배율, 7px 간격, 목록 높이 확장과 세로 스크롤 | [~] |
-| REQ-31 | Framework 체크박스 위치 설정 | `Widgets.CheckboxLabeled`의 체크박스를 라벨 왼쪽에 배치하는 모드 옵션 제공, 기본값 켜짐, 설정 저장 및 끄면 바닐라 배치 복원 | [~] |
+| REQ-31 | Framework 체크박스 위치 설정 | `Widgets.CheckboxLabeled`의 체크박스를 라벨 왼쪽에 배치하는 모드 옵션 제공, 기본값 켜짐, 설정 저장 및 끄면 바닐라 배치 복원 | [~] |\n| REQ-32 | 모드 변경으로 제거된 의류 레이어 Def 참조 방어 | 로드 중 착용 의류의 null ApparelLayerDef 참조 제거, null 레이어 목록 복구, 비정상 ApparelProperties의 안전 정렬 및 Def별 경고 제한 | [~] |
 
 ## 3. 초기 구현 산출물
 
@@ -198,7 +198,7 @@
 | TEST-35 | Collapsible category tree UI | 부모·자식 접기/펼치기, 부모 접힘 중 후손 선택 유지, 숨겨진 자식 선택 상태에서 부모 접을 때 활성 필터 부모로 이동, 다른 형제 가지를 자손으로 오인하지 않음, 검색 중 매칭 조상 자동 표시, 검색 해제 후 접힘 상태 복원, 창별 접힘 상태 격리, 접기 후 스크롤 범위 | 접힘은 표시 행만 변경하고 선택 데이터는 보존하며 검색/다중 창 상태가 서로 간섭하지 않음 | [~] Release CI 성공; 실제 RimWorld UI 검증 대기 |
 | TEST-36 | Main menu button layout and API | 기본 버튼 열 너비/정렬, 바닐라·등록 버튼 공통 45px 최소 높이 및 0.85배 배율, 라벨 줄바꿈 높이, 동일 7px 간격, 등록 버튼 액션·툴팁·표시/활성 조건·Order·중복 ID 교체·Unregister, 스크롤 및 타 모드 조합 | 기본/등록 버튼의 높이와 간격이 일치하고 버튼 열·공식 링크 열 정렬, 클릭 및 스크롤이 정상 | [~] Release CI 통과; 실제 RimWorld UI 테스트 대기 |
 | TEST-37 | CheckboxLabeled layout setting | 첫 실행 기본 켜짐, 모드 옵션에서 즉시 전환, 재시작 후 설정 유지, 꺼짐 시 바닐라 배치, disabled/texture/paintable/placeCheckboxNearText 및 클릭 영역 | [~] Release CI 대기; 게임 내 UI 검증 대기 |
-| TEST-38 | In-game menu button dimensions and responsive width | 여러 소비 모드의 짧은/긴 등록 라벨, 자동 열 너비 확장, 화면 너비 상한, 오른쪽 기준점 유지, 모든 등록 버튼 동일한 45px×0.85 높이, 동일 7px 간격, 상향/하향 확장 및 스크롤, 타 모드 옵션 병합 | 등록 버튼 높이와 간격이 문구 길이와 무관하게 일치하고 긴 라벨이 메뉴 영역 안에 표시되며 화면 경계·스크롤·클릭이 정상 | [~] Release CI 대기; 실제 RimWorld UI 검증 대기 |
+| TEST-38 | In-game menu button dimensions and responsive width | 여러 소비 모드의 짧은/긴 등록 라벨, 자동 열 너비 확장, 화면 너비 상한, 오른쪽 기준점 유지, 모든 등록 버튼 동일한 45px×0.85 높이, 동일 7px 간격, 상향/하향 확장 및 스크롤, 타 모드 옵션 병합 | 등록 버튼 높이와 간격이 문구 길이와 무관하게 일치하고 긴 라벨이 메뉴 영역 안에 표시되며 화면 경계·스크롤·클릭이 정상 | [~] Release CI 대기; 실제 RimWorld UI 검증 대기 |\n| TEST-39 | Removed ApparelLayerDef cross-reference during load | Worn apparel layer list contains a null item, all layers resolve to null, layer list is null, ApparelProperties is missing, Apparel item/ThingDef is null, two or more apparel sort, and no missing reference; confirm warning deduplication and valid custom priority handling | Invalid references are removed or safely bypassed without a comparator exception; valid apparel ordering remains unchanged | [~] Release CI pending; in-game save-load verification pending |
 | TEST-33 | Common list navigation and active-state filters | 각 공통 목록에서 All/Enabled/Disabled 전환, 모드 필터, 카테고리 계층(ThingCategoryDef / StatCategoryDef), 항목 체크, 제작 재료 수량, 태그 카테고리 병합, 누락 저장 항목 보존, TargetPicker 필터를 확인 | 목록별 필터 상태가 서로 독립적이고 보기 필터가 프로필 값에 영향을 주지 않으며, 선택·수량 편집 및 누락값 보존이 정상 | [~] GitHub Actions Release 빌드 성공(0 warning / 0 error); 실제 RimWorld UI·세이브 검증 대기 |
 ### 탭별 독립 적용 검증 (2026-12-27)
 
@@ -275,3 +275,10 @@
 - 활성화된 경로는 vanilla의 disabled, 텍스처, `ToggleInvisibleDraggable`, `paintable`, `placeCheckboxNearText` 동작을 보존한다.
 - 구현: `Source/Settings/LillyFrameworkMod.cs`, `Source/Patches/CheckboxLabeledPatch.cs`.
 - [ ] Release CI 빌드 및 DLL 갱신 확인. [ ] 실제 RimWorld 모드 옵션·다양한 모드 UI 상호작용 확인.
+
+
+## Removed ApparelLayerDef reference safety
+
+RimWorld's vanilla worn-apparel comparer directly reads `a.def.apparel.LastLayer.drawOrder`. A mod update, removal, or renamed Def can leave a null entry in `ApparelProperties.layers`, causing a save-load exception during `ResolveAllCrossReferences`. The Framework Prefix removes unresolved null entries before the vanilla comparer runs. If the apparel object or its `ApparelProperties` is malformed beyond repair, it skips the vanilla comparer and uses a null-safe stable sort. The Def is never recreated and no other mod's DefDatabase entries are overwritten.
+
+Required verification: Release build, save-load with a removed ApparelLayerDef reference, empty/null layer collections, and valid custom draw-order overrides. In-game verification remains separate from compilation.

@@ -318,3 +318,11 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - `Source/UI/FrameworkLabelEditorWindow.cs`: 라벨 이름·배경색 편집 창. 공통 HSV 색상 선택창을 열며 중복 이름 검사와 저장은 소비 모드 콜백이 소유.\n- `Source/UI/FrameworkColorPickerWindow.cs`: RimWorld 기본 HSV 원반 휠과 밝기 조절, 프리셋 팔레트 및 RGB HEX 입력을 제공하는 독립 재사용 창.
 - `Source/UI/FrameworkLabelWidgets.cs`: 배경색과 자동 대비 글자색을 사용하는 라벨 렌더러.
 - 사용법과 호출 예제는 `Skills/label-editing/SKILL.md`를 참조.
+
+
+## 모드 변경으로 제거된 Def 참조 방어
+
+- 다른 모드의 업데이트·비활성화·삭제로 기존 `ApparelLayerDef` 참조가 해석되지 않으면, `ThingDef.apparel.layers` 안에 `null`이 남을 수 있다. Def 참조가 항상 존재한다고 가정하지 않는다.
+- `PawnApparelTrackerSortLayerOrderPatch`의 Prefix는 착용 의류를 정렬하기 전에 각 의류의 레이어 목록을 검사하고, 해석되지 않은 null 항목만 제거한다. null 목록은 빈 목록으로 복구한다. 남은 레이어가 없을 때는 RimWorld의 `LastLayer` 기본값(Belt)을 그대로 사용한다.
+- `ThingDef.apparel` 또는 착용 의류/ThingDef 자체가 비정상이라 바닐라 비교자를 안전하게 실행할 수 없으면 null-safe 정렬로 바닐라 메서드를 우회한다. Postfix와 모든 우선순위 조회도 `LastLayer` 직접 접근 대신 마지막 유효 레이어를 확인한다.
+- 경고는 문제가 된 Def별로 제한한다. 삭제된 Def를 가짜로 재생성하거나 다른 모드의 DefDatabase를 수정하지 않는다. 이 복구는 현재 런타임 ThingDef의 손상된 참조만 정리하며, 원본 모드가 복구되면 Def 참조는 다음 게임 시작에서 다시 해석된다.
