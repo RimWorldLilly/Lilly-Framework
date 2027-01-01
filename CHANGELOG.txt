@@ -1,3 +1,6 @@
+v1.1.354
+- [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
+
 Unreleased
 - [안전/의류 정렬] 모드 변경으로 제거된 ApparelLayerDef 참조와 비정상 ApparelProperties로 세이브 로드 중 바닐라 정렬이 실패하지 않도록 사전 정리 및 null-safe 정렬 추가.
 - [문서/검증] 누락 Def 참조 처리 규칙과 세이브 로드 회귀 검증 항목 추가.
