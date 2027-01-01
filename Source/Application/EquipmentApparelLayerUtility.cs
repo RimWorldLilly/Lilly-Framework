@@ -14,6 +14,8 @@ namespace Lilly.Framework.Application
     {
         private const string ManagerUtilityTypeName =
             "Lilly.ApparelLayerManager.ApparelLayerRenderUtility";
+        private static Func<ApparelLayerDef, bool> managerClassifier;
+        private static bool managerClassifierResolved;
 
         /// <summary>
         /// Compatibility API retained for existing Framework consumers.
@@ -26,15 +28,12 @@ namespace Lilly.Framework.Application
             if (layer == null)
                 return false;
 
-            Type managerType = AccessTools.TypeByName(ManagerUtilityTypeName);
-            MethodInfo managerMethod = managerType == null
-                ? null
-                : AccessTools.Method(managerType, "IsHeadAttachedLayer", new[] { typeof(ApparelLayerDef) });
-            if (managerMethod != null)
+            EnsureManagerClassifier();
+            if (managerClassifier != null)
             {
                 try
                 {
-                    return (bool)managerMethod.Invoke(null, new object[] { layer });
+                    return managerClassifier(layer);
                 }
                 catch (Exception)
                 {
@@ -44,6 +43,29 @@ namespace Lilly.Framework.Application
 
             return IsVanillaHeadAttachedLayer(layer)
                 || IsLegacyCustomHeadAttachedLayerName(layer.defName);
+        }
+
+        private static void EnsureManagerClassifier()
+        {
+            if (managerClassifierResolved)
+                return;
+
+            managerClassifierResolved = true;
+            try
+            {
+                Type managerType = AccessTools.TypeByName(ManagerUtilityTypeName);
+                MethodInfo managerMethod = managerType == null
+                    ? null
+                    : AccessTools.Method(managerType, "IsHeadAttachedLayer", new[] { typeof(ApparelLayerDef) });
+                if (managerMethod != null)
+                    managerClassifier = (Func<ApparelLayerDef, bool>)managerMethod.CreateDelegate(
+                        typeof(Func<ApparelLayerDef, bool>));
+            }
+            catch (Exception)
+            {
+                // The Manager remains optional to Framework-only installations.
+                managerClassifier = null;
+            }
         }
 
         private static bool IsVanillaHeadAttachedLayer(ApparelLayerDef layer)
