@@ -9,8 +9,8 @@ namespace Lilly.Framework
         // Missing values in older or newly created settings files default to enabled.
         internal bool CheckboxBeforeLabel = true;
 
-        // Legacy Scribe field retained so older settings files load without discarding this value.
-        // Head-attached rendering is now owned by Lilly Apparel Layer Manager.
+        // Retained only to round-trip the old settings XML key. It no longer controls rendering.
+        internal bool LegacyEnableCustomHeadAttachedApparelLayers = true;
 
         public override void ExposeData()
         {
@@ -18,8 +18,10 @@ namespace Lilly.Framework
                 ref CheckboxBeforeLabel,
                 "checkboxBeforeLabel",
                 true);
-            // The legacy enableCustomHeadAttachedApparelLayers key is intentionally no longer read.
-            // The Manager owns the runtime setting and preserves its own settings independently.
+            Scribe_Values.Look(
+                ref LegacyEnableCustomHeadAttachedApparelLayers,
+                "enableCustomHeadAttachedApparelLayers",
+                true);
         }
     }
 

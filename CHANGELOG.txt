@@ -1,3 +1,11 @@
+v1.1.347
+
+- [정리/의류 렌더링] 커스텀 머리 부착 레이어의 Harmony Transpiler와 Framework 전용 설정 UI를 제거하고 실제 렌더링 소유권을 Lilly Apparel Layer Manager로 이전.
+- [호환/API] EquipmentApparelLayerUtility는 기존 호출 호환용 래퍼로 유지하고 Manager가 로드되면 공개 판별 API로 위임. 구 설정 키는 inert 값으로 유지.
+- [공통화] EquipmentApparelLayerManager에 커스텀 ApparelLayerDef DefName 검증 API 공개. Framework의 기본 몸체 숨김 및 공통 레이어 등록 기능은 유지.
+
+----------------------------------------
+
 v1.1.348
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 

@@ -64,6 +64,9 @@
 | Source/UI/EquipmentPresetLibraryWindow.cs | 프리셋 분류, CRUD, 기본값, 대상 할당 및 전체 백업 UI |
 | Source/Application/EquipmentDefSnapshotManager.cs | Modify 방식의 원본 Def 런타임 스냅샷/복원 |
 | Source/Application/EquipmentApparelLayerManager.cs | 커스텀 ApparelLayerDef 생성·갱신 |
+- 머리 부착 렌더링은 Lilly Apparel Layer Manager 전용이다. 신규 소비 코드는 `Lilly.ApparelLayerManager.ApparelLayerRenderUtility`를 참조하며 Framework의 `EquipmentApparelLayerUtility`는 레거시 호환 래퍼로만 취급한다.
+- `EquipmentApparelLayerManager`는 커스텀 ApparelLayerDef 등록을 중앙화한다. 소비 모드는 자체 저장 설정을 Framework의 `EquipmentCustomApparelLayer` 모델로 변환해 `RegisterAll`을 호출할 수 있고, DefName 검증은 공개 `IsValidDefName`을 사용한다.
+- Framework의 `PawnRenderNodeWorkerBodyPatch`는 별도 기능인 `EquipmentApparelAppearanceExtension.HideBaseBodyWhenWorn`만 처리한다. 이를 머리 렌더링 패치와 혼동하거나 제거하지 않는다.
 | Source/Defs/EquipmentStatFactorsExtension.cs | 장비 StatFactor DefModExtension |
 | Source/Defs/EquipmentApparelLayerDrawOrderExtension.cs | ThingDef별 ApparelLayer drawOrder 오버라이드 |
 | Source/Defs/EquipmentApparelAppearanceExtension.cs | 해당 의상 착용 시 기본 몸체 표시 정책 |
