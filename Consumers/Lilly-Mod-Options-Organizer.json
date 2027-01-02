@@ -6,7 +6,7 @@
   "status": "active",
   "framework": {
     "packageId": "Lilly.Framework",
-    "lastVerifiedVersion": "1.1.354"
+    "lastVerifiedVersion": "1.1.363"
   },
   "apis": [
     {
@@ -59,9 +59,9 @@
     }
   ],
   "verification": {
-    "build": "not-run",
+    "build": "passed",
     "runtime": "not-run",
     "lastChecked": "2027-01-02"
   },
-  "notes": "Organizer source now registers each loaded mod's settings window with FavoriteShortcutRegistry and shares the Framework favorite state with Organizer stars and the Favorites view. The consumer was checked against Framework 1.1.354 API signatures. The updated Organizer source build and in-game behavior have not yet been verified."
+  "notes": "Organizer registers each loaded mod's settings window with FavoriteShortcutRegistry. Existing OrganizerModEntry.Favorite values seed registration defaults for migration, while explicit Framework favorite choices remain authoritative and are shared with Organizer stars and the Favorites view. Release compilation passed against Lilly Framework 1.1.363; in-game runtime behavior has not yet been verified."
 }
