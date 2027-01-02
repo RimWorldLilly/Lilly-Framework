@@ -292,7 +292,7 @@ Required verification: Release build, save-load with a removed ApparelLayerDef r
 - 사용자 선택값은 Scribe_Collections의 Value 목록에 저장한다. 중복과 빈 ID는 PostLoadInit에서 정규화하고, 현재 로드되지 않은 소비 모드의 ID는 제거하지 않는다.
 - 같은 ID 재등록은 액션·라벨·순서·표시/활성 정책을 갱신한다. 최신 기본값은 갱신하되 저장된 명시적 사용자 선택이 우선한다.
 - 동적 InGameMenuButtonRegistry 열 너비와 즐겨찾기 패널 폭을 함께 계산해 부모 메뉴 폭을 예약한다. 여유 너비가 부족하면 패널을 숨겨 메뉴 항목과 링크 열을 덮지 않는다.
-- [ ] Release CI 빌드 및 DLL 갱신 확인.
+- [x] GitHub Actions Release 빌드 및 DLL 갱신 확인: run `53248988813`, source commit `e9f874bf18ed48fa02161fc21d2045f27eb1f2e0`, build commit `078b0484d0b2da2f16052c760c02c69ae82758c1`, About version `1.1.363`. .NET SDK 10 / RimWorld 1.7 references, 0 warnings, 0 errors, `Assemblies/Lilly.Framework.dll` committed.
 - [ ] 게임 내 검증: 기본값 true / false, 전체 false에서 첫 항목 선택, 체크 해제/복원, 재시작 후 저장.
 - [ ] 게임 내 검증: 같은 ID 재등록 및 기본값 변경, 미로드 소비 모드 ID 보존, Unregister 후 재등록.
 - [ ] 게임 내 검증: 긴 메뉴 버튼에 따른 옵션 열 확장과 패널 폭 동기화, 협소 화면, vanilla Save/Options/종료 및 링크 클릭.
