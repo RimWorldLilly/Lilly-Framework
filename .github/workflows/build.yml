@@ -50,6 +50,9 @@ jobs:
             if ([string]::IsNullOrWhiteSpace($dllCommit)) { Write-Host "No committed build history for $dllPath"; $shouldBuild = $true; break }
             git merge-base --is-ancestor $sourceCommit $dllCommit
             $ancestorExitCode = $LASTEXITCODE
+            # A nonzero native exit remains in LASTEXITCODE after the condition.
+            # Reset it so a handled "not an ancestor" result does not fail the step.
+            $global:LASTEXITCODE = 0
             if ($ancestorExitCode -eq 1) { Write-Host "C# sources are newer than $dllPath"; $shouldBuild = $true; break }
             if ($ancestorExitCode -ne 0) { throw "Could not compare source and DLL history for $dllPath (exit $ancestorExitCode)." }
           }

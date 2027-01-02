@@ -112,12 +112,12 @@ namespace Lilly.Framework.UI
         }
 
         /// <summary>
-        /// Registers a favorite shortcut. Entries registered with
-        /// <paramref name="isFavoriteByDefault"/> = true are shown in the panel
-        /// until the user unchecks them; entries registered with false are
-        /// hidden from the panel until the user checks them in manage mode.
-        /// Repeated registration of the same ID replaces the existing entry
-        /// and keeps its registration sequence (hence its tie-break position).
+        /// Registers a favorite shortcut. Entries with no explicit saved user
+        /// choice use the supplied <paramref name="isFavoriteByDefault"/> value.
+        /// Re-registering the same ID replaces the action and display metadata,
+        /// refreshes this default, and preserves the original registration
+        /// sequence for stable tie-breaking. Explicit saved user choices remain
+        /// authoritative over registration defaults.
         /// </summary>
         public static void Register(FavoriteShortcut shortcut, bool isFavoriteByDefault = true)
         {
