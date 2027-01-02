@@ -20,6 +20,7 @@ namespace Lilly.Framework.Patches
         [ThreadStatic] internal static bool HasVisibleInGameMenuButtons;
         [ThreadStatic] internal static int VisibleInGameMenuButtonCount;
         [ThreadStatic] internal static float InGameMenuColumnWidth;
+        [ThreadStatic] internal static float FavoritesPanelWidth;
 
         internal static Vector2 ScrollPosition;
         internal static Vector2 InGameScrollPosition;
@@ -42,6 +43,10 @@ namespace Lilly.Framework.Patches
             InGameMenuColumnWidth = HasVisibleInGameMenuButtons
                 ? InGameMenuButtonRegistry.GetEffectiveColumnWidth(visibleInGameButtons)
                 : InGameMenuButtonRegistry.ColumnWidth;
+            FavoritesPanelWidth = Current.ProgramState == ProgramState.Playing
+                && FavoriteShortcutRegistry.HasVisibleFavorites()
+                    ? FavoriteShortcutRegistry.PanelWidth
+                    : 0f;
         }
 
         internal static void EndMainMenu()
@@ -51,6 +56,7 @@ namespace Lilly.Framework.Patches
             HasVisibleInGameMenuButtons = false;
             VisibleInGameMenuButtonCount = 0;
             InGameMenuColumnWidth = 0f;
+            FavoritesPanelWidth = 0f;
             MainMenuScreenTop = 0f;
             MainMenuGroupHeight = 0f;
             DrawingMainMenu = false;
@@ -77,6 +83,20 @@ namespace Lilly.Framework.Patches
             // MainTabWindow_Menu is anchored to the bottom-right. Increasing its
             // RequestedTabSize therefore grows the real window upward and to the left.
             __result.y += AdditionalInGameMenuHeight;
+
+            // Reserve room for the favorites panel to the left of the option
+            // column. The panel width is clamped to the available screen space
+            // so the right-anchored window never leaves the screen.
+            if (FavoriteShortcutRegistry.HasVisibleFavorites())
+            {
+                float screenLimit = Mathf.Max(
+                    170f,
+                    Verse.UI.screenWidth - 198f);
+                float panelWidth = Mathf.Min(
+                    FavoriteShortcutRegistry.PanelWidth,
+                    Mathf.Max(0f, screenLimit - InGameMenuButtonRegistry.ColumnWidth));
+                __result.x += panelWidth;
+            }
 
             List<InGameMenuButtonRegistry.Registration> visibleButtons =
                 InGameMenuButtonRegistry.GetVisibleButtons();
@@ -180,6 +200,17 @@ namespace Lilly.Framework.Patches
                 // screen coordinates or expand the child group a second time.
                 if (!MainMenuButtonPatchState.HasVisibleInGameMenuButtons)
                     MainMenuButtonPatchState.InGameMenuColumnWidth = 170f;
+
+                // Shift the whole in-game menu group right by the reserved
+                // favorites panel width so the panel gets the space on the left.
+                // The parent window already grew left by the same amount, so
+                // the right edge (and the web-links column) stays in place.
+                float favoritesPanelWidth = MainMenuButtonPatchState.FavoritesPanelWidth;
+                if (favoritesPanelWidth > 0f && rect.width > favoritesPanelWidth)
+                {
+                    rect.x += favoritesPanelWidth;
+                    rect.width -= favoritesPanelWidth;
+                }
             }
 
             // The title-screen Rect is screen-space; the in-game menu Rect is local to
@@ -191,6 +222,22 @@ namespace Lilly.Framework.Patches
 
         private static void Postfix()
         {
+            if (Current.ProgramState == ProgramState.Playing
+                && MainMenuButtonPatchState.DrawingMainMenu)
+            {
+                // The favorites panel occupies the reserved strip to the left
+                // of the shifted option column, inside the menu window.
+                float favoritesPanelWidth = MainMenuButtonPatchState.FavoritesPanelWidth;
+                if (favoritesPanelWidth > 0f)
+                {
+                    float panelHeight = Mathf.Max(
+                        0f,
+                        MainMenuButtonPatchState.MainMenuGroupHeight);
+                    var panelRect = new Rect(0f, 0f, favoritesPanelWidth, panelHeight);
+                    FavoriteShortcutPanelDrawer.Draw(panelRect);
+                }
+            }
+
             MainMenuButtonPatchState.EndMainMenu();
         }
 

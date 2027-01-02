@@ -233,4 +233,9 @@
   <LillyFramework_TagFolderDefaultTooltip>The default folder cannot be deleted.</LillyFramework_TagFolderDefaultTooltip>
   <LillyFramework_TagFolderUnavailable>The tag or its folders are unavailable.</LillyFramework_TagFolderUnavailable>
   <LillyFramework_TagFolderPartial>{0} of {1} selected targets are in this folder.</LillyFramework_TagFolderPartial>
+  <LillyFramework_Favorites>Favorites</LillyFramework_Favorites>
+  <LillyFramework_FavoritesManage>Edit</LillyFramework_FavoritesManage>
+  <LillyFramework_FavoritesDone>Done</LillyFramework_FavoritesDone>
+  <LillyFramework_FavoritesManageHint>Choose which shortcuts appear in favorites. Changes are saved immediately.</LillyFramework_FavoritesManageHint>
+  <LillyFramework_FavoritesManageEmpty>No registered shortcuts.</LillyFramework_FavoritesManageEmpty>
 </LanguageData>

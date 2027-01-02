@@ -233,4 +233,9 @@
   <LillyFramework_TagFolderDefaultTooltip>기본 폴더는 삭제할 수 없습니다.</LillyFramework_TagFolderDefaultTooltip>
   <LillyFramework_TagFolderUnavailable>태그 또는 폴더를 사용할 수 없습니다.</LillyFramework_TagFolderUnavailable>
   <LillyFramework_TagFolderPartial>선택한 대상 {1}개 중 {0}개가 이 폴더에 있습니다.</LillyFramework_TagFolderPartial>
+  <LillyFramework_Favorites>즐겨찾기</LillyFramework_Favorites>
+  <LillyFramework_FavoritesManage>편집</LillyFramework_FavoritesManage>
+  <LillyFramework_FavoritesDone>완료</LillyFramework_FavoritesDone>
+  <LillyFramework_FavoritesManageHint>즐겨찾기에 표시할 항목을 선택합니다. 선택은 즉시 저장됩니다.</LillyFramework_FavoritesManageHint>
+  <LillyFramework_FavoritesManageEmpty>등록된 즐겨찾기 항목이 없습니다.</LillyFramework_FavoritesManageEmpty>
 </LanguageData>

@@ -21,7 +21,9 @@
 | StorytellerDef 복제, 컴포넌트 레이아웃·스칼라 필드 편집, 런타임 등록 | [Storyteller customization](storyteller-customization/SKILL.md) | Lilly.Framework.Storytellers |
 | 임의의 독립 창·탭에서 Def/Recipe/Stat을 계층 탐색·선택하는 UI | [Category tree picker](category-tree-picker/SKILL.md) | ModCategoryTreeDrawer, ModCategoryTreeState, ModCategoryTreeNode, ModCategoryTreeItem<T> |
 | 타이틀 메뉴에 소비 모드 버튼 등록 및 크기/스크롤 레이아웃 사용 | [Main-menu buttons](main-menu-buttons/SKILL.md) | MainMenuButton, MainMenuButtonRegistry |
-| 게임 중 메뉴에 소비 모드 버튼 등록 및 메뉴 확장/스크롤 사용 | [In-game menu buttons](in-game-menu-buttons/SKILL.md) | InGameMenuButton, InGameMenuButtonRegistry |\n| 바닐라 설정의 모드 옵션 버튼 아래 소비 모드 진입 항목 등록 | [Mod Options menu entries](mod-options-menu-entries/SKILL.md) | ModOptionsMenuEntry, ModOptionsMenuEntryRegistry |
+| 게임 중 메뉴에 소비 모드 버튼 등록 및 메뉴 확장/스크롤 사용 | [In-game menu buttons](in-game-menu-buttons/SKILL.md) | InGameMenuButton, InGameMenuButtonRegistry |
+| 게임 중 메뉴 왼쪽 패널에 즐겨찾기 바로가기 등록 (사용자 편집·저장 포함) | [Favorite shortcuts](favorite-shortcuts/SKILL.md) | FavoriteShortcut, FavoriteShortcutRegistry |
+| 바닐라 설정의 모드 옵션 버튼 아래 소비 모드 진입 항목 등록 | [Mod Options menu entries](mod-options-menu-entries/SKILL.md) | ModOptionsMenuEntry, ModOptionsMenuEntryRegistry |
 | 태그 정의·대상별 연결·관리/선택 UI·색상 칩·AND/OR 필터 | [Tag management](tag-management/SKILL.md) | FrameworkTagLibrary, FrameworkTagAssignments, FrameworkTagFolderAssignments, FrameworkTagManagementUtility, FrameworkTagGrouping, FrameworkTagStatistics, FrameworkTagManagerWindow, FrameworkTagSelectionWindow, FrameworkTagFolderManagerWindow, FrameworkTagFolderSelectionWindow, FrameworkTagWidgets, FrameworkTagFilter |
 | 소비 모드 자체 카테고리·그룹·태그의 이름/배경색 편집 | [Label editing](label-editing/SKILL.md) | FrameworkLabelEditorWindow, FrameworkColorPickerWindow, FrameworkLabelWidgets, FrameworkLabelColorUtility |
 | 커스텀 *_Overhead / *_EyeCover 레이어의 머리 렌더 노드 연결 | [Head-attached apparel layers](head-attached-apparel-layers/SKILL.md) | EquipmentApparelLayerUtility.IsHeadAttachedLayer(ApparelLayerDef) |

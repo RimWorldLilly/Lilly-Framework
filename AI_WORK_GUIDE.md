@@ -326,3 +326,11 @@ EquipmentSettingsTab은 고유 ID, label, DrawContent, placement, anchorTabId, o
 - `PawnApparelTrackerSortLayerOrderPatch`의 Prefix는 착용 의류를 정렬하기 전에 각 의류의 레이어 목록을 검사하고, 해석되지 않은 null 항목만 제거한다. null 목록은 빈 목록으로 복구한다. 남은 레이어가 없을 때는 RimWorld의 `LastLayer` 기본값(Belt)을 그대로 사용한다.
 - `ThingDef.apparel` 또는 착용 의류/ThingDef 자체가 비정상이라 바닐라 비교자를 안전하게 실행할 수 없으면 null-safe 정렬로 바닐라 메서드를 우회한다. Postfix와 모든 우선순위 조회도 `LastLayer` 직접 접근 대신 마지막 유효 레이어를 확인한다.
 - 경고는 문제가 된 Def별로 제한한다. 삭제된 Def를 가짜로 재생성하거나 다른 모드의 DefDatabase를 수정하지 않는다. 이 복구는 현재 런타임 ThingDef의 손상된 참조만 정리하며, 원본 모드가 복구되면 Def 참조는 다음 게임 시작에서 다시 해석된다.
+
+## 게임 중 메뉴 즐겨찾기 패널 API
+
+- `Source/UI/FavoriteShortcutRegistry.cs`: 게임 중 메뉴 옵션 열 왼쪽의 빈 영역에 표시되는 즐겨찾기 패널 등록 API. 소비 모드는 `FavoriteShortcutRegistry.Register`로 ID·라벨·액션·툴팁·순서·표시/활성 조건을 등록하고, 클릭 시 등록한 액션이 그대로 실행된다.
+- 패널은 `MainTabWindow_Menu` 내부에 그려지며, Framework가 창 너비를 패널 폭만큼 왼쪽으로 확장하고 옵션 열 그룹을 오른쪽으로 이동시켜 오른쪽 기준선과 바닐라 웹 링크 열을 보존한다. 표시 중인 즐겨찾기가 하나도 없으면 패널이 나타나지 않고 바닐라 메뉴와 동일하다.
+- 사용자는 패널 헤더의 편집 버튼으로 관리 모드를 열어 항목별 체크박스를 토글할 수 있고, 선택은 Framework 모드 설정(`favoriteShortcutIds` / `hiddenFavoriteShortcutIds`)에 즉시 저장된다. 명시적 사용자 선택이 등록 시 기본값(`isFavoriteByDefault`)보다 항상 우선하며, 로드되지 않은 모드의 ID는 보존하고 자동 삭제하지 않는다.
+- 패널 레이아웃과 스크롤, 관리 모드, 선택 저장은 Framework 책임이고, 항목의 액션·라벨·표시 조건은 소비 모드가 소유한다. `InGameMenuButtonRegistry`(옵션 목록 삽입)와 독립적이므로 같은 액션을 양쪽에 등록할 수 있다.
+- 사용법과 호출 예제는 `Skills/favorite-shortcuts/SKILL.md`를 참조.
