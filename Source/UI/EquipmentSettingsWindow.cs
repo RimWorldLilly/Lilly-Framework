@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Reflection;
 using Lilly.Framework.Application;
 using Lilly.Framework.Core;
 using Lilly.Framework.Integration;
@@ -22,6 +23,10 @@ namespace Lilly.Framework.UI
         private readonly HashSet<string> selectedTargetNames = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> knownTargetNames = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> requiredTargetNames = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<ThingDef> targetIconRecoveryAttempted = new HashSet<ThingDef>();
+        private bool targetIconWarningLogged;
+        private static readonly MethodInfo ResolveThingDefIconMethod =
+            typeof(ThingDef).GetMethod("ResolveIcon", BindingFlags.Instance | BindingFlags.NonPublic);
         private readonly Dictionary<string, string> targetSearchByWindow = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly string clipboardId = Guid.NewGuid().ToString("N");
         private List<ThingDef> cachedAllTargets;
@@ -1134,7 +1139,7 @@ namespace Lilly.Framework.UI
                     if (!required && Widgets.ButtonInvisible(new Rect(tile.x,
                         tile.y + selectionRowHeight, tile.width, tile.height - selectionRowHeight)))
                         SetTargetSelection(target, !selected);
-                    Widgets.DefIcon(iconRect, target, null, 1f, null, true);
+                    DrawTargetDefIcon(iconRect, target);
 
                     List<string> searchValues = GetTargetSearchValues(target)
                         .Distinct(StringComparer.Ordinal).ToList();
@@ -1156,7 +1161,96 @@ namespace Lilly.Framework.UI
             Widgets.EndScrollView();
         }
 
-                private void EnsureTargetCategoryCache(List<ThingDef> allTargets)
+                private void DrawTargetDefIcon(Rect iconRect, ThingDef target)
+        {
+            if (target == null)
+                return;
+
+            if (target.uiIcon == null || target.uiIcon == BaseContent.BadTex)
+                TryRecoverTargetDefIcon(target);
+
+            if (target.uiIcon != null && target.uiIcon != BaseContent.BadTex)
+            {
+                Widgets.DefIcon(iconRect, target, null, 1f, null, true);
+                return;
+            }
+
+            // Some modded apparel Defs retain a valid GraphicData texture while their
+            // cached BuildableDef.uiIcon remains BadTex. Draw the graphic material as a
+            // safe fallback so the shared TargetPicker does not show an empty tile.
+            try
+            {
+                Graphic graphic = target.graphic;
+                if ((graphic == null || graphic == BaseContent.BadGraphic)
+                    && target.graphicData != null)
+                {
+                    graphic = target.graphicData.Graphic;
+                    target.graphic = graphic;
+                }
+
+                if (graphic == null || graphic == BaseContent.BadGraphic)
+                    return;
+
+                Graphic innerGraphic = graphic.ExtractInnerGraphicFor(null);
+                Material material = innerGraphic?.MatAt(target.defaultPlacingRot, null);
+                Texture texture = material?.mainTexture;
+                if (texture == null || texture == BaseContent.BadTex)
+                    return;
+
+                Color previousColor = GUI.color;
+                try
+                {
+                    GUI.color = material.color;
+                    Widgets.DrawTextureFitted(iconRect, texture, 1f);
+                }
+                finally
+                {
+                    GUI.color = previousColor;
+                }
+            }
+            catch (Exception exception)
+            {
+                WarnTargetIconFailure(target, exception);
+            }
+        }
+
+        private void TryRecoverTargetDefIcon(ThingDef target)
+        {
+            if (target == null || !targetIconRecoveryAttempted.Add(target))
+                return;
+
+            try
+            {
+                if (!target.uiIconPath.NullOrEmpty())
+                    target.uiIcon = ContentFinder<Texture2D>.Get(target.uiIconPath, true);
+
+                if (target.uiIcon != null && target.uiIcon != BaseContent.BadTex)
+                    return;
+
+                if (target.graphicData != null)
+                    target.graphic = target.graphicData.Graphic;
+
+                ResolveThingDefIconMethod?.Invoke(target, null);
+            }
+            catch (Exception exception)
+            {
+                WarnTargetIconFailure(target, exception);
+            }
+        }
+
+        private void WarnTargetIconFailure(ThingDef target, Exception exception)
+        {
+            // Keep a malformed third-party Def from flooding the log while scrolling
+            // through hundreds of candidates.
+            if (targetIconWarningLogged)
+                return;
+
+            targetIconWarningLogged = true;
+            Log.Warning("[Lilly Framework] Could not recover TargetPicker icon for "
+                + (target?.defName ?? "<null>") + ": " + exception);
+        }
+
+        private void EnsureTargetCategoryCache(List<ThingDef> allTargets)
         {
             if (targetCategoryCacheInitialized)
                 return;

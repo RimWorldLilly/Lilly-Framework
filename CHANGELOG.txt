@@ -5,6 +5,7 @@ v1.1.354
 - [빌드] Release 컴파일 결과로 생성된 Lilly.Framework.dll 갱신
 
 Unreleased
+- [수정/적용 대상] ThingDef 아이콘이 null 또는 BadTex인 경우 uiIcon을 다시 생성하고 GraphicData 텍스처로 대체 렌더링해 대상 타일의 빈 아이콘을 방지.
 - [수정/즐겨찾기] 즐겨찾기 ID 목록을 Scribe_Collections로 저장·복원하고, PostLoadInit에서 null·빈 ID·중복 ID를 정리. 로드되지 않은 소비 모드의 선택값은 보존.
 - [수정/즐겨찾기] 기본 선택된 즐겨찾기가 없어도 관리 버튼을 사용할 수 있도록 패널을 표시해 isFavoriteByDefault=false 등록을 사용자가 직접 선택 가능하게 수정.
 - [수정/즐겨찾기] 동일 ID 재등록 시 기본값을 갱신하고, 저장된 사용자 선택은 계속 우선. 표시/활성 콜백 예외 로그는 바로가기와 콜백별 최초 한 번만 기록.
