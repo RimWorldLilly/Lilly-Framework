@@ -6,7 +6,7 @@
   "status": "active",
   "framework": {
     "packageId": "Lilly.Framework",
-    "lastVerifiedVersion": "1.1.321"
+    "lastVerifiedVersion": "1.1.354"
   },
   "apis": [
     {
@@ -41,12 +41,27 @@
         "Source/OptionsOrganizerWindow.cs"
       ],
       "required": true
+    },
+    {
+      "symbol": "Lilly.Framework.UI.FavoriteShortcutRegistry",
+      "members": [
+        "Register(string id, string label, Action action, string tooltip = null, int order = 0, Func<bool> isVisible = null, Func<bool> isEnabled = null, bool isFavoriteByDefault = true)",
+        "Unregister(string id)",
+        "IsFavorite(string id)",
+        "SetFavorite(string id, bool isFavorite)"
+      ],
+      "usage": "Registers each loaded mod with a non-empty SettingsCategory as an in-game menu favorite shortcut. Shortcut IDs are stable and PackageId-based. Existing OrganizerModEntry.Favorite values seed the Framework registration defaults for migration; Framework's persisted favorite choice is the shared source of truth for menu manage mode, Organizer card stars, and the Favorites view. Clicking a shortcut opens the mod's existing Dialog_ModSettings window. Missing-mod favorite IDs are not pruned.",
+      "callSiteFiles": [
+        "Source/OptionsOrganizerMod.cs",
+        "Source/OptionsOrganizerWindow.cs"
+      ],
+      "required": true
     }
   ],
   "verification": {
-    "build": "passed",
+    "build": "not-run",
     "runtime": "not-run",
-    "lastChecked": "2026-12-30"
+    "lastChecked": "2027-01-02"
   },
-  "notes": "Framework 1.1.321 Release build and Organizer 0.2.56 Release build passed. Organizer uses FrameworkLabelEditorWindow and FrameworkLabelWidgets for category, tag, and per-mod card display-name/background editing. In-game rendering and editing have not been runtime-tested."
+  "notes": "Organizer source now registers each loaded mod's settings window with FavoriteShortcutRegistry and shares the Framework favorite state with Organizer stars and the Favorites view. The consumer was checked against Framework 1.1.354 API signatures. The updated Organizer source build and in-game behavior have not yet been verified."
 }
