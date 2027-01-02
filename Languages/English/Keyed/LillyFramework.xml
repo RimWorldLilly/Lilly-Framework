@@ -237,5 +237,6 @@
   <LillyFramework_FavoritesManage>Edit</LillyFramework_FavoritesManage>
   <LillyFramework_FavoritesDone>Done</LillyFramework_FavoritesDone>
   <LillyFramework_FavoritesManageHint>Choose which shortcuts appear in favorites. Changes are saved immediately.</LillyFramework_FavoritesManageHint>
-  <LillyFramework_FavoritesManageEmpty>No registered shortcuts.</LillyFramework_FavoritesManageEmpty>
+  <LillyFramework_FavoritesManageEmpty>No registered shortcuts are currently visible.</LillyFramework_FavoritesManageEmpty>
+  <LillyFramework_FavoritesEmpty>No shortcuts are selected as favorites. Select Edit to choose which ones to show.</LillyFramework_FavoritesEmpty>
 </LanguageData>

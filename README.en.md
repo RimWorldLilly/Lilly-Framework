@@ -32,6 +32,7 @@ It also provides a shared editor for consumer-owned category, group, and tag lab
 - Shared StatFactor, apparel layer sorting, and base-body visibility Harmony patches.
 - Shared Def identity keys and migration of legacy defName-only selections.
 - Expandable, scrollable title-screen and in-game menu buttons with public registration APIs for consumer mods. The in-game menu includes a built-in Mod Settings button immediately after vanilla Options; it opens the Mods category in the game options dialog.
+- A shared favorites-shortcut panel to the left of the in-game menu options. Consumer mods register stable IDs, translated labels, click actions, visibility/enabled predicates, and a default favorite choice. Users select displayed shortcuts in manage mode; choices are saved by the Framework and retained while a consumer mod is not loaded.
 
 
 ## Main-menu button extension API
@@ -736,3 +737,18 @@ See [Mod Options menu entries Skill](Skills/mod-options-menu-entries/SKILL.md) f
 ## Custom head-attached apparel layers
 
 Head render-node routing and configurable classification patterns for custom `ApparelLayerDef`s are owned by `Lilly.ApparelLayerManager.ApparelLayerRenderUtility`. Consumer mods using this feature must declare Lilly Apparel Layer Manager as a dependency and call `ApparelLayerRenderUtility.IsHeadAttachedLayer(layer)`. Installing Framework alone does not redirect custom head-layer apparel to the head node. Framework retains `EquipmentApparelLayerUtility.IsHeadAttachedLayer(layer)` as a legacy source-compatibility wrapper; when the Manager is loaded, it delegates to the Manager API. Framework separately owns base-body hiding and the reusable runtime custom-layer registration API. See the [head-attached apparel layer API skill](Skills/head-attached-apparel-layers/SKILL.md).
+
+
+## In-game menu favorites-shortcut API
+
+`Lilly.Framework.UI.FavoriteShortcutRegistry` registers independent consumer-mod actions in a panel to the left of the in-game menu option column. It is separate from vanilla menu buttons and does not replace Save, Options, or exit actions.
+
+- Register with `Register(id, label, action, tooltip, order, isVisible, isEnabled, isFavoriteByDefault)`. Use a mod-specific stable ID such as `MyMod.OpenDashboard`.
+- Pass translation keys directly for labels and tooltips. The Framework resolves them using the active language when the panel is drawn.
+- `isFavoriteByDefault: false` creates an opt-in shortcut. The Edit control remains visible even when no shortcut is selected, so users can enable the first favorite.
+- User choices are saved in Framework ModSettings as `favoriteShortcutIds` / `hiddenFavoriteShortcutIds`. IDs are preserved while their consumer mod is not loaded.
+- Re-registering an ID replaces its action, label, and order and refreshes its default. Explicit saved user choices remain authoritative. `Unregister` removes only the active registration and does not erase the saved choice.
+- Use `IsFavorite` / `SetFavorite` when a consumer-owned settings UI should share selection state with the Framework panel.
+- Configure the title, manage control, and width with `ShowPanelHeader`, `ShowManageMode`, and `PanelWidth`. Hiding the title does not hide the manage control.
+
+See [Favorite shortcuts Skill](Skills/favorite-shortcuts/SKILL.md) for signatures, an integration example, and RimWorld 1.7 verification steps. Consumer mods own their actions and visibility conditions; the Framework owns panel UI and favorite persistence.

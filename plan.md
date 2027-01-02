@@ -282,3 +282,18 @@
 RimWorld's vanilla worn-apparel comparer directly reads `a.def.apparel.LastLayer.drawOrder`. A mod update, removal, or renamed Def can leave a null entry in `ApparelProperties.layers`, causing a save-load exception during `ResolveAllCrossReferences`. The Framework Prefix removes unresolved null entries before the vanilla comparer runs. If the apparel object or its `ApparelProperties` is malformed beyond repair, it skips the vanilla comparer and uses a null-safe stable sort. The Def is never recreated and no other mod's DefDatabase entries are overwritten.
 
 Required verification: Release build, save-load with a removed ApparelLayerDef reference, empty/null layer collections, and valid custom draw-order overrides. In-game verification remains separate from compilation.
+
+
+## 게임 중 메뉴 즐겨찾기 공용 API (2027-01-02)
+
+- Framework 소유 API: `Lilly.Framework.UI.FavoriteShortcut`, `FavoriteShortcutRegistry`, `FavoriteShortcutPanelDrawer`.
+- 소비 모드는 ID, 번역 키, 액션, 표시/활성 콜백, 순서 및 기본 선택 여부만 등록한다. 패널 UI·즐겨찾기 편집·Framework ModSettings 저장은 공통 Framework 기능으로 유지한다.
+- 즐겨찾기가 0개여도 관리 버튼을 열 수 있도록 가시 등록 항목이 있는 동안 패널을 노출한다. `isFavoriteByDefault=false`인 항목도 관리 목록에서 선택할 수 있다.
+- 사용자 선택값은 Scribe_Collections의 Value 목록에 저장한다. 중복과 빈 ID는 PostLoadInit에서 정규화하고, 현재 로드되지 않은 소비 모드의 ID는 제거하지 않는다.
+- 같은 ID 재등록은 액션·라벨·순서·표시/활성 정책을 갱신한다. 최신 기본값은 갱신하되 저장된 명시적 사용자 선택이 우선한다.
+- 동적 InGameMenuButtonRegistry 열 너비와 즐겨찾기 패널 폭을 함께 계산해 부모 메뉴 폭을 예약한다. 여유 너비가 부족하면 패널을 숨겨 메뉴 항목과 링크 열을 덮지 않는다.
+- [ ] Release CI 빌드 및 DLL 갱신 확인.
+- [ ] 게임 내 검증: 기본값 true / false, 전체 false에서 첫 항목 선택, 체크 해제/복원, 재시작 후 저장.
+- [ ] 게임 내 검증: 같은 ID 재등록 및 기본값 변경, 미로드 소비 모드 ID 보존, Unregister 후 재등록.
+- [ ] 게임 내 검증: 긴 메뉴 버튼에 따른 옵션 열 확장과 패널 폭 동기화, 협소 화면, vanilla Save/Options/종료 및 링크 클릭.
+- [ ] 게임 내 검증: 제목 비표시 + 관리 버튼 표시, 관리 버튼 비표시 처리, 콜백 예외 격리 및 로그 중복 억제.

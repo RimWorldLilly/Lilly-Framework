@@ -34,6 +34,7 @@ Lilly Framework는 RimWorld 1.7 모드에서 의류와 장비의 공통 설정 U
 - 레시피 유형(생산 / 수술 / 기타) 1차 분류, 생산물 ThingCategoryDef 계층 및 생산물 카테고리 없음 그룹 생성.
 - TransferableOneWay 수송 적재의 최대 선택, 폰 수 제한 선택, 질량 용량 자동 채우기 알고리즘.
 - 타이틀 화면 및 게임 중 메뉴 버튼 열 확장, 크기 조정, 초과 항목 스크롤 및 모드별 버튼 등록 API. 게임 중 메뉴에는 바닐라 옵션 바로 다음에 모드 설정 버튼을 기본 제공하며, 누르면 게임 설정의 모드 옵션 카테고리로 이동합니다.
+- 게임 중 메뉴 옵션 열 왼쪽에 소비 모드가 등록하는 공통 즐겨찾기 바로가기 패널. 소비 모드는 안정적인 ID, 번역 라벨, 클릭 액션, 표시/활성 조건 및 기본 선택 여부를 등록하고, 사용자는 편집 모드에서 표시 여부를 선택합니다. 선택값은 Framework 설정에 저장되며 등록 모드가 일시적으로 로드되지 않아도 보존됩니다.
 
 
 ## 타이틀 메뉴 버튼 확장 API
@@ -750,3 +751,18 @@ API 사용법과 검증 기준은 [Mod Options menu entries Skill](Skills/mod-op
 ## 커스텀 머리 부착 의류 레이어
 
 커스텀 `ApparelLayerDef`의 머리 렌더 노드 연결과 사용자 지정 패턴 판정은 `Lilly.ApparelLayerManager.ApparelLayerRenderUtility`가 소유합니다. 해당 기능을 사용하는 소비 모드는 Lilly Apparel Layer Manager를 필수 의존성으로 선언하고 `ApparelLayerRenderUtility.IsHeadAttachedLayer(layer)`를 호출해야 합니다. Framework 단독 설치는 커스텀 머리 레이어를 머리 노드로 재지정하지 않습니다. Framework의 `EquipmentApparelLayerUtility.IsHeadAttachedLayer(layer)`는 기존 소비 모드의 소스 호환성을 위한 레거시 래퍼이며 Manager가 로드되면 Manager API에 위임합니다. Framework는 별도로 기본 몸체 숨김과 커스텀 ApparelLayerDef 런타임 등록 API를 제공합니다. 자세한 내용은 [머리 부착 의류 레이어 API 스킬](Skills/head-attached-apparel-layers/SKILL.md)을 참고하세요.
+
+
+## 게임 중 메뉴 즐겨찾기 바로가기 API
+
+`Lilly.Framework.UI.FavoriteShortcutRegistry`는 소비 모드의 독립적인 액션을 게임 중 메뉴 옵션 열 왼쪽 패널에 등록하는 공용 API입니다. 바닐라 메뉴 버튼과 별도로 동작하므로 기존 Save, Options, 종료 항목을 대체하지 않습니다.
+
+- `Register(id, label, action, tooltip, order, isVisible, isEnabled, isFavoriteByDefault)`로 등록합니다. ID는 `MyMod.OpenDashboard`처럼 모드별 고유 이름을 사용합니다.
+- 라벨과 툴팁은 등록 시 번역하지 않은 키를 전달합니다. Framework가 실제 표시 시점에 현재 언어로 해석합니다.
+- `isFavoriteByDefault: false`는 최초에 패널 목록에서 숨기는 opt-in 등록입니다. 즐겨찾기가 하나도 선택되지 않아도 편집 버튼은 표시되므로 사용자가 첫 항목을 직접 켤 수 있습니다.
+- 사용자의 선택은 Framework ModSettings의 `favoriteShortcutIds` / `hiddenFavoriteShortcutIds`에 저장됩니다. 소비 모드가 현재 로드되지 않아도 해당 ID를 삭제하지 않습니다.
+- 같은 ID를 다시 등록하면 액션·라벨·순서가 교체되고 기본값이 갱신됩니다. 이미 저장된 사용자 선택은 유지됩니다. `Unregister`는 등록만 해제하며 저장값은 보존합니다.
+- `IsFavorite` / `SetFavorite`는 소비 모드의 자체 UI와 Framework 패널 사이에서 선택 상태를 공유할 때 사용합니다.
+- `ShowPanelHeader`, `ShowManageMode`, `PanelWidth`로 제목, 편집 버튼, 패널 너비를 조정할 수 있습니다. 제목을 숨겨도 관리 버튼은 독립적으로 표시할 수 있습니다.
+
+API 시그니처, 예제와 RimWorld 1.7 검증 절차는 [Favorite shortcuts Skill](Skills/favorite-shortcuts/SKILL.md)을 참고하세요. 소비 모드는 자기 액션과 표시 조건만 소유하며 패널 UI와 즐겨찾기 저장은 Framework가 담당합니다.
