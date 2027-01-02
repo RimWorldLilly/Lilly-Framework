@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Verse;
@@ -32,12 +33,35 @@ namespace Lilly.Framework
                 ref LegacyEnableCustomHeadAttachedApparelLayers,
                 "enableCustomHeadAttachedApparelLayers",
                 true);
-            Scribe_Values.Look(
+            Scribe_Collections.Look(
                 ref FavoriteShortcutIds,
-                "favoriteShortcutIds");
-            Scribe_Values.Look(
+                "favoriteShortcutIds",
+                LookMode.Value);
+            Scribe_Collections.Look(
                 ref HiddenFavoriteShortcutIds,
-                "hiddenFavoriteShortcutIds");
+                "hiddenFavoriteShortcutIds",
+                LookMode.Value);
+
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+                EnsureDefaults();
+        }
+
+        internal void EnsureDefaults()
+        {
+            FavoriteShortcutIds ??= new List<string>();
+            HiddenFavoriteShortcutIds ??= new List<string>();
+
+            var favorites = new HashSet<string>(StringComparer.Ordinal);
+            FavoriteShortcutIds.RemoveAll(id =>
+                string.IsNullOrWhiteSpace(id) || !favorites.Add(id));
+
+            // If malformed data contains an ID in both lists, the explicit
+            // favorite entry wins, matching IsFavorite's precedence.
+            var hidden = new HashSet<string>(StringComparer.Ordinal);
+            HiddenFavoriteShortcutIds.RemoveAll(id =>
+                string.IsNullOrWhiteSpace(id)
+                || favorites.Contains(id)
+                || !hidden.Add(id));
         }
     }
 
@@ -53,9 +77,14 @@ namespace Lilly.Framework
         private static readonly Dictionary<string, bool> PendingChoices =
             new Dictionary<string, bool>();
 
+        private static readonly object Sync = new object();
+
         internal static void NoteDefault(string id, bool isFavoriteByDefault)
         {
-            if (!string.IsNullOrWhiteSpace(id))
+            if (string.IsNullOrWhiteSpace(id))
+                return;
+
+            lock (Sync)
                 Defaults[id] = isFavoriteByDefault;
         }
 
@@ -67,20 +96,21 @@ namespace Lilly.Framework
             LillyFrameworkModSettings settings = LillyFrameworkMod.EnsureSettings();
             if (settings != null)
             {
-                if (settings.FavoriteShortcutIds != null
-                    && settings.FavoriteShortcutIds.Contains(id))
+                if (settings.FavoriteShortcutIds.Contains(id))
                     return true;
-                if (settings.HiddenFavoriteShortcutIds != null
-                    && settings.HiddenFavoriteShortcutIds.Contains(id))
+                if (settings.HiddenFavoriteShortcutIds.Contains(id))
                     return false;
             }
 
-            bool pending;
-            if (PendingChoices.TryGetValue(id, out pending))
-                return pending;
+            lock (Sync)
+            {
+                bool pending;
+                if (PendingChoices.TryGetValue(id, out pending))
+                    return pending;
 
-            bool registeredDefault;
-            return Defaults.TryGetValue(id, out registeredDefault) && registeredDefault;
+                bool registeredDefault;
+                return Defaults.TryGetValue(id, out registeredDefault) && registeredDefault;
+            }
         }
 
         internal static void SetFavorite(string id, bool isFavorite)
@@ -94,7 +124,8 @@ namespace Lilly.Framework
                 // The Framework mod instance has not been created yet (for
                 // example a consumer registered a shortcut very early).
                 // Keep the choice in memory and flush it once settings exist.
-                PendingChoices[id] = isFavorite;
+                lock (Sync)
+                    PendingChoices[id] = isFavorite;
                 return;
             }
 
@@ -102,30 +133,34 @@ namespace Lilly.Framework
             LillyFrameworkMod.SaveSettings();
         }
 
-        internal static void FlushPendingChoices()
+        internal static bool FlushPendingChoices(LillyFrameworkModSettings settings)
         {
-            if (PendingChoices.Count == 0)
-                return;
-
-            LillyFrameworkModSettings settings = LillyFrameworkMod.EnsureSettings();
             if (settings == null)
-                return;
+                return false;
 
-            var pending = new List<KeyValuePair<string, bool>>(PendingChoices);
-            PendingChoices.Clear();
+            List<KeyValuePair<string, bool>> pending;
+            lock (Sync)
+            {
+                if (PendingChoices.Count == 0)
+                    return false;
+
+                pending = new List<KeyValuePair<string, bool>>(PendingChoices);
+                PendingChoices.Clear();
+            }
+
             foreach (KeyValuePair<string, bool> choice in pending)
                 ApplyChoice(settings, choice.Key, choice.Value);
+
+            return pending.Count > 0;
         }
 
         private static void ApplyChoice(LillyFrameworkModSettings settings, string id, bool isFavorite)
         {
-            if (settings.FavoriteShortcutIds == null)
-                settings.FavoriteShortcutIds = new List<string>();
-            if (settings.HiddenFavoriteShortcutIds == null)
-                settings.HiddenFavoriteShortcutIds = new List<string>();
-
-            settings.FavoriteShortcutIds.Remove(id);
-            settings.HiddenFavoriteShortcutIds.Remove(id);
+            settings.EnsureDefaults();
+            settings.FavoriteShortcutIds.RemoveAll(value =>
+                string.Equals(value, id, StringComparison.Ordinal));
+            settings.HiddenFavoriteShortcutIds.RemoveAll(value =>
+                string.Equals(value, id, StringComparison.Ordinal));
             if (isFavorite)
                 settings.FavoriteShortcutIds.Add(id);
             else
@@ -152,7 +187,10 @@ namespace Lilly.Framework
 
             LillyFrameworkMod mod = LoadedModManager.GetMod<LillyFrameworkMod>();
             if (mod != null)
+            {
                 settings = mod.GetSettings<LillyFrameworkModSettings>();
+                settings?.EnsureDefaults();
+            }
 
             return settings;
         }
@@ -166,7 +204,9 @@ namespace Lilly.Framework
         public LillyFrameworkMod(ModContentPack content) : base(content)
         {
             settings = GetSettings<LillyFrameworkModSettings>();
-            LillyFrameworkFavoriteSettings.FlushPendingChoices();
+            settings.EnsureDefaults();
+            if (LillyFrameworkFavoriteSettings.FlushPendingChoices(settings))
+                WriteSettings();
         }
 
         public override string SettingsCategory()
@@ -177,7 +217,10 @@ namespace Lilly.Framework
         public override void DoSettingsWindowContents(Rect inRect)
         {
             if (settings == null)
+            {
                 settings = GetSettings<LillyFrameworkModSettings>();
+                settings.EnsureDefaults();
+            }
 
             var listing = new Listing_Standard();
             listing.Begin(inRect);

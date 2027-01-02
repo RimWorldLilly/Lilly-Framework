@@ -31,6 +31,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
+          # git merge-base --is-ancestor returns 1 when the ancestor relation is false.
+          # Keep this native exit code available for explicit handling below.
+          $PSNativeCommandUseErrorActionPreference = $false
           $sourceCommit = (git log -1 --format=%H HEAD -- ':(glob)**/*.cs')
           if ($LASTEXITCODE -ne 0) { throw "Could not find the latest C# source commit." }
           $sourceCommit = if ($sourceCommit) { $sourceCommit.Trim() } else { "" }

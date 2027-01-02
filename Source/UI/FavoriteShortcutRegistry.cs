@@ -10,7 +10,7 @@ namespace Lilly.Framework.UI
     /// Describes an action button contributed to the favorites panel.
     /// The panel is drawn in the empty area to the left of the in-game menu
     /// option list (inside the expanded MainTabWindow_Menu) whenever at least
-    /// one visible favorite exists.
+    /// one visible registered shortcut exists.
     /// Register entries through <see cref="FavoriteShortcutRegistry"/>.
     /// </summary>
     public sealed class FavoriteShortcut
@@ -56,9 +56,10 @@ namespace Lilly.Framework.UI
     /// <summary>
     /// Registers favorite shortcut buttons shown in a dedicated panel to the
     /// left of the in-game menu option list. The panel occupies the otherwise
-    /// empty space inside the expanded <c>MainTabWindow_Menu</c> and only
-    /// appears while at least one registered shortcut is visible. A shortcut
-    /// becomes a "favorite" either by setting <see cref="IsFavoriteByDefault"/>
+    /// empty space inside the expanded <c>MainTabWindow_Menu</c> and appears
+    /// while at least one registered shortcut is visible, including when none
+    /// has been selected as a favorite yet so the user can enter manage mode.
+    /// A shortcut becomes a "favorite" either by setting <see cref="IsFavoriteByDefault"/>
     /// on registration or by the user toggling its checkbox in the panel;
     /// the user's choice is persisted in the Framework mod settings.
     /// Registration is process-wide and should normally happen during mod
@@ -74,6 +75,8 @@ namespace Lilly.Framework.UI
 
         private static readonly object Sync = new object();
         private static readonly List<Registration> Registrations = new List<Registration>();
+        private static readonly HashSet<string> CallbackWarnings =
+            new HashSet<string>(StringComparer.Ordinal);
         private static long nextSequence;
 
         private static float panelWidth = 260f;
@@ -128,16 +131,19 @@ namespace Lilly.Framework.UI
                 if (existing != null)
                 {
                     existing.Shortcut = shortcut;
-                    return;
                 }
-
-                Registrations.Add(new Registration
+                else
                 {
-                    Shortcut = shortcut,
-                    Sequence = nextSequence++
-                });
+                    Registrations.Add(new Registration
+                    {
+                        Shortcut = shortcut,
+                        Sequence = nextSequence++
+                    });
+                }
             }
 
+            // A consumer may update its default during same-ID re-registration.
+            // Explicit saved user choices still win in IsFavorite.
             LillyFrameworkFavoriteSettings.NoteDefault(shortcut.Id, isFavoriteByDefault);
         }
 
@@ -197,9 +203,30 @@ namespace Lilly.Framework.UI
             LillyFrameworkFavoriteSettings.SetFavorite(id, isFavorite);
         }
 
-        internal static bool HasVisibleFavorites()
+        internal static bool HasVisibleShortcuts()
         {
-            return GetVisibleFavorites().Count > 0;
+            return GetAllVisible().Count > 0;
+        }
+
+        /// <summary>
+        /// Calculates the width reserved for the favorites panel without
+        /// pushing the right-anchored in-game menu beyond the screen.
+        /// </summary>
+        internal static float GetEffectivePanelWidth(float optionColumnWidth)
+        {
+            if (!HasVisibleShortcuts())
+                return 0f;
+
+            const float reservedRightWidth = 198f;
+            const float minimumUsablePanelWidth = 80f;
+            float availableWidth = Verse.UI.screenWidth
+                - reservedRightWidth
+                - Mathf.Max(170f, optionColumnWidth);
+
+            if (availableWidth < minimumUsablePanelWidth)
+                return 0f;
+
+            return Mathf.Min(PanelWidth, availableWidth);
         }
 
         internal static List<Registration> GetVisibleFavorites()
@@ -288,8 +315,16 @@ namespace Lilly.Framework.UI
             }
             catch (Exception exception)
             {
-                Log.Warning("[Lilly Framework] Favorite shortcut '" + shortcutId
-                    + "' " + callbackName + " callback failed: " + exception);
+                string warningKey = shortcutId + "\n" + callbackName;
+                bool shouldLog;
+                lock (CallbackWarnings)
+                    shouldLog = CallbackWarnings.Add(warningKey);
+
+                if (shouldLog)
+                {
+                    Log.Warning("[Lilly Framework] Favorite shortcut '" + shortcutId
+                        + "' " + callbackName + " callback failed: " + exception);
+                }
                 return false;
             }
         }
@@ -327,33 +362,39 @@ namespace Lilly.Framework.UI
             float innerX = panelRect.x + 10f;
             float innerWidth = Mathf.Max(0f, panelRect.width - 20f);
             float cursorY = panelRect.y + 8f;
-            float bottom = panelRect.yMax - 8f;
 
             List<FavoriteShortcutRegistry.Registration> rows = manageMode
                 ? FavoriteShortcutRegistry.GetAllVisible()
                 : FavoriteShortcutRegistry.GetVisibleFavorites();
 
-            float headerSpace = FavoriteShortcutRegistry.ShowPanelHeader
-                ? HeaderHeight + 4f
-                : 0f;
-            float contentHeight = 1f;
+            if (!FavoriteShortcutRegistry.ShowManageMode)
+                manageMode = false;
+
+            bool showHeaderRow = FavoriteShortcutRegistry.ShowPanelHeader
+                || FavoriteShortcutRegistry.ShowManageMode;
+            float headerSpace = showHeaderRow ? HeaderHeight + 4f : 0f;
+            float contentHeight = rows.Count == 0 ? RowHeight : 0f;
             foreach (FavoriteShortcutRegistry.Registration registration in rows)
                 contentHeight += RowHeight + RowSpacing;
+
             float usedHeight = Mathf.Min(
                 panelRect.height,
                 8f + headerSpace + contentHeight + 8f);
             Widgets.DrawMenuSection(new Rect(panelRect.x, panelRect.y, panelRect.width, usedHeight));
 
-            if (FavoriteShortcutRegistry.ShowPanelHeader)
+            if (showHeaderRow)
             {
-                Text.Font = GameFont.Small;
-                Text.Anchor = TextAnchor.MiddleLeft;
-                float labelWidth = innerWidth;
-                if (FavoriteShortcutRegistry.ShowManageMode)
-                    labelWidth = Mathf.Max(0f, innerWidth - ManageButtonWidth - 6f);
-                var headerRect = new Rect(innerX, cursorY, labelWidth, HeaderHeight);
-                Widgets.Label(headerRect, "LillyFramework_Favorites".Translate());
-                Text.Anchor = TextAnchor.UpperLeft;
+                if (FavoriteShortcutRegistry.ShowPanelHeader)
+                {
+                    Text.Font = GameFont.Small;
+                    Text.Anchor = TextAnchor.MiddleLeft;
+                    float labelWidth = innerWidth;
+                    if (FavoriteShortcutRegistry.ShowManageMode)
+                        labelWidth = Mathf.Max(0f, innerWidth - ManageButtonWidth - 6f);
+                    var headerRect = new Rect(innerX, cursorY, labelWidth, HeaderHeight);
+                    Widgets.Label(headerRect, "LillyFramework_Favorites".Translate());
+                    Text.Anchor = TextAnchor.UpperLeft;
+                }
 
                 if (FavoriteShortcutRegistry.ShowManageMode)
                 {
@@ -366,7 +407,10 @@ namespace Lilly.Framework.UI
                         ? "LillyFramework_FavoritesDone".Translate()
                         : "LillyFramework_FavoritesManage".Translate();
                     if (Widgets.ButtonText(manageRect, manageLabel))
+                    {
                         manageMode = !manageMode;
+                        scrollPosition = Vector2.zero;
+                    }
                     TooltipHandler.TipRegion(
                         manageRect,
                         "LillyFramework_FavoritesManageHint".Translate());
@@ -377,17 +421,17 @@ namespace Lilly.Framework.UI
 
             if (rows.Count == 0)
             {
-                if (manageMode)
-                {
-                    Text.Font = GameFont.Small;
-                    Widgets.Label(
-                        new Rect(innerX, cursorY, innerWidth, RowHeight),
-                        "LillyFramework_FavoritesManageEmpty".Translate());
-                }
+                Text.Font = GameFont.Small;
+                Widgets.Label(
+                    new Rect(innerX, cursorY, innerWidth, RowHeight),
+                    manageMode
+                        ? "LillyFramework_FavoritesManageEmpty".Translate()
+                        : "LillyFramework_FavoritesEmpty".Translate());
                 return;
             }
 
-            float availableHeight = Mathf.Max(0f, bottom - cursorY);
+            float availableBottom = panelRect.y + usedHeight - 8f;
+            float availableHeight = Mathf.Max(0f, availableBottom - cursorY);
             contentHeight = Mathf.Max(1f, contentHeight);
 
             var listRect = new Rect(innerX, cursorY, innerWidth, availableHeight);

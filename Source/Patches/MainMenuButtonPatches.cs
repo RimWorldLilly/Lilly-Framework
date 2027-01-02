@@ -43,10 +43,12 @@ namespace Lilly.Framework.Patches
             InGameMenuColumnWidth = HasVisibleInGameMenuButtons
                 ? InGameMenuButtonRegistry.GetEffectiveColumnWidth(visibleInGameButtons)
                 : InGameMenuButtonRegistry.ColumnWidth;
+            float optionColumnWidth = HasVisibleInGameMenuButtons
+                ? InGameMenuColumnWidth
+                : 170f;
             FavoritesPanelWidth = Current.ProgramState == ProgramState.Playing
-                && FavoriteShortcutRegistry.HasVisibleFavorites()
-                    ? FavoriteShortcutRegistry.PanelWidth
-                    : 0f;
+                ? FavoriteShortcutRegistry.GetEffectivePanelWidth(optionColumnWidth)
+                : 0f;
         }
 
         internal static void EndMainMenu()
@@ -84,30 +86,21 @@ namespace Lilly.Framework.Patches
             // RequestedTabSize therefore grows the real window upward and to the left.
             __result.y += AdditionalInGameMenuHeight;
 
-            // Reserve room for the favorites panel to the left of the option
-            // column. The panel width is clamped to the available screen space
-            // so the right-anchored window never leaves the screen.
-            if (FavoriteShortcutRegistry.HasVisibleFavorites())
-            {
-                float screenLimit = Mathf.Max(
-                    170f,
-                    Verse.UI.screenWidth - 198f);
-                float panelWidth = Mathf.Min(
-                    FavoriteShortcutRegistry.PanelWidth,
-                    Mathf.Max(0f, screenLimit - InGameMenuButtonRegistry.ColumnWidth));
-                __result.x += panelWidth;
-            }
-
             List<InGameMenuButtonRegistry.Registration> visibleButtons =
                 InGameMenuButtonRegistry.GetVisibleButtons();
+            float effectiveColumnWidth = visibleButtons.Count > 0
+                ? InGameMenuButtonRegistry.GetEffectiveColumnWidth(visibleButtons)
+                : 170f;
+
+            // Reserve enough width for the current option column and favorites
+            // panel together; use the same calculation as the drawing prefix.
+            float panelWidth = FavoriteShortcutRegistry.GetEffectivePanelWidth(effectiveColumnWidth);
+            __result.x += panelWidth;
+
             if (visibleButtons.Count == 0)
                 return;
 
-            float effectiveColumnWidth =
-                InGameMenuButtonRegistry.GetEffectiveColumnWidth(visibleButtons);
-            // MainTabWindow applies its 18 px margin on both sides. The right-hand
-            // vanilla links column also needs 145 px plus its 17 px gap.
-            float requiredWindowWidth = effectiveColumnWidth + 198f;
+            float requiredWindowWidth = effectiveColumnWidth + 198f + panelWidth;
             __result.x = Mathf.Max(__result.x, requiredWindowWidth);
 
             // RegisterBefore entries need real space above the vanilla Save row.
